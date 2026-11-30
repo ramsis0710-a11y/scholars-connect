@@ -67,11 +67,7 @@ async function askAI(prompt) {
       });
       const d = await r.json();
       if (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) return d.choices[0].message.content;
-    } catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO --- console.error('[Mail Agent] Groq:', e.message); }
+    } catch (e) { console.error('[Mail Agent] Groq:', e.message); }
   }
   if (GEMINI_KEY) {
     try {
@@ -82,21 +78,13 @@ async function askAI(prompt) {
       const d = await r.json();
       const t = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text;
       if (t) return t;
-    } catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO --- console.error('[Mail Agent] Gemini:', e.message); }
+    } catch (e) { console.error('[Mail Agent] Gemini:', e.message); }
   }
   return '';
 }
 
 function parseJSON(text) {
-  try { const m = text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : text); } catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO --- return null; }
+  try { const m = text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : text); } catch (e) { return null; }
 }
 
 // ---------- Brouillon / envoi ----------
@@ -152,11 +140,7 @@ async function loadDraftReplies(acc, since) {
         }
       }
     } finally { lock.release(); }
-  } finally { try { await c.logout(); } catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO ---} }
+  } finally { try { await c.logout(); } catch (e) {} }
   return ids;
 }
 
@@ -215,11 +199,7 @@ async function watchAccount(acc) {
       for (const uid of fresh) {
         done.add(uid);
         try { await processMessage(acc, client, uid, draftSet); }
-        catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO --- state[acc.id].lastError = e.message; console.error(`[${acc.id}] Erreur:`, e.message); }
+        catch (e) { state[acc.id].lastError = e.message; console.error(`[${acc.id}] Erreur:`, e.message); }
       }
       state[acc.id].lastCheck = new Date().toISOString();
     } finally { busy = false; }
@@ -244,10 +224,6 @@ async function watchAccount(acc) {
       } finally { lock.release(); }
       await client.logout();
     } catch (e) {
-        // --- DÉBUT PROTECTION ANTI-BOUCLE YAHOO ---
-        console.log('[MAIL] Erreur détectée. Attente de 5 minutes avant de réessayer...');
-        await new Promise(resolve => setTimeout(resolve, 300000));
-        // --- FIN PROTECTION ANTI-BOUCLE YAHOO ---
       state[acc.id].lastError = e.message;
       console.error(`[${acc.id}] Connexion perdue:`, e.message);
     }
