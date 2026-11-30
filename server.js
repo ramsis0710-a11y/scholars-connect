@@ -402,9 +402,9 @@ app.use((err, req, res, next) => {
 
 require('./routes/privacy')(app, mongoose);
 
-app.listen(process.env.PORT || 3000, '0.0.0.0', () => {
-    console.log(Scholars Connect V2 - PORT );
-});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+    console.log('Scholars Connect V2 - PORT ' + PORT);
 });
 
-app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
