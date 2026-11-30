@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mes Données - Scholars Connect</title><style>body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: auto; } button { padding: 10px 20px; margin: 5px; cursor: pointer; }</style></head>
+<body>
+    <h1>Gestion de mes Données</h1>
+    <p>Conformément à la loi tunisienne n° 2004-63, vous pouvez exercer vos droits.</p>
+    <h2>Exporter mes données</h2>
+    <button onclick="exportData()">Exporter mes données (JSON)</button>
+    <h2>Supprimer mon compte et mes données</h2>
+    <button onclick="deleteData()" style="background-color: #d9534f; color: white;">Supprimer définitivement mes données</button>
+    <script>
+        async function exportData() {
+            const token = localStorage.getItem('token');
+            if (!token) { alert('Vous devez être connecté.'); return; }
+            const res = await fetch('/api/privacy/export', { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'mes-donnees.json'; a.click();
+        }
+        async function deleteData() {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer définitivement toutes vos données ?')) return;
+            const token = localStorage.getItem('token');
+            if (!token) { alert('Vous devez être connecté.'); return; }
+            const res = await fetch('/api/privacy/delete', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+            if (res.ok) { alert('Vos données ont été supprimées.'); localStorage.removeItem('token'); window.location.href = '/'; }
+        }
+    </script>
+</body></html>
