@@ -388,24 +388,12 @@ require('./pdf-report-generator')(app, mongoose);
 
 // DESACTIVE TEMPORAIREMENT : require('./smart-router')(app, mongoose);
 
-connectMongo().finally(() => {
-    // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL ===
-app.use((err, req, res, next) => {
-    console.error("\n=== ERREUR 500 DETECTEE ===");
-    console.error(err.stack || err);
-    console.error("===========================\n");
-    if (res.headersSent) return next(err);
-    res.status(500).json({ error: err.message || "Erreur interne du serveur", details: err.stack });
-});
-// ==============================================
-
-require('./routes/privacy')(app, mongoose);
-
-
-
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log('Scholars Connect V2 - PORT ' + PORT);
+
+connectMongo().finally(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(Scholars Connect V2 - PORT ${PORT});
+    });
 });
 
