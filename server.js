@@ -12,6 +12,7 @@ const helmet = require('helmet');
 const app = express();
 app.use(helmet());
 require("./seo")(app);
+const PORT = Number(process.env.PORT || 10000);
 const HOST = process.env.HOST || "0.0.0.0";
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
 const MONGODB_URI = process.env.MONGODB_URI || "";
@@ -388,12 +389,22 @@ require('./pdf-report-generator')(app, mongoose);
 
 // DESACTIVE TEMPORAIREMENT : require('./smart-router')(app, mongoose);
 
-
-const PORT = process.env.PORT || 3000;
-
 connectMongo().finally(() => {
-    app.listen(PORT, '0.0.0.0', () => {
-        console.log(Scholars Connect V2 - PORT ${PORT});
+    // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL ===
+app.use((err, req, res, next) => {
+    console.error("\n=== ERREUR 500 DETECTEE ===");
+    console.error(err.stack || err);
+    console.error("===========================\n");
+    if (res.headersSent) return next(err);
+    res.status(500).json({ error: err.message || "Erreur interne du serveur", details: err.stack });
+});
+// ==============================================
+
+require('./routes/privacy')(app, mongoose);
+
+app.listen(PORT, HOST, () => {
+        console.log(`Scholars Connect V2 - PORT ${PORT}`);
     });
 });
 
+app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
