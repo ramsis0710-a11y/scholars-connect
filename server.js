@@ -12,7 +12,6 @@ const helmet = require('helmet');
 const app = express();
 app.use(helmet());
 require("./seo")(app);
-const PORT = Number(process.env.PORT || 10000);
 const HOST = process.env.HOST || "0.0.0.0";
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
 const MONGODB_URI = process.env.MONGODB_URI || "";
@@ -403,7 +402,7 @@ app.use((err, req, res, next) => {
 require('./routes/privacy')(app, mongoose);
 
 
-const PORT = process.env.PORT || 3000;
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
