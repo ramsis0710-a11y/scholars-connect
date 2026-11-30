@@ -7,7 +7,7 @@
                     "node":  "\u003e=18"
                 },
     "scripts":  {
-                    "start":  "node server.js"
+                    "start":  "concurrently \"node server.js\" \"node mail-agent.js\""
                 },
     "dependencies":  {
                          "bcryptjs":  "^2.4.3",
