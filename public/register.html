@@ -19,11 +19,14 @@
         .link { text-align: center; margin-top: 20px; font-size: 13px; color: #6b7280; }
         .link a { color: #1e5aa8; text-decoration: none; font-weight: 700; }
     </style>
+    <link rel="icon" type="image/png" sizes="192x192" href="/logo-mba.png">
+    <link rel="shortcut icon" type="image/png" href="/logo-mba.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/logo-mba.png">
 </head>
 <body>
     <div class="card">
-        <h1>Cr�er un compte</h1>
-        <p class="sub">Rejoignez Scholars Connect et acc�dez �� l'audit s�mantique V390.</p>
+        <h1>Créer un compte</h1>
+        <p class="sub">Rejoignez Scholars Connect et accédez à l'audit sémantique V390.</p>
         
         <label for="name">Nom complet</label>
         <input type="text" id="name" placeholder="Votre nom" required>
@@ -38,7 +41,7 @@
         <div id="error" class="error"></div>
         <div id="success" class="success"></div>
 
-        <div class="link">D�j�� un compte ? <a href="/login">Connectez-vous</a></div>
+        <div class="link">Déjà un compte ? <a href="/login">Connectez-vous</a></div>
     </div>
 
     <script>
@@ -79,11 +82,11 @@
 
                 if (data.token) {
                     localStorage.setItem('token', data.token);
-                    succEl.textContent = 'Compte cr�� avec succ�s ! Redirection...';
+                    succEl.textContent = 'Compte créé avec succès ! Redirection...';
                     succEl.style.display = 'block';
                     setTimeout(() => { window.location.href = '/chat'; }, 1200);
                 } else {
-                    throw new Error('Token manquant dans la r�ponse.');
+                    throw new Error('Token manquant dans la réponse.');
                 }
             } catch (e) {
                 errEl.textContent = e.message;
@@ -94,5 +97,6 @@
         });
     </script>
   <script src="/auto-read.js"></script>
+    <script src="/brand.js"></script>
 </body>
 </html>
