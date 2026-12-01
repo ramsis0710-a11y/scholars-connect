@@ -8,9 +8,7 @@ const multer   = require("multer");
 const path     = require("path");
 const crypto   = require("crypto");
 
-const helmet = require('helmet');
 const app = express();
-app.use(helmet());
 require("./seo")(app);
 const PORT = Number(process.env.PORT || 10000);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -399,8 +397,6 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: err.message || "Erreur interne du serveur", details: err.stack });
 });
 // ==============================================
-
-require('./routes/privacy')(app, mongoose);
 
 app.listen(PORT, HOST, () => {
         console.log(`Scholars Connect V2 - PORT ${PORT}`);
