@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
-Sitemap: https://onrender.com
+Sitemap: https://scholars-connect-app.onrender.com
