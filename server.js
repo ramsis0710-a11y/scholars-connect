@@ -8,9 +8,6 @@ const multer   = require("multer");
 const path     = require("path");
 const crypto   = require("crypto");
 
-const fs = require('fs');
-const uploadDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadDir)) { fs.mkdirSync(uploadDir, { recursive: true }); }
 const app = express();
 require("./seo")(app);
 const PORT = Number(process.env.PORT || 10000);
@@ -142,13 +139,15 @@ async function connectMongo() {
     } catch (e) { console.warn("MongoDB KO:", e.message); }
 }
 
-
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const dir = path.join(__dirname, "uploads");
         require("fs").mkdirSync(dir, { recursive: true });
         cb(null, dir);
     },
     filename: (req, file, cb) => cb(null, Date.now() + "_" + file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_"))
 });
-
+const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } });
 
 function requireAuth(req, res, next) {
     const h = req.headers.authorization || "";
@@ -387,24 +386,6 @@ require('./pdf-report-generator')(app, mongoose);
 // require('./fix-final')(app, mongoose);
 
 // DESACTIVE TEMPORAIREMENT : require('./smart-router')(app, mongoose);
-
-
-// --- CONFIGURATION MULTER (UPLOAD) ---
-const fs = require('fs');
-const uploadDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadDir)) { fs.mkdirSync(uploadDir, { recursive: true }); }
-
-const storage = multer.diskStorage({ 
-    destination: (req, file, cb) => cb(null, uploadDir), 
-    filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname) 
-});
-const upload = multer({ storage });
-
-app.post('/api/analyze-media', upload.single('media'), (req, res) => {
-    if(!req.file) return res.status(400).json({ error: 'Aucun fichier.' });
-    res.json({ analysis: `Le fichier ${req.file.originalname} a bien été reçu par l'agent IA.` });
-});
-// --- FIN CONFIGURATION MULTER ---
 
 connectMongo().finally(() => {
     // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL ===
