@@ -8,6 +8,9 @@ const multer   = require("multer");
 const path     = require("path");
 const crypto   = require("crypto");
 
+const fs = require('fs');
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) { fs.mkdirSync(uploadDir, { recursive: true }); }
 const app = express();
 require("./seo")(app);
 const PORT = Number(process.env.PORT || 10000);
