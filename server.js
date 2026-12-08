@@ -387,6 +387,14 @@ require('./pdf-report-generator')(app, mongoose);
 
 // DESACTIVE TEMPORAIREMENT : require('./smart-router')(app, mongoose);
 
+// --- ROUTE MACALY (Upload & Analyse) ---
+const storage = multer.diskStorage({ destination: (req, file, cb) => cb(null, 'uploads/'), filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname) });
+const upload = multer({ storage });
+app.post('/api/analyze-media', upload.single('media'), (req, res) => {
+    if(!req.file) return res.status(400).json({ error: 'Aucun fichier.' });
+    res.json({ analysis: `Le fichier ${req.file.originalname} a bien été reçu par l'agent IA.` });
+});
+// --- FIN ROUTE MACALY ---
 connectMongo().finally(() => {
     // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL ===
 app.use((err, req, res, next) => {

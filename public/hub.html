@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholars Connect - Hub</title>
+    <link rel="stylesheet" href="/css/hub.css">
+</head>
+<body>
+    <header class="header">
+        <div style="font-size:1.5rem; font-weight:bold;">🎓 Scholars Connect</div>
+        <div><a href="/chat" style="color:white; margin-right:15px;">Assistant</a><a href="/qp-generator" style="color:white;">Plans Qualité</a></div>
+    </header>
+    <section class="hero">
+        <h1>Trois outils, une même exigence de preuve</h1>
+        <p>Assistant académique, plans qualité et évaluation des compétences. Motivé, daté et vérifiable.</p>
+    </section>
+    <div class="container">
+        <h2 style="text-align:center;">Modules disponibles</h2>
+        <div class="grid">
+            <div class="card"><h3>01. Scholars Connect</h3><p>Assistant académique avec verdict du juge Claude.</p><a href="/chat" class="btn">Ouvrir</a></div>
+            <div class="card"><h3>02. Plans Qualité</h3><p>Générateur de plans qualité exportable en PDF.</p><a href="/upload-qp" class="btn">Générer</a></div>
+            <div class="card"><h3>03. Évaluation</h3><p>Cadre Titanium : audit sémantique des compétences.</p><a href="/titanium" class="btn">Voir</a></div>
+        </div>
+
+        <h2 style="text-align:center; margin-top:50px;">Analyser un média en temps réel</h2>
+        <div class="grid">
+            <div class="card" style="text-align:center;">
+                <h3>📷 Caméra</h3>
+                <div class="camera-box" id="camBox" style="display:none;"><video id="video" autoplay playsinline></video></div>
+                <button class="btn" id="btnCam" style="margin-top:10px;">Démarrer</button>
+                <button class="btn" id="btnSnap" style="display:none; margin-top:10px;">Capturer</button>
+            </div>
+            <div class="card">
+                <h3>📁 Fichier</h3>
+                <div class="upload-zone" id="dropZone">Cliquez ou glissez (Photo, Vidéo, PDF)<input type="file" id="fileInput" style="display:none;"></div>
+                <p id="fileName" style="font-weight:bold; margin-top:10px;"></p>
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn" id="btnAnalyze">Analyser le média</button>
+        </div>
+        <div id="result" style="margin-top:20px; padding:20px; background:white; border-radius:8px; display:none;"></div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const camBox = document.getElementById('camBox');
+        const btnCam = document.getElementById('btnCam');
+        const btnSnap = document.getElementById('btnSnap');
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const fileName = document.getElementById('fileName');
+        const btnAnalyze = document.getElementById('btnAnalyze');
+        const result = document.getElementById('result');
+        let stream = null, fileToSend = null;
+
+        btnCam.onclick = async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                camBox.style.display = 'block'; btnCam.style.display = 'none'; btnSnap.style.display = 'inline-block';
+            } catch(e) { alert("Caméra refusée : " + e.message); }
+        };
+
+        btnSnap.onclick = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(blob => {
+                fileToSend = new File([blob], 'snap.jpg', { type: 'image/jpeg' });
+                fileName.textContent = 'Photo capturée';
+                stream.getTracks().forEach(t => t.stop());
+                camBox.style.display = 'none'; btnCam.style.display = 'inline-block'; btnSnap.style.display = 'none';
+            }, 'image/jpeg');
+        };
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = () => { if(fileInput.files.length) { fileToSend = fileInput.files[0]; fileName.textContent = fileToSend.name; } };
+
+        btnAnalyze.onclick = async () => {
+            if(!fileToSend) return alert("Sélectionnez un fichier ou prenez une photo.");
+            result.style.display = 'block'; result.innerHTML = "Analyse en cours par l'IA...";
+            const fd = new FormData(); fd.append('media', fileToSend);
+            try {
+                const r = await fetch('/api/analyze-media', { method: 'POST', body: fd, headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+                const d = await r.json();
+                result.innerHTML = d.error ? "<b>Erreur :</b> " + d.error : "<h3>Conclusion :</h3><p>" + d.analysis + "</p>";
+            } catch(e) { result.innerHTML = "Erreur réseau : " + e.message; }
+        };
+    </script>
+</body>
+</html>
