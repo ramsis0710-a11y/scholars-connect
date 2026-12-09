@@ -102,7 +102,7 @@ app.get(Object.keys(BRAND_PAGES), (req, res, next) => {
     });
 });
 // === FIN BRAND v1.2 ===
-app.use(express.static("public"));
+app.use(express.static('public', { extensions: ['html'] }));
 app.use("/uploads", express.static("uploads"));
 
 let mongoReady = false;
@@ -421,4 +421,5 @@ app.listen(PORT, HOST, () => {
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
+
 
