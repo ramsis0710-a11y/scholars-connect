@@ -121,8 +121,9 @@ textarea { flex: 1; height: 55px; background: #000; color: var(--gold); border: 
                 <img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?q=80&w=400&auto=format&fit=crop" class="card-img" alt="Secondaire">
                 <div class="card-body"><i class="fas fa-book fa-2x"></i><p>Secondaire</p></div>
             </div>
+            <!-- NOUVELLE IMAGE POUR UNIVERSITAIRE (Chapeaux de diplômés) -->
             <div class="card-t" onclick="SCHOLARS_ENGINE.start('universitaire')">
-                <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=400&auto=format&fit=crop" class="card-img" alt="Universitaire">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=400&auto=format&fit=crop" class="card-img" alt="Universitaire">
                 <div class="card-body"><i class="fas fa-university fa-2x"></i><p>Universitaire</p></div>
             </div>
             <div class="card-t" onclick="SCHOLARS_ENGINE.start('recherche')">
@@ -219,7 +220,8 @@ const SCHOLARS_ENGINE = {
     setLang(lang) {
         this.currentLang = lang;
         const names = {'fr-FR':'Français', 'en-US':'Anglais', 'ar-SA':'Arabe'};
-        this.addMessage('scholar', `Langue de dictée et de lecture configurée en ${names[lang]}.`);
+        // skipTTS = true pour ne pas lire ce message de configuration
+        this.addMessage('scholar', `Langue de dictée et de lecture configurée en ${names[lang]}.`, null, null, true);
     },
 
     toggleMute() {
@@ -235,7 +237,7 @@ const SCHOLARS_ENGINE = {
         }
     },
 
-    addMessage(sender, text, mediaUrl = null, mediaType = null) {
+    addMessage(sender, text, mediaUrl = null, mediaType = null, skipTTS = false) {
         const chatWindow = document.getElementById('chat-window');
         const msgDiv = document.createElement('div');
         msgDiv.className = `msg msg-${sender}`;
@@ -250,7 +252,8 @@ const SCHOLARS_ENGINE = {
         chatWindow.scrollTop = chatWindow.scrollHeight;
         this.history.push({ sender, text, mediaUrl, mediaType });
 
-        if (sender === 'scholar' && this.autoRead && !mediaUrl) {
+        // TTS : Ne lire que si c'est le Scholar, si le son est activé, et si ce n'est pas un message technique
+        if (sender === 'scholar' && this.autoRead && !mediaUrl && !skipTTS) {
             this.speakText(text);
         }
     },
@@ -325,24 +328,52 @@ const SCHOLARS_ENGINE = {
         modal.style.display = 'none';
     },
 
+    // NOUVELLE LOGIQUE DE RÉPONSE INTELLIGENTE (Mots-clés)
     simulateScholarResponse(userText, isMedia = false) {
         setTimeout(() => {
             let response = "";
-            if (this.currentLang === 'ar-SA') {
-                response = `تم استلام مدخلاتك. بصفتي العالم ${this.scholar}، قمت بتحليل طلبك. استمر في طرح الأسئلة!`;
-            } else if (this.currentLang === 'en-US') {
-                response = `Your input has been received. As ${this.scholar}, I have analyzed your request based on your academic level.`;
+            const lowerText = userText.toLowerCase();
+
+            if (isMedia) {
+                response = this.currentLang === 'ar-SA' ? "لقد تلقيت ملفك. سأقوم بتحليله بعمق." : "J'ai bien reçu votre document. Je l'analyse en profondeur.";
             } else {
-                switch(this.level) {
-                    case 'primaire': response = `C'est une excellente question ! Continue comme ça !`; break;
-                    case 'secondaire': response = `Bonne réflexion. Pour approfondir, rappelez-vous des principes fondamentaux.`; break;
-                    case 'universitaire': response = `Votre analyse est pertinente. Considérez les variables épistémologiques sous-jacentes.`; break;
-                    case 'recherche': response = `Approche intéressante. Avez-vous croisé ces données avec les publications récentes ?`; break;
-                    case 'professionnel': response = `Analyse pragmatique. Il faudra évaluer le ROI et l'impact sur la chaîne de valeur.`; break;
+                // Réponses en ARABE
+                if (this.currentLang === 'ar-SA') {
+                    if (lowerText.includes("ابن سينا") || lowerText.includes("من هو")) {
+                        response = "ابن سينا (Avicenne) هو طبيب وفيلسوف وعالم مسلم، وُلد عام 980م. يُعتبر من أعظم علماء العصور الوسطى، وله مؤلفات شهيرة مثل 'القانون في الطب' و'الشفاء'.";
+                    } else if (lowerText.includes("من انت") || lowerText.includes("من أنت")) {
+                        response = `أنا ${this.scholar}. أنا هنا لمساعدتك في رحلتك التعليمية. اسألني ما تشاء!`;
+                    } else if (lowerText.includes("الكتابه") || lowerText.includes("الكتابة") || lowerText.includes("اتعلم")) {
+                        response = "لتعلم الكتابة بالعربية، ابدأ بتعلم الحروف الأبجدية وأشكالها، ثم تدرب على كتابة الكلمات البسيطة يومياً. يمكنك استخدام تطبيقات تفاعلية أو مشاهدة دروس الفيديو لتسهيل التعلم.";
+                    } else {
+                        response = `سؤال ممتاز! بصفتي ${this.scholar}، أرى أن هذا الموضوع مهم جداً. هل يمكنك إخباري المزيد عن ما تفكر فيه؟`;
+                    }
+                } 
+                // Réponses en FRANÇAIS
+                else if (this.currentLang === 'fr-FR') {
+                    if (lowerText.includes("ibn sina") || lowerText.includes("avicenne") || lowerText.includes("qui est")) {
+                        response = "Ibn Sina (Avicenne) était un médecin, philosophe et scientifique musulman du Xe siècle. Il est célèbre pour son ouvrage 'Le Canon de la médecine'.";
+                    } else if (lowerText.includes("qui es-tu") || lowerText.includes("tu es qui")) {
+                        response = `Je suis ${this.scholar}. Je suis là pour vous guider dans votre apprentissage. Posez-moi vos questions !`;
+                    } else if (lowerText.includes("apprendre") || lowerText.includes("lire") || lowerText.includes("ecrire")) {
+                        response = "Pour apprendre à écrire, la clé est la pratique quotidienne. Commencez par les bases, puis essayez d'écrire de courtes phrases chaque jour.";
+                    } else {
+                        response = `Excellente question ! En tant que ${this.scholar}, je vous conseille d'explorer ce sujet plus en profondeur. Que voulez-vous savoir d'autre ?`;
+                    }
+                } 
+                // Réponses en ANGLAIS
+                else {
+                    if (lowerText.includes("ibn sina") || lowerText.includes("avicenna") || lowerText.includes("who is")) {
+                        response = "Ibn Sina (Avicenna) was a Persian polymath who is regarded as one of the most significant physicians, astronomers, thinkers and writers of the Islamic Golden Age.";
+                    } else if (lowerText.includes("who are you")) {
+                        response = `I am ${this.scholar}. I am here to guide you. Ask me anything!`;
+                    } else {
+                        response = `Great question! As ${this.scholar}, I think we should explore this further. What else would you like to know?`;
+                    }
                 }
             }
             this.addMessage('scholar', response);
-        }, 1500); // Réponse rapide < 30s
+        }, 1500); 
     },
 
     startSpeech() {
