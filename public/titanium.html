@@ -1,6 +1,12 @@
 ﻿<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
+<script>
+    // Verrou de sécurité : Redirige vers /auth si l'utilisateur n'est pas inscrit
+    if (localStorage.getItem('sc_auth') !== 'true') {
+        window.location.href = '/auth';
+    }
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MBA-Consult | Scholars-Connect AI</title>
@@ -445,3 +451,4 @@ window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoice
 </script>
 </body>
 </html>
+

@@ -410,6 +410,10 @@ require('./routes/media')(app);
 
 
 // --- ROUTE HUB (AJOUTÉE AUTOMATIQUEMENT) ---
+// --- REDIRECTION DE LA RACINE VERS /hub ---
+app.get('/', (req, res) => { res.redirect('/hub'); });
+// ------------------------------------------
+
 app.get('/hub', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'hub.html'));
 });
