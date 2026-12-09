@@ -398,6 +398,7 @@ app.use((err, req, res, next) => {
 });
 // ==============================================
 
+require('./routes/media')(app);
 app.listen(PORT, HOST, () => {
         console.log(`Scholars Connect V2 - PORT ${PORT}`);
     });

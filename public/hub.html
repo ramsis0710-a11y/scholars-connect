@@ -22,7 +22,6 @@
             <div class="card"><h3>02. Plans Qualité</h3><p>Générateur de plans qualité exportable en PDF.</p><a href="/upload-qp" class="btn">Générer</a></div>
             <div class="card"><h3>03. Évaluation</h3><p>Cadre Titanium : audit sémantique des compétences.</p><a href="/titanium" class="btn">Voir</a></div>
         </div>
-
         <h2 style="text-align:center; margin-top:50px;">Analyser un média en temps réel</h2>
         <div class="grid">
             <div class="card" style="text-align:center;">
@@ -37,56 +36,38 @@
                 <p id="fileName" style="font-weight:bold; margin-top:10px;"></p>
             </div>
         </div>
-        <div style="text-align:center; margin-top:20px;">
-            <button class="btn" id="btnAnalyze">Analyser le média</button>
-        </div>
+        <div style="text-align:center; margin-top:20px;"><button class="btn" id="btnAnalyze">Analyser le média</button></div>
         <div id="result" style="margin-top:20px; padding:20px; background:white; border-radius:8px; display:none;"></div>
     </div>
-
     <script>
-        const video = document.getElementById('video');
-        const camBox = document.getElementById('camBox');
-        const btnCam = document.getElementById('btnCam');
-        const btnSnap = document.getElementById('btnSnap');
-        const fileInput = document.getElementById('fileInput');
-        const dropZone = document.getElementById('dropZone');
-        const fileName = document.getElementById('fileName');
-        const btnAnalyze = document.getElementById('btnAnalyze');
-        const result = document.getElementById('result');
-        let stream = null, fileToSend = null;
-
+        const video = document.getElementById('video'); const camBox = document.getElementById('camBox');
+        const btnCam = document.getElementById('btnCam'); const btnSnap = document.getElementById('btnSnap');
+        const fileInput = document.getElementById('fileInput'); const dropZone = document.getElementById('dropZone');
+        const fileName = document.getElementById('fileName'); const btnAnalyze = document.getElementById('btnAnalyze');
+        const result = document.getElementById('result'); let stream = null, fileToSend = null;
         btnCam.onclick = async () => {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                video.srcObject = stream;
+            try { stream = await navigator.mediaDevices.getUserMedia({ video: true }); video.srcObject = stream;
                 camBox.style.display = 'block'; btnCam.style.display = 'none'; btnSnap.style.display = 'inline-block';
             } catch(e) { alert("Caméra refusée : " + e.message); }
         };
-
         btnSnap.onclick = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
             canvas.getContext('2d').drawImage(video, 0, 0);
             canvas.toBlob(blob => {
-                fileToSend = new File([blob], 'snap.jpg', { type: 'image/jpeg' });
-                fileName.textContent = 'Photo capturée';
-                stream.getTracks().forEach(t => t.stop());
-                camBox.style.display = 'none'; btnCam.style.display = 'inline-block'; btnSnap.style.display = 'none';
+                fileToSend = new File([blob], 'snap.jpg', { type: 'image/jpeg' }); fileName.textContent = 'Photo capturée';
+                stream.getTracks().forEach(t => t.stop()); camBox.style.display = 'none'; btnCam.style.display = 'inline-block'; btnSnap.style.display = 'none';
             }, 'image/jpeg');
         };
-
         dropZone.onclick = () => fileInput.click();
         fileInput.onchange = () => { if(fileInput.files.length) { fileToSend = fileInput.files[0]; fileName.textContent = fileToSend.name; } };
-
         btnAnalyze.onclick = async () => {
-            if(!fileToSend) return alert("Sélectionnez un fichier ou prenez une photo.");
-            result.style.display = 'block'; result.innerHTML = "Analyse en cours par l'IA...";
+            if(!fileToSend) return alert("Sélectionnez un fichier.");
+            result.style.display = 'block'; result.innerHTML = "Analyse...";
             const fd = new FormData(); fd.append('media', fileToSend);
             try {
-                const r = await fetch('/api/analyze-media', { method: 'POST', body: fd, headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
-                const d = await r.json();
-                result.innerHTML = d.error ? "<b>Erreur :</b> " + d.error : "<h3>Conclusion :</h3><p>" + d.analysis + "</p>";
-            } catch(e) { result.innerHTML = "Erreur réseau : " + e.message; }
+                const r = await fetch('/api/analyze-media', { method: 'POST', body: fd });
+                const d = await r.json(); result.innerHTML = d.error ? d.error : d.analysis;
+            } catch(e) { result.innerHTML = "Erreur réseau."; }
         };
     </script>
 </body>
