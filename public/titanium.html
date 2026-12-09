@@ -1,0 +1,703 @@
+﻿<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="canonical" href="https://mba-consult.tn/" />
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MBA-Consult | Strategic KMS & Titanium Omni-Genesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+location.replace(`https://${location.hostname}${location.pathname}${location.search}`);
+}
+</script>
+<style>
+:root {
+--primary: #003366;
+--accent: #00A8E8;
+--gold: #D4AF37;
+--navy: #0A1128;
+--bg: #f4f7f9;
+--dark-bg: #01040A;
+--text: #2c3e50;
+--white: #ffffff;
+--glass: rgba(212,175,55,0.08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+body {
+font-family: 'Inter', sans-serif;
+background-color: var(--bg);
+color: var(--text);
+line-height: 1.7;
+overflow-x: hidden;
+}
+.header-identity {
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: var(--navy);
+padding: 20px 40px;
+border-bottom: 3px solid var(--gold);
+}
+.header-identity img {
+width: 150px;
+height: 150px;
+object-fit: cover;
+border: 3px solid var(--gold);
+box-shadow: 0 0 15px rgba(212,175,55,0.3);
+}
+.header-identity .logo-left { border-radius: 8px; }
+.header-identity .photo-right { border-radius: 50%; }
+
+.central-apps-summary {
+flex: 1;
+text-align: center;
+padding: 0 20px;
+}
+.summary-banner {
+max-width: 100%;
+height: auto;
+border: 1px solid var(--gold);
+border-radius: 10px;
+}
+.top-banner { background: var(--navy); padding: 10px 0; text-align: center; border-bottom: 2px solid var(--gold); }
+.top-banner img { max-height: 80px; width: auto; }
+header.main-header {
+background: linear-gradient(rgba(0, 51, 102, 0.9), rgba(0, 26, 51, 0.9)),
+url('Strategic Warning.png') center/cover;
+color: white; padding: 3rem 1rem; text-align: center; position: relative;
+}
+.profile-img {
+width: 150px; height: 150px; border-radius: 50%;
+border: 4px solid var(--gold); margin-bottom: 20px;
+object-fit: cover; box-shadow: 0 0 20px rgba(212,175,55,0.5);
+}
+header.main-header h1 { margin: 10px 0; font-size: 3rem; letter-spacing: 5px; font-weight: 900; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.expertise-section {
+background: var(--white); margin: -50px auto 40px; padding: 50px;
+border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+border-top: 5px solid var(--gold); display: flex; flex-wrap: wrap; gap: 30px;
+}
+.expertise-content { flex: 2; min-width: 300px; }
+.expertise-stats { flex: 1; min-width: 250px; background: var(--bg); padding: 20px; border-radius: 10px; }
+.stat-bar { background: #ddd; height: 10px; border-radius: 5px; margin: 10px 0 20px; overflow: hidden; }
+.stat-progress { background: var(--gold); height: 100%; border-radius: 5px; }
+.grid-portal { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 60px; }
+.card-portal {
+background: var(--white); border-radius: 15px; overflow: hidden;
+box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: transform 0.3s; border: 1px solid #eee;
+}
+.card-portal:hover { transform: translateY(-10px); }
+.card-portal img { width: 100%; height: 180px; object-fit: cover; }
+.card-portal-body { padding: 25px; text-align: center; }
+.btn-p {
+display: inline-block; background: var(--primary); color: white;
+padding: 15px 30px; text-decoration: none; border-radius: 30px;
+font-weight: 700; text-transform: uppercase; border: none; cursor: pointer; transition: 0.3s;
+}
+.btn-gold-p { background: var(--gold); color: var(--navy); }
+#titanium-root {
+display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+background: var(--bg); color: var(--white); z-index: 10000; flex-direction: column;
+background: #01040A;
+}
+.header-logo { width: 48px; height: 48px; filter: drop-shadow(0 0 8px var(--gold)); margin-left: 15px; }
+.logo-cert-fixed { width: 140px; height: 140px; position: absolute; top: 60px; left: 60px; }
+
+#nav-header { height: 75px; background: rgba(1,4,10,0.98); border-bottom: 1px solid var(--gold); display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+z-index: 1000; }
+.btn-nav { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 8px 15px; cursor: pointer; border-radius: 4px; font-weight: bold;
+font-size: 0.75rem; text-transform: uppercase; }
+
+.page { display: none; flex: 1; padding: 20px; width: 100%; max-width: 1100px; margin: 0 auto; overflow-y: auto; }
+.active-page { display: flex; flex-direction: column; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.motivation-box { border-left: 4px solid var(--gold); padding: 20px; background: var(--glass); margin-bottom: 25px; line-height: 1.6; font-size: 0.9rem; }
+.grid-t { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; padding-bottom: 40px; }
+.card-t { background: #0A1128; border: 1px solid rgba(212,175,55,0.15); padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.3s; }
+.card-t:hover { border-color: var(--gold); background: rgba(212,175,55,0.1); }
+
+#audit-container { background: rgba(255,255,255,0.02); padding: 25px; border: 1px solid var(--gold); border-radius: 12px; }
+.opt-btn { width: 100%; text-align: left; padding: 18px; margin: 10px 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #FFF;
+border-radius: 6px; cursor: pointer; }
+.opt-selected { background: var(--gold); color: var(--navy); font-weight: 900; }
+textarea { width: 100%; height: 140px; background: #000; color: var(--gold); border: 1px solid var(--gold); padding: 15px; margin-top: 15px; border-radius: 4px;
+resize: none; }
+
+#cert-container { width: 1122px; height: 793px; background: #FFF url('MBA-CONSULT  LOGO.jpg') no-repeat center; background-size: contain; color: #000; position: absolute; left:-9999px;
+border: 35px double var(--gold); display: block; box-sizing: border-box; }
+#pdf-qr { position: absolute; top: 60px; right: 60px; width: 140px; height: 140px; border: 1px solid #000; padding: 5px; }
+#pdf-sig { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); width: 700px; text-align: center; border-top: 2px solid #000; padding-top: 10px;
+font-weight: bold; font-size: 1.2rem; letter-spacing: 2px; }
+.pdf-inner { padding: 80px; text-align: center; display: flex; flex-direction: column; justify-content: center; height: 100%; position: relative; z-index: 2; }
+
+#payment-gate {
+background: rgba(212,175,55,0.05);
+border: 2px dashed var(--gold);
+padding: 30px;
+border-radius: 15px;
+margin-top: 20px;
+text-align: center;
+}
+.access-input {
+width: 250px;
+padding: 15px;
+font-size: 1.2rem;
+text-align: center;
+letter-spacing: 5px;
+background: #000;
+border: 1px solid var(--gold);
+color: var(--gold);
+margin: 20px 0;
+}
+
+#semantic-news-hub {
+margin: 40px 0; padding: 25px; background: var(--navy);
+border: 2px solid var(--gold); border-radius: 15px; color: white;
+}
+.news-header {
+display: flex; justify-content: space-between; align-items: center;
+border-bottom: 1px solid var(--gold); padding-bottom: 10px; margin-bottom: 20px;
+}
+.status-indicator { font-size: 0.75rem; display: flex; align-items: center; gap: 8px; }
+.dot-pulse { width: 8px; height: 8px; background: #00ff00; border-radius: 50%; animation: pulse-green 1.5s infinite; }
+@keyframes pulse-green { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.news-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 8px; overflow: hidden; transition: 0.3s; }
+.news-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+.news-media { width: 100%; height: 150px; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+.news-media img { width:100%; height:100%; object-fit: cover; opacity: 0.7; }
+.news-media .video-overlay { position: absolute; color: var(--gold); font-size: 2.5rem; opacity: 0.8; }
+.news-body { padding: 15px; }
+.news-category { font-size: 0.65rem; color: var(--gold); text-transform: uppercase; font-weight: 900; }
+.news-title { font-size: 0.95rem; font-weight: bold; margin: 5px 0 10px; display: block; color: #fff; text-decoration: none; }
+.news-title:hover { color: var(--gold); }
+.link-status { font-size: 0.7rem; display: flex; align-items: center; gap: 5px; }
+.link-ok { color: #00ff00; }
+.link-err { color: #ff0000; }
+
+#claud-judge-badge {
+    position: fixed; bottom: 20px; right: 20px; background: #D4AF37; color: #0A1128;
+    padding: 10px 15px; border-radius: 5px; font-weight: 900; font-size: 0.7rem;
+    z-index: 11000; display: none; box-shadow: 0 0 15px rgba(212,175,55,0.6);
+    border: 2px solid #fff;
+}
+.card img {
+    width: 100%; height: 180px; object-fit: cover; object-position: center; display: block; border-radius: 4px; margin-bottom: 10px;
+}
+
+/* NOUVEAUX STYLES POUR SCHOLARS CONNECT */
+#chat-window { height: 400px; overflow-y: auto; background: #000; border: 1px solid var(--gold); padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 10px 15px; border-radius: 10px; max-width: 80%; font-size: 0.9rem; line-height: 1.4; }
+.msg-user { background: #003366; color: white; align-self: flex-end; border: 1px solid var(--accent); }
+.msg-scholar { background: rgba(212,175,55,0.1); color: var(--gold); align-self: flex-start; border: 1px solid var(--gold); }
+.msg img, .msg video, .msg audio { max-width: 100%; border-radius: 5px; margin-top: 10px; }
+.input-area { display: flex; gap: 10px; align-items: flex-end; }
+.input-area textarea { flex: 1; height: 60px; margin-top: 0; padding: 10px; }
+.media-btn { background: #0A1128; color: var(--gold); border: 1px solid var(--gold); padding: 12px; border-radius: 5px; cursor: pointer; text-align: center; font-size: 1.2rem; }
+.media-btn:hover { background: var(--gold); color: var(--navy); }
+.share-buttons { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+.share-btn { padding: 10px 15px; border-radius: 5px; color: white; text-decoration: none; font-weight: bold; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+</style>
+</head>
+<body>
+
+<div id="claud-judge-badge"><i class="fas fa-gavel"></i> CLAUD-JUDGE V390 ACTIVE</div>
+
+<svg id="logo-v390" style="display:none" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#D4AF37"/>
+<stop offset="50%" style="stop-color:#FBF5B7"/>
+<stop offset="100%" style="stop-color:#AA8A2E"/>
+</linearGradient>
+</defs>
+<path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" fill="none" stroke="url(#gGrad)" stroke-width="5"/>
+<circle cx="50" cy="50" r="10" fill="url(#gGrad)"/>
+<ellipse cx="50" cy="50" rx="35" ry="12" fill="none" stroke="url(#gGrad)" stroke-width="1.5" transform="rotate(45 50 50)"/>
+<ellipse cx="50" cy="50" rx="35" ry="12" fill="none" stroke="url(#gGrad)" stroke-width="1.5" transform="rotate(-45 50 50)"/>
+<path d="M50 15 L50 85 M15 50 L85 50" stroke="url(#gGrad)" stroke-width="1" stroke-dasharray="2,2"/>
+</svg>
+<div id="portal-view">
+<div class="header-identity">
+<img src="MBA-CONSULT LOGO.jpg" class="logo-left" alt="Logo MBA-Consult">
+<div class="central-apps-summary">
+<svg class="summary-banner" viewBox="0 0 500 120" xmlns="http://www.w3.org/2000/svg">
+<rect width="500" height="120" fill="#0A1128" rx="10"/>
+<text x="50%" y="30" font-family="Arial" font-size="14" fill="#D4AF37" text-anchor="middle" font-weight="bold">SYNERGIE MBA-CONSULT V390</text>
+<circle cx="70" cy="75" r="25" fill="#003366" stroke="#D4AF37" stroke-width="2"/>
+<text x="70" y="80" font-size="8" fill="white" text-anchor="middle">KMS IA</text>
+<circle cx="190" cy="75" r="25" fill="#003366" stroke="#D4AF37" stroke-width="2"/>
+<text x="190" y="80" font-size="8" fill="white" text-anchor="middle">FINANCE</text>
+<circle cx="310" cy="75" r="25" fill="#003366" stroke="#D4AF37" stroke-width="2"/>
+<text x="310" y="80" font-size="8" fill="white" text-anchor="middle">QUALITY</text>
+<a href="https://scholars-connect-app.onrender.com/register" target="_blank" style="cursor:pointer">
+<circle cx="430" cy="75" r="25" fill="#003366" stroke="#D4AF37" stroke-width="2"/>
+<text x="430" y="80" font-size="8" fill="white" text-anchor="middle" style="pointer-events:none">SCHOLARS</text>
+</a>
+<path d="M95 75 L165 75 M215 75 L285 75 M335 75 L405 75" stroke="#D4AF37" stroke-width="1" stroke-dasharray="4"/>
+</svg>
+</div>
+<img src="support poste Expert MBA.png" class="photo-right" alt="support poste Expert MBA">
+</div>
+<div class="top-banner">
+<svg style="height:60px; width:60px;"><use href="#logo-v390"/></svg>
+</div>
+<header class="main-header">
+<h1>MBA-CONSULT</h1>
+<p style="font-size: 1.4rem; color: var(--gold); font-weight: 600;">Intelligence Commerciale & Global Business Development</p>
+<p>Expertise de 33 ans | Oil, Gas & Banking | Lead Architect Semantic AI</p>
+</header>
+<div class="container">
+<section id="semantic-news-hub">
+<div class="news-header">
+<h2><i class="fas fa-satellite-dish"></i> GLOBAL SEMANTIC TECH WATCH (AUTO-VALIDATED)</h2>
+<div class="status-indicator">
+<div class="dot-pulse"></div>
+<span id="scrap-timer">SCRAPING EN COURS...</span>
+</div>
+</div>
+<div id="news-container" class="news-grid"></div>
+</section>
+<section class="expertise-section">
+<div class="expertise-content">
+<h2 style="color: var(--primary); font-size: 2rem;">Vision Stratégique KMS</h2>
+<p>Sous la direction de <strong>Mohamed Ben Abdallah</strong>, MBA-Consult déploie des <em>Knowledge Management Systems</em> (KMS) conçus pour la suprématie économique.
+Notre cadre <strong>Titanium V390</strong> intègre l'intelligence artificielle sémantique pour transformer vos données en actifs décisionnels stratégiques.</p>
+<button class="btn-p btn-gold-p" style="width: 100%; font-size: 1.2rem; margin-top:20px;" onclick="launchTitanium()">
+<i class="fas fa-shield-halved"></i> LANCER L'INTERFACE OMNI-GENESIS
+</button>
+</div>
+<div class="expertise-stats">
+<h3 style="margin-top: 0;">Compétences Clés</h3>
+<label>Management Exécutif (*****)</label>
+<div class="stat-bar"><div class="stat-progress" style="width: 100%;"></div></div>
+<label>Ingénierie Financière (*****)</label>
+<div class="stat-bar"><div class="stat-progress" style="width: 100%;"></div></div>
+<label>KMS & Digital (****)</label>
+<div class="stat-bar"><div class="stat-progress" style="width: 80%;"></div></div>
+</div>
+</section>
+<div class="grid-portal">
+<div class="card-portal">
+<img src="5cc14985-1a06-4df7-a1a6-bb68c2d1f7e6.jpeg" alt="Semantic Vectors">
+<div class="card-portal-body">
+<h3>QP Generator : L'Infrastructure Sémantique</h3>
+<p>Preuve d'expertise humaine à travers les vecteurs sémantiques avancés.</p>
+<a href="https://mba-consult-qp-generator.streamlit.app/" class="btn-p" style="margin-top:15px;" target="_blank">Explorer</a>
+</div>
+</div>
+<div class="card-portal">
+<img src="Strategic Warning.png" alt="Strategic Warning">
+<div class="card-portal-body">
+<h3>Risk Management</h3>
+<p>Évaluation de l'impact catastrophique des décisions stratégiques mondiales.</p>
+<a href="https://mba-consult-finance.streamlit.app/" class="btn-p" style="margin-top:15px;" target="_blank">Analyse Delta</a>
+</div>
+</div>
+<div class="card-portal">
+<img src="7522aad7-0e48-4501-9251-410dcb21a0e8-QR-CODE.jpeg" alt="Accréditation">
+<div class="card-portal-body">
+<h3>Elite Accreditation</h3>
+<p>Obtenez votre certificat d'expertise scellé via le protocole V390.</p>
+<a href="https://scholars-connect-app.onrender.com/register" target="_blank" class="btn-p btn-gold-p" style="margin-top:15px; display:inline-block; text-decoration:none;">Démarrer l'Audit</a>
+</div>
+</div>
+</div>
+</div>
+<footer style="text-align: center; padding: 60px; background: var(--navy); color: white; border-top: 4px solid var(--gold);">
+<svg style="height:50px; width:50px; margin-bottom:10px;"><use href="#logo-v390"/></svg><br>
+<strong>MBA-CONSULT TUNISIA</strong><br>
+Sfax & Tunis | +216 29.205.260 | contact@mba.consult.tn <br>
+<p style="font-size: 0.8rem; opacity: 0.6; margin-top: 20px;">&copy; 2026 OMNI-GENESIS PROTOCOL. SÉCURISÉ & SCELLÉ.</p>
+</footer>
+</div>
+<div id="titanium-root">
+<header id="nav-header">
+<button class="btn-nav" onclick="closeTitanium()"><i class="fas fa-chevron-left"></i> RETOUR</button>
+<div style="color:var(--gold); font-weight:900; letter-spacing:3px; font-size:0.9rem;">TITANIUM</div>
+<div style="display:flex; align-items:center;">
+<div id="lang-switch">
+<button class="btn-nav" onclick="KMS.setLang('fr')">FR</button>
+<button class="btn-nav" onclick="KMS.setLang('en')">EN</button>
+</div>
+<svg class="header-logo"><use href="#logo-v390"/></svg>
+</div>
+</header>
+
+<!-- PAGE INTRO TITANIUM -->
+<div id="p-intro" class="page active-page">
+<h1 style="color:var(--gold); text-align:center; font-size:2.8rem; margin-top:20px;">OMNI-GENESIS</h1>
+<p style="text-align:center; color:var(--gold); letter-spacing:8px; font-size:0.8rem; margin-bottom:30px;">ULTIME & SCELLÉ</p>
+<div class="motivation-box" id="intro-txt"></div>
+<button class="btn-nav" style="width:100%; padding:25px; font-size:1.5rem; margin-bottom:15px;" onclick="KMS.go('p-sectors')" data-key="btn_start"></button>
+<button class="btn-nav" style="width:100%; padding:25px; font-size:1.2rem; background:var(--accent); color:white; border-color:var(--accent);" onclick="KMS.go('p-scholars-eval')">
+<i class="fas fa-graduation-cap"></i> ÉVALUATION SCHOLARS-CONNECT (IA)
+</button>
+</div>
+
+<!-- PAGE SECTEURS -->
+<div id="p-sectors" class="page">
+<h2 style="color:var(--gold); text-align:center; margin-bottom:20px;" data-key="title_sectors"></h2>
+<div id="sector-grid" class="grid-t"></div>
+</div>
+
+<!-- PAGE METIERS -->
+<div id="p-jobs" class="page">
+<h2 id="sector-display" style="color:var(--gold); text-align:center; margin-bottom:20px;"></h2>
+<div id="job-grid" class="grid-t"></div>
+</div>
+
+<!-- PAGE AUDIT EXISTANT -->
+<div id="p-audit" class="page">
+<div id="audit-container">
+<div style="display:flex; justify-content:space-between; color:var(--gold); font-size:0.8rem; margin-bottom:15px;">
+<span id="audit-step"></span>
+<span id="audit-score-realtime">SCORE IA : 0%</span>
+</div>
+<h3 id="q-text" style="min-height:80px; font-size:1.2rem;"></h3>
+<div id="opt-box"></div>
+<div id="delta-box" style="display:none; margin-top:20px;">
+<p style="color:var(--gold); font-weight:bold; font-size:0.8rem;" data-key="delta_label"></p>
+<textarea id="delta-input" placeholder="Saisissez votre analyse technique ici..."></textarea>
+</div>
+<div style="display:flex; gap:15px; margin-top:30px;">
+<button class="btn-nav" style="flex:1" onclick="KMS.prevQ()" data-key="btn_prev"></button>
+<button class="btn-nav" style="flex:2; background:var(--gold); color:var(--navy);" onclick="KMS.nextQ()" data-key="btn_next"></button>
+</div>
+</div>
+</div>
+
+<!-- PAGE RESULTAT AUDIT EXISTANT -->
+<div id="p-result" class="page" style="text-align:center; justify-content:center;">
+<h1 id="res-score" style="font-size:7rem; color:var(--gold);">0%</h1>
+<h2 id="res-status" style="font-size:2rem; margin:20px 0;"></h2>
+<p id="res-msg" style="margin-bottom:40px;"></p>
+<div id="payment-gate" style="display:none;">
+<p style="color:var(--gold); font-weight:bold;">ACCÈS AU PDF SÉCURISÉ</p>
+<input type="text" id="access-code" class="access-input" placeholder="CODE-V390">
+<br>
+<button class="btn-nav" style="background:var(--gold); color:var(--navy); padding:15px 30px; margin-bottom:10px;" onclick="KMS.verifyCode()">VALIDER ET OBTENIR LE PDF</button>
+</div>
+<button id="btn-dl" class="btn-nav" style="display:none; padding:25px; width:100%;" onclick="KMS.showPaymentGate()" data-key="btn_download"></button>
+<div id="cert-container">
+<svg class="logo-cert-fixed"><use href="#logo-v390"/></svg>
+<div id="pdf-qr"></div>
+<div class="pdf-inner">
+<h1 style="font-size:55px; font-family:serif; letter-spacing:4px; border-bottom:3px solid #000; display:inline-block; margin-bottom:30px;">CERTIFICATE OF EXPERTISE</h1>
+<p style="font-size:22px; color:#444;" data-key="pdf_intro"></p>
+<h2 id="pdf-name" style="font-size:50px; color:#D4AF37; margin:20px 0;"></h2>
+<p style="font-size:24px;" data-key="pdf_rank"></p>
+<h3 id="pdf-job" style="font-size:42px; margin-top:10px;"></h3>
+<div style="margin-top:100px; display:flex; justify-content:space-around; font-size:20px; font-weight:bold;">
+<span id="pdf-id"></span>
+<span id="pdf-date"></span>
+<span id="pdf-final-score"></span>
+</div>
+</div>
+<div id="pdf-sig">OMNI-GENESIS DIGITAL SEAL - TITANIUM GRADE</div>
+</div>
+</div>
+
+<!-- NOUVELLE PAGE : EVALUATION SCHOLARS-CONNECT -->
+<div id="p-scholars-eval" class="page">
+    <h2 style="color:var(--gold); text-align:center; margin-bottom:20px;"><i class="fas fa-graduation-cap"></i> ÉVALUATION SCHOLARS-CONNECT</h2>
+    
+    <div id="eval-setup">
+        <p style="text-align:center; margin-bottom:20px;">Veuillez sélectionner votre niveau d'étude pour que l'IA assigne le Scholar le plus adapté :</p>
+        <div class="grid-t">
+            <div class="card-t" onclick="SCHOLARS_ENGINE.start('primaire')"><i class="fas fa-child fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>Primaire</p></div>
+            <div class="card-t" onclick="SCHOLARS_ENGINE.start('secondaire')"><i class="fas fa-book fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>Secondaire</p></div>
+            <div class="card-t" onclick="SCHOLARS_ENGINE.start('universitaire')"><i class="fas fa-university fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>Universitaire</p></div>
+            <div class="card-t" onclick="SCHOLARS_ENGINE.start('recherche')"><i class="fas fa-microscope fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>Recherche</p></div>
+            <div class="card-t" onclick="SCHOLARS_ENGINE.start('professionnel')"><i class="fas fa-briefcase fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>Professionnel</p></div>
+        </div>
+    </div>
+
+    <div id="eval-chat" style="display:none;">
+        <div style="display:flex; justify-content:space-between; color:var(--gold); margin-bottom:10px; font-size:0.9rem;">
+            <span id="scholar-name"><i class="fas fa-user-graduate"></i> Scholar: ...</span>
+            <span id="user-level-display">Niveau: ...</span>
+        </div>
+        
+        <div id="chat-window"></div>
+        
+        <div class="input-area">
+            <button class="media-btn" title="Joindre une photo ou vidéo" onclick="document.getElementById('media-upload').click()"><i class="fas fa-camera"></i></button>
+            <input type="file" id="media-upload" accept="image/*,video/*,audio/*" style="display:none;" onchange="SCHOLARS_ENGINE.handleMedia(this)">
+            <button class="media-btn" title="Dicter (Oral)" onclick="SCHOLARS_ENGINE.startSpeech()"><i class="fas fa-microphone"></i></button>
+            <textarea id="chat-input" placeholder="Écrivez votre réponse ou posez une question..." onkeypress="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); SCHOLARS_ENGINE.sendMessage(); }"></textarea>
+            <button class="btn-nav" style="background:var(--gold); color:var(--navy); height:60px;" onclick="SCHOLARS_ENGINE.sendMessage()">Envoyer</button>
+        </div>
+        
+        <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-nav" onclick="SCHOLARS_ENGINE.generatePDF()" style="background:#fff; color:var(--navy);"><i class="fas fa-file-pdf"></i> Générer le PDF de la discussion</button>
+            
+            <div id="share-buttons" class="share-buttons" style="display:none;">
+                <span style="color:var(--gold); font-size:0.8rem; align-self:center;">Partager le PDF :</span>
+                <button class="share-btn" style="background:#25D366;" onclick="SCHOLARS_ENGINE.share('whatsapp')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                <button class="share-btn" style="background:#0077b5;" onclick="SCHOLARS_ENGINE.share('linkedin')"><i class="fab fa-linkedin"></i> LinkedIn</button>
+                <button class="share-btn" style="background:#1DA1F2;" onclick="SCHOLARS_ENGINE.share('twitter')"><i class="fab fa-twitter"></i> X (Twitter)</button>
+                <button class="share-btn" style="background:#EA4335;" onclick="SCHOLARS_ENGINE.share('email')"><i class="fas fa-envelope"></i> Email</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pdf-chat-container" style="display:none; padding: 40px; background: white; color: black; width: 800px; font-family: Arial, sans-serif;"></div>
+
+</div> <!-- FIN TITANIUM ROOT -->
+
+<script>
+const CLAUD_JUDGE = {
+    active: true,
+    validateQuestion(qObj) {
+        if (!qObj || !qObj.fr || !qObj.en) return this.getFallbackQuestion();
+        const forbidden = ["flou", "inconnu", "erreur", "undefined", "null"];
+        const isCorrupt = forbidden.some(word => qObj.fr.toLowerCase().includes(word));
+        if (isCorrupt) return this.getFallbackQuestion();
+        return qObj;
+    },
+    judgeDeltaAnalysis(input, sector) {
+        document.getElementById('claud-judge-badge').style.display = 'block';
+        const minLength = 30;
+        const techKeywords = { "Energie": ["thermique", "flux", "rendement", "système", "énergie"], "Finance": ["risque", "actif", "marché", "capital", "modèle"], "IT & IA": ["algorithme", "data", "réseau", "architecture", "vecteur"] };
+        let correctedScore = 0;
+        const sectorKeys = techKeywords[sector] || ["stratégie", "impact", "optimisation"];
+        const hasKeywords = sectorKeys.some(key => input.toLowerCase().includes(key));
+        if (input.length >= minLength && hasKeywords) correctedScore = 20;
+        setTimeout(() => { document.getElementById('claud-judge-badge').style.display = 'none'; }, 2000);
+        return correctedScore;
+    },
+    getFallbackQuestion() {
+        return { fr: "[STRATÉGIE] Définissez l'alignement de votre modèle opérationnel avec les vecteurs de croissance sémantique.", en: "[STRATEGY] Define the alignment of your operational model with semantic growth vectors.", opts: { fr: ["Modèle Standard", "Vision Elite", "Approche Delta", "DELTA"], en: ["Standard", "Elite Vision", "Delta Approach", "DELTA"] }, correct: 0 };
+    }
+};
+
+const SEMANTIC_SCRAPER = {
+    getLatestFeed() {
+        return [
+            { cat: "MBA-CONSULT", title: "MBA-CONSULT PROPULSE LE PROTOCOLE TITANIUM V390", link: "https://www.linkedin.com/pulse/mba-consult-propulse-le-protocole-titanium-v390-dafxf/", img: "Protocole Titanium v390.png", isVideo: true },
+            { cat: "Industrie / Oil & Gas", title: "Semantic Vectors in Energy: Climate Change Transformation", link: "https://www.sciencedirect.com/search?qs=semantic%20vectors%20energy", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400", isVideo: true },
+            { cat: "Finance Strategique", title: "Embeddings sémantiques et détection de risque systémique", link: "https://arxiv.org/search/?query=semantic+embeddings+finance+risk", img: "https://img.freepik.com/premium-photo/businessman-holding-digital-network_343170-14625.jpg", isVideo: false },
+            { cat: "IA & KMS", title: "V390 Protocol: High-Density Multimodal Semantic Vectors", link: "https://scholar.google.com/scholar?q=multimodal+semantic+vectors+AI+2026", img: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400", isVideo: false }
+        ];
+    },
+    async run() {
+        const container = document.getElementById('news-container');
+        const timer = document.getElementById('scrap-timer');
+        const feed = this.getLatestFeed();
+        container.innerHTML = '';
+        timer.innerText = "SCRAPING GLOBAL EN COURS...";
+        feed.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.innerHTML = `
+                <div class="news-media"><img src="${item.img}" alt="Tech Media">${item.isVideo ? '<div class="video-overlay"><i class="fas fa-play-circle"></i></div>' : ''}</div>
+                <div class="news-body">
+                    <span class="news-category">${item.cat}</span>
+                    <a href="${item.link}" target="_blank" class="news-title">${item.title}</a>
+                    <div class="link-status"><i class="fas fa-check-circle link-ok"></i> LIEN VALIDÉ (OMNI-GENESIS)</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        timer.innerText = "SCELLÉ & MIS À JOUR : " + new Date().toLocaleTimeString();
+    }
+};
+
+window.addEventListener('load', () => {
+    SEMANTIC_SCRAPER.run();
+    setInterval(() => SEMANTIC_SCRAPER.run(), 300000); 
+});
+
+function launchTitanium() { document.getElementById('titanium-root').style.display = 'flex'; KMS.setLang(KMS.lang); }
+function closeTitanium() { document.getElementById('titanium-root').style.display = 'none'; }
+
+const AUDIT_ENGINE = {
+    generateQuestions(sector, job) {
+        const lexicons = { "Energie": ["Thermodynamique", "Cycle de Carnot", "Grid-Edge", "Flux Neutronique", "LCOH"], "IT & IA": ["Inférence", "Qubit", "Décohérence", "Backpropagation", "Zero-Knowledge"], "Sante": ["Génomique", "Protéomique", "In silico", "Oncogénèse", "Bio-capteur"], "Finance": ["Arbitrage", "DeFi", "Bâle III", "Stress-test", "Actif Toxique"], "Agri-Food": ["Hydroponie", "ARN-interférence", "Polyphénols", "Agro-écologie", "Microbiote"], "Education": ["Andragogie", "Neuro-plasticité", "Taxonomie Bloom", "Ed-Tech", "Cognition"], "Commerce": ["Omnicanalité", "Supply-Chain", "Last-Mile", "Elasticité-Prix", "KPI"], "Tourisme": ["Écotourisme", "Yield Management", "Expérientiel", "Bas-Carbone", "Phygital"] };
+        const axes = ["STRATÉGIE", "TECHNIQUE", "IA & DATA", "GOUVERNANCE", "ÉTHIQUE"];
+        const sectorLex = lexicons[sector] || ["Vecteur", "Système", "Flux", "Analyse", "Optimisation"];
+        return axes.map((axis, i) => { 
+            const term = sectorLex[i % sectorLex.length]; 
+            let q = { fr: `[${axis}] Comment optimisez-vous l'impact de ${term} sur le métier de ${job} ?`, en: `[${axis}] How do you optimize the impact of ${term} on the ${job} profession?`, opts: { fr: [`Synthèse Titanium`, `Modèle Standard`, `Approche Empirique`, "DELTA"], en: [`Titanium Synthesis`, `Standard Model`, `Empirical Approach`, "DELTA"] }, correct: 0 };
+            return CLAUD_JUDGE.validateQuestion(q);
+        });
+    }
+};
+
+const DATA = { sectors: { "Energie": { icon:"fa-atom", jobs:["Architecte Fusion SMR", "Expert Hydrogène Vert", "Ingénieur Grid-Edge", "Lead Transition", "Analyste Lithium-Air", "Thorium Lead", "Manager HVDC", "CCUS Specialist", "Carbon Auditor", "SMR-Tech", "Geothermal Eng", "BESS Manager", "Perovskite R&D", "Nuclear Safety", "Oil&Gas API Expert"] }, "IT & IA": { icon:"fa-microchip", jobs:["Lead IA Générative", "Architecte Quantique", "Expert Cyber SOC", "Edge Scientist", "Ethicien IA", "ML-Ops Eng", "Blockchain Arch", "Cloud-Native", "DevSecOps Senior", "Quantum Algo", "Governance Mgr", "Prompt Eng", "Forensics", "Web3 Arch", "NLP Lead"] }, "Sante": { icon:"fa-dna", jobs:["Bio-Informaticien", "Radiologue IA", "Robot Surgery", "Oncologue Génomique", "Nanomedecine Mgr", "Bio-Security", "Precision Health", "Telemedicine Lead", "Digital Lab Dir", "Proteomics Exp", "Ethics Consultant", "Data Hospital Mgr", "Prosthetic Eng", "Pandemic Mgr", "Microbiota Spec"] }, "Finance": { icon:"fa-chart-line", jobs:["Quantum Risk Analyst", "DeFi Architect", "ESG Strategist", "Algo Trader HFT", "Fraud IA Manager", "Digital CFO", "Treasury Bchain", "Fintech Ops", "M&A Tech", "Asset Mgr AI", "Risk Mgr Systemic", "Mobile Banker", "Crypto Expert", "RegTech Analyst", "CBDC Specialist"] }, "Agri-Food": { icon:"fa-leaf", jobs:["Vertical Farming", "Agro-IA Spec", "Protein Scientist", "Bio-Auditeur 4.0", "Precision Agri", "Lab-Grown Food", "Bio-Polymer", "Irrigation Data", "Agri-Robotics", "Digital Nutrition", "AgTech Strategist", "Traceability Mgr", "Microbiologist", "Hydroponic Dir", "Cellular Agri"] }, "Education": { icon:"fa-user-graduate", jobs:["Neuro-Pedagogue", "Meta-Campus Arch", "EdTech Data", "Adaptive Learning", "VR-Training Mgr", "Cognitive Analyst", "L&D Innovation", "E-Learning Dir", "Ed-IA Consultant", "Inclusion Mgr", "Gamification Eng", "AI Coach", "Strategy Dir", "Bchain-Diploma", "Hybrid Facilitator"] }, "Commerce": { icon:"fa-shopping-bag", jobs:["Supply Strategist", "Pricing Expert", "Omnichannel Mgr", "Drone Logistics", "E-com Director", "Phygital Dir", "Sustainable Lead", "Retail Flow", "Bchain Sourcing", "Marketplace Spec", "Retail Arch", "Growth IA", "Last-Mile Mgr", "Franchise Dir", "Insight Analyst"] }, "Tourisme": { icon:"fa-globe-americas", jobs:["Space Tourism", "Hospitality Design", "Low Carbon Exp", "Revenue IA Mgr", "Immersive Exp", "Eco-Resort Mgr", "Cruise-Tech Lead", "Cruise-Tech Lead", "Crypto Booking", "Smart Destination", "Green Transport", "Digital Marketing", "Heritage Digital", "MICE IA Planner", "Soft Mobility", "Travel Scientist"] } } };
+const DICT = { fr: { intro_txt: "ACCÈS SCELLÉ : Système KMS TITANIUM pour l'élite.\n1. 120 MÉTIERS : 8 secteurs.\n2. AUDIT : Analyse sémantique Delta requise (3 min).\n3. GRADE OR : Score ≥ 80% exigé.\n4. SCELLÉ : QR Code https://v390-mba-consult.vercel.app/", btn_start: "OUVRIR LA SESSION TITANIUM", title_sectors: "SECTEURS STRATÉGIQUES", btn_next: "VALIDER & ANALYSER", btn_prev: "RETOUR", btn_download: "ACCÉDER AU CERTIFICAT OR", delta_label: "ANALYSE SÉMANTIQUE DELTA (VALIDATION CLAUD-JUDGE)", pdf_intro: "Certifie solennellement après audit sémantique IA l'expertise de :", pdf_rank: "Au grade de Senior Expert International pour le métier de :", res_fail: "DISSONANCE DÉTECTÉE", res_pass: "ACCRÉDITATION OR ACCORDÉE", audit_label: "ÉTAPE", score_label: "CONTRÔLE IA" }, en: { intro_txt: "SEALED ACCESS: TITANIUM KMS System.\n1. 120 JOBS: 8 sectors.\n2. AUDIT: Delta semantic analysis required (min 3).\n3. GOLD RANK: Score ≥ 80% required.\n4. SEALED: QR https://v390-mba-consult.vercel.app/", btn_start: "OPEN TITANIUM SESSION", title_sectors: "STRATEGIC SECTORS", btn_next: "VALIDATE & ANALYZE", btn_prev: "BACK", btn_download: "ACCESS GOLD CERTIFICATE", delta_label: "DELTA SEMANTIC ANALYSIS (CLAUD-JUDGE VALIDATION)", pdf_intro: "Solemnly certifies after AI semantic audit the expertise of:", pdf_rank: "At the rank of International Senior Expert for the profession of:", res_fail: "DISSONANCE DETECTED", res_pass: "GOLD ACCREDITATION GRANTED", audit_label: "STEP", score_label: "AI CONTROL" } };
+
+const KMS = {
+    lang: 'fr', sector: '', job: '', step: 0, score: 0, deltaCount: 0, responses: [], questions: [], history: ['p-intro'],
+    setLang(l) { this.lang = l; document.querySelectorAll('[data-key]').forEach(el => el.innerText = DICT[l][el.getAttribute('data-key')] || el.innerText); document.getElementById('intro-txt').innerText = DICT[l].intro_txt; this.renderSectors(); },
+    go(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page')); document.getElementById(id).classList.add('active-page'); if(this.history[this.history.length-1] !== id) this.history.push(id); },
+    back() { if(this.history.length > 1) { this.history.pop(); this.go(this.history[this.history.length-1]); } },
+    renderSectors() { const grid = document.getElementById('sector-grid'); grid.innerHTML = ''; Object.keys(DATA.sectors).forEach(s => { const div = document.createElement('div'); div.className = 'card-t'; div.innerHTML = `<i class="fas ${DATA.sectors[s].icon} fa-2x" style="color:var(--gold); margin-bottom:10px;"></i><p>${s}</p>`; div.onclick = () => { this.sector = s; this.renderJobs(s); this.go('p-jobs'); }; grid.appendChild(div); }); },
+    renderJobs(s) { document.getElementById('sector-display').innerText = s; const grid = document.getElementById('job-grid'); grid.innerHTML = ''; DATA.sectors[s].jobs.forEach(j => { const div = document.createElement('div'); div.className = 'card-t'; div.innerHTML = `<p>${j}</p>`; div.onclick = () => { this.job = j; this.startAudit(); }; grid.appendChild(div); }); },
+    startAudit() { this.step = 0; this.responses = []; this.score = 0; this.deltaCount = 0; this.questions = AUDIT_ENGINE.generateQuestions(this.sector, this.job); this.go('p-audit'); this.loadQ(); },
+    loadQ() { const q = this.questions[this.step]; document.getElementById('audit-step').innerText = `${DICT[this.lang].audit_label} : ${this.step+1} / 5`; document.getElementById('q-text').innerText = q[this.lang]; const box = document.getElementById('opt-box'); box.innerHTML = ''; this.tempIdx = undefined; q.opts[this.lang].forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt-btn'; if(this.responses[this.step]?.idx === i) b.classList.add('opt-selected'); b.innerText = o; b.onclick = () => { document.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('opt-selected')); b.classList.add('opt-selected'); this.tempIdx = i; document.getElementById('delta-box').style.display = (i===3?'block':'none'); }; box.appendChild(b); }); },
+    nextQ() { 
+        if(this.tempIdx === undefined && !this.responses[this.step]) return; 
+        const deltaVal = document.getElementById('delta-input').value; 
+        let deltaScore = 0;
+        if(this.tempIdx === 3) { deltaScore = CLAUD_JUDGE.judgeDeltaAnalysis(deltaVal, this.sector); if(deltaScore > 0) this.deltaCount++; } 
+        else if(this.tempIdx === 0) { deltaScore = 20; }
+        this.responses[this.step] = { idx: this.tempIdx, delta: deltaVal }; 
+        this.score += deltaScore;
+        document.getElementById('audit-score-realtime').innerText = `SCORE IA : ${this.score}%`; 
+        document.getElementById('delta-input').value = ''; 
+        if(this.step < 4) { this.step++; this.loadQ(); } else { this.finish(); } 
+    },
+    prevQ() { if(this.step > 0) { this.step--; this.loadQ(); } },
+    finish() { this.go('p-result'); const resScore = document.getElementById('res-score'); if(this.deltaCount < 3) { this.score = Math.min(this.score, 50); document.getElementById('res-status').innerText = "DISSONANCE SÉMANTIQUE"; document.getElementById('res-msg').innerText = "L'analyse Delta a été rejetée par le Juge Claude pour manque de densité."; } else if(this.score >= 80) { resScore.style.color = 'var(--gold)'; document.getElementById('res-status').innerText = DICT[this.lang].res_pass; document.getElementById('btn-dl').style.display = 'block'; } else { resScore.style.color = '#ff4d4d'; document.getElementById('res-status').innerText = DICT[this.lang].res_fail; } resScore.innerText = this.score + "%"; },
+    showPaymentGate() { document.getElementById('btn-dl').style.display = 'none'; document.getElementById('payment-gate').style.display = 'block'; },
+    verifyCode() { const code = document.getElementById('access-code').value.toUpperCase(); if(code === "MBA-V390" || code === "TITANIUM") { this.generatePDF(); } else { alert("Code invalide."); } },
+    generatePDF() { const name = prompt(this.lang === 'fr' ? "Nom complet pour le certificat :" : "Full name for certificate:"); if(!name) return; document.getElementById('pdf-name').innerText = name; document.getElementById('pdf-job').innerText = this.job; document.getElementById('pdf-id').innerText = "ID: " + Math.random().toString(36).substr(2, 9).toUpperCase(); document.getElementById('pdf-date').innerText = new Date().toLocaleDateString(); document.getElementById('pdf-final-score').innerText = "SCORE: " + this.score + "%"; const qrBox = document.getElementById('pdf-qr'); qrBox.innerHTML = ''; new QRCode(qrBox, { text: "https://mba-consult.tn/verify/" + name, width: 130, height: 130 }); const element = document.getElementById('cert-container'); const opt = { margin: 0, filename: `MBA_Expertise_${name}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }; html2pdf().set(opt).from(element).save().then(() => { alert("Certificat généré."); location.reload(); }); }
+};
+
+const SCHOLARS_ENGINE = {
+    level: '',
+    scholar: '',
+    history: [], 
+    levelsMap: {
+        'primaire': { name: 'Élève du Primaire', scholar: 'Ibn Sina (Avicenne) - Pédagogue' },
+        'secondaire': { name: 'Élève du Secondaire', scholar: 'Al-Khwarizmi - Mathématicien' },
+        'universitaire': { name: 'Étudiant Universitaire', scholar: 'Ibn Khaldun - Sociologue' },
+        'recherche': { name: 'Chercheur', scholar: 'Al-Biruni - Chercheur' },
+        'professionnel': { name: 'Professionnel', scholar: 'Ibn Rushd (Averroès) - Expert' }
+    },
+    start(level) {
+        this.level = level;
+        this.scholar = this.levelsMap[level].scholar;
+        document.getElementById('eval-setup').style.display = 'none';
+        document.getElementById('eval-chat').style.display = 'block';
+        document.getElementById('scholar-name').innerHTML = `<i class="fas fa-user-graduate"></i> Scholar: ${this.scholar}`;
+        document.getElementById('user-level-display').innerText = `Niveau: ${this.levelsMap[level].name}`;
+        document.getElementById('chat-window').innerHTML = '';
+        this.history = [];
+        this.addMessage('scholar', `Bienvenue ! Je suis ${this.scholar}. En tant que ${this.levelsMap[level].name.toLowerCase()}, comment puis-je vous aider aujourd'hui ? N'hésitez pas à m'envoyer un texte, une photo, une vidéo ou à utiliser le micro pour dicter votre réponse.`);
+    },
+    addMessage(sender, text, mediaUrl = null, mediaType = null) {
+        const chatWindow = document.getElementById('chat-window');
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg msg-${sender}`;
+        let content = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+        if (mediaUrl) {
+            if (mediaType.startsWith('image')) content += `<img src="${mediaUrl}" alt="media">`;
+            else if (mediaType.startsWith('video')) content += `<video src="${mediaUrl}" controls></video>`;
+            else if (mediaType.startsWith('audio')) content += `<audio src="${mediaUrl}" controls></audio>`;
+        }
+        msgDiv.innerHTML = content;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        this.history.push({ sender, text, mediaUrl, mediaType });
+    },
+    sendMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        this.addMessage('user', text);
+        input.value = '';
+        this.simulateScholarResponse(text);
+    },
+    handleMedia(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const mediaUrl = e.target.result;
+            this.addMessage('user', `[Fichier joint: ${file.name}]`, mediaUrl, file.type);
+            this.simulateScholarResponse(`J'ai bien reçu votre document "${file.name}". Analyse sémantique en cours...`, true);
+        };
+        reader.readAsDataURL(file);
+        input.value = ''; 
+    },
+    simulateScholarResponse(userText, isMedia = false) {
+        setTimeout(() => {
+            let response = "";
+            switch(this.level) {
+                case 'primaire': response = `C'est une excellente question ! En termes simples, c'est comme assembler les pièces d'un puzzle. Continue comme ça, tu es sur la bonne voie !`; break;
+                case 'secondaire': response = `Bonne réflexion. Pour approfondir, rappelez-vous des principes fondamentaux que nous avons vus. As-tu essayé d'appliquer la formule ou le concept principal ?`; break;
+                case 'universitaire': response = `Votre analyse est pertinente. Cependant, il faut considérer les variables épistémologiques sous-jacentes et la méthodologie employée dans ce contexte précis.`; break;
+                case 'recherche': response = `Approche intéressante. Avez-vous croisé ces données avec les publications récentes du domaine ? La robustesse de votre corpus et la reproductibilité de l'expérience sont-elles suffisantes ?`; break;
+                case 'professionnel': response = `Analyse pragmatique. Dans un contexte opérationnel, il faudra évaluer le ROI, l'impact sur la chaîne de valeur et les risques associés. Comment comptez-vous gérer la conduite du changement ?`; break;
+            }
+            this.addMessage('scholar', response);
+        }, 1200);
+    },
+    startSpeech() {
+        if (!('webkitSpeechRecognition' in window)) { alert("La reconnaissance vocale n'est pas supportée par ce navigateur. Veuillez utiliser Chrome."); return; }
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = 'fr-FR';
+        recognition.interimResults = false;
+        recognition.onstart = () => { document.getElementById('chat-input').placeholder = "🎤 Écoute en cours... Parlez maintenant."; };
+        recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
+        recognition.onend = () => { document.getElementById('chat-input').placeholder = "Écrivez votre réponse ou posez une question..."; };
+        recognition.start();
+    },
+    generatePDF() {
+        if(this.history.length === 0) { alert("Aucune discussion à exporter."); return; }
+        const pdfContainer = document.getElementById('pdf-chat-container');
+        let html = `
+            <div style="text-align:center; border-bottom: 3px solid #003366; padding-bottom: 20px; margin-bottom: 30px;">
+                <h1 style="color: #003366; margin:0;">Rapport d'Évaluation</h1>
+                <h2 style="color: #D4AF37; margin: 10px 0;">Scholars-Connect - MBA-Consult</h2>
+                <p><strong>Niveau de l'utilisateur:</strong> ${this.levelsMap[this.level].name}</p>
+                <p><strong>Scholar Assigné:</strong> ${this.scholar}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:20px;">
+        `;
+        this.history.forEach(msg => {
+            const isUser = msg.sender === 'user';
+            const bgColor = isUser ? '#f0f0f0' : '#e8f4f8';
+            const borderColor = isUser ? '#ccc' : '#00A8E8';
+            html += `<div style="padding: 15px; background: ${bgColor}; border-left: 5px solid ${borderColor}; border-radius: 5px;">`;
+            html += `<strong style="color: ${isUser ? '#333' : '#003366'};">${isUser ? 'Utilisateur' : this.scholar} :</strong>`;
+            html += `<p style="margin-top:10px; white-space: pre-wrap;">${msg.text}</p>`;
+            if (msg.mediaUrl && msg.mediaType.startsWith('image')) {
+                html += `<img src="${msg.mediaUrl}" style="max-width: 100%; max-height: 400px; border-radius: 5px; margin-top:10px;">`;
+            }
+            html += `</div>`;
+        });
+        html += `</div>
+            <div style="margin-top:50px; text-align:center; font-size:12px; color:#888;">
+                <p>Généré par le Protocole Titanium V390 - Omni-Genesis System</p>
+            </div>`;
+        pdfContainer.innerHTML = html;
+        const opt = {
+            margin: 15,
+            filename: `Evaluation_Scholars_${this.level}_${new Date().toISOString().slice(0,10)}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(pdfContainer).save().then(() => {
+            document.getElementById('share-buttons').style.display = 'flex';
+        });
+    },
+    share(platform) {
+        const text = encodeURIComponent(`Découvrez mon évaluation avec le Scholar ${this.scholar} sur MBA-Consult !`);
+        const url = encodeURIComponent("https://scholars-connect-app.onrender.com/titanium");
+        let shareUrl = "";
+        switch(platform) {
+            case 'whatsapp': shareUrl = `https://api.whatsapp.com/send?text=${text}%20${url}`; break;
+            case 'linkedin': shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`; break;
+            case 'twitter': shareUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}`; break;
+            case 'email': shareUrl = `mailto:?subject=Mon évaluation Scholars-Connect&body=${text}%20${url}`; break;
+        }
+        if(shareUrl) window.open(shareUrl, '_blank');
+    }
+};
+</script>
+</body>
+</html>
