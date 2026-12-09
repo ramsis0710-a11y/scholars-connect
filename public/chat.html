@@ -46,7 +46,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 .btn-send { background: var(--accent-gold); color: var(--bg-color); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
 .btn-send:hover { background: #c4a75c; }
 
-/* MODAL CAMERA */
 #camera-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
 #camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--accent-gold); border-radius: 10px; }
 .camera-controls { margin-top: 20px; display: flex; gap: 15px; }
@@ -74,7 +73,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     
     <div class="input-area">
         <button class="btn-media" title="Caméra en direct" onclick="openCamera()"><i class="fas fa-camera"></i></button>
-        <button class="btn-media" title="Joindre un fichier (PDF, Image, Vidéo)" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
+        <button class="btn-media" title="Joindre un fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
         <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
         <button class="btn-media" title="Dicter (Micro)" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
         
@@ -83,7 +82,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     </div>
 </div>
 
-<!-- MODAL CAMERA -->
 <div id="camera-modal">
     <video id="camera-preview" autoplay playsinline></video>
     <div class="camera-controls">
@@ -121,6 +119,7 @@ function toggleTTS() {
 function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
+    // Nettoie le texte pour ne garder que les mots (pas de HTML, pas d'émojis)
     const cleanText = text.replace(/<[^>]*>?/gm, '').replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = 'fr-FR';
@@ -157,8 +156,6 @@ function capturePhoto() {
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     const photoUrl = canvas.toDataURL('image/jpeg');
     closeCamera();
-    
-    // Afficher et envoyer
     addUserMessage("[Photo capturée via caméra]", photoUrl, 'image/jpeg');
     triggerAiProcess("[Photo capturée]");
 }
@@ -198,12 +195,16 @@ function addUserMessage(text, mediaUrl = null, mediaType = null) {
     chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
+// CORRECTION : La lecture vocale ne lit que le texte, pas le nom de l'expéditeur
 function addBotMessage(sender, text, cssClass) {
     const msg = document.createElement('div');
     msg.className = `msg ${cssClass}`;
-    msg.innerHTML = `<strong><i class="fas fa-${sender === 'AI' ? 'robot' : 'user-graduate'}"></i> ${sender === 'AI' ? 'Juge Claude (IA)' : currentScholar} :</strong> ${text}`;
+    const senderName = sender === 'AI' ? 'Juge Claude (IA)' : currentScholar;
+    msg.innerHTML = `<strong><i class="fas fa-${sender === 'AI' ? 'robot' : 'user-graduate'}"></i> ${senderName} :</strong> ${text}`;
     chatWindow.appendChild(msg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    
+    // On ne lit QUE le texte de la réponse
     speakText(text);
 }
 
@@ -216,28 +217,40 @@ function sendMessage() {
     triggerAiProcess(text);
 }
 
-// 7. LOGIQUE DES 30 SECONDES ET DU SCHOLAR
+// 7. LOGIQUE DES 30 SECONDES ET RÉPONSES INTELLIGENTES
 function triggerAiProcess(userText) {
+    // Analyse basique du texte pour donner une vraie réponse
+    let aiResponse = "";
+    const lowerText = userText.toLowerCase();
+
+    if (lowerText.includes("présente") || lowerText.includes("qui es-tu") || lowerText.includes("qui est-tu")) {
+        aiResponse = "Je suis le Juge Claude, une intelligence artificielle conçue pour Scholars Connect. Mon rôle est d'analyser vos questions et de préparer des réponses rigoureuses qui seront ensuite vérifiées par des experts humains (Scholars).";
+    } else if (lowerText.includes("application") || lowerText.includes("c'est quoi") || lowerText.includes("sert à")) {
+        aiResponse = "Scholars Connect est une plateforme d'entraide académique. Elle combine la rapidité de l'IA et la fiabilité de l'expertise humaine dans 18 domaines (sciences islamiques, ingénierie, médecine, etc.). Vous posez une question, l'IA l'analyse, et un Scholar réel la valide.";
+    } else {
+        aiResponse = `J'ai bien noté votre question concernant "${userText}". Je consulte actuellement les publications et les bases de données de <strong>${currentScholar}</strong> pour vous fournir une synthèse.`;
+    }
+
     // Étape 1 : Réponse IA (2s)
     setTimeout(() => {
-        addBotMessage('AI', `J'ai analysé votre requête ("${userText}"). Je consulte les publications de <strong>${currentScholar}</strong> pour validation.`, 'msg-ai');
+        addBotMessage('AI', aiResponse, 'msg-ai');
 
         // Étape 2 : Notification d'attente (1s après)
         setTimeout(() => {
             const sysMsg = document.createElement('div');
             sysMsg.className = 'msg msg-system';
-            sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> En attente de ${currentScholar}... (Garantie sous 30s)`;
+            sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> En attente de la validation de ${currentScholar}... (Garantie sous 30s)`;
             chatWindow.appendChild(sysMsg);
             chatWindow.scrollTop = chatWindow.scrollHeight;
 
             // Étape 3 : Réponse Garantie (à 25s)
             setTimeout(() => {
                 sysMsg.remove();
-                addBotMessage('AI', `[Réponse Garantie 30s] Le Scholar n'a pas répondu en direct. Synthèse basée sur ses publications : <em>"En tant qu'expert en ${currentDomain}, la prudence exige de croiser les sources."</em>`, 'msg-timeout');
+                addBotMessage('AI', `[Réponse Garantie 30s] Le Scholar n'a pas répondu en direct. Synthèse basée sur ses publications : <em>"En tant qu'expert en ${currentDomain}, la prudence exige de croiser les sources primaires."</em>`, 'msg-timeout');
 
                 // Étape 4 : Réponse Tardive du Scholar (à 45s)
                 setTimeout(() => {
-                    addBotMessage('Scholar', `[Réponse tardive] Désolé pour le délai. Pour compléter la synthèse, j'ajoute que dans le domaine du ${currentDomain}, il faut toujours vérifier le contexte. Ma réponse est scellée.`, 'msg-scholar');
+                    addBotMessage('Scholar', `[Réponse tardive] Désolé pour le délai. Pour compléter la synthèse, j'ajoute que dans le domaine du ${currentDomain}, il faut toujours vérifier le contexte historique. Ma réponse est désormais scellée.`, 'msg-scholar');
                 }, 20000);
 
             }, 23000);
