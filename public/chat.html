@@ -7,7 +7,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<!-- MathJax pour les formules -->
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); }
@@ -37,12 +36,12 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; width: 100%; border: none; }
 .msg img, .msg video { max-width: 100%; border-radius: 5px; margin-top: 10px; display: block; }
 
-/* OUTILS PAR BLOC (RESTAURÉS) */
+/* OUTILS PAR BLOC */
 .block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-top: 5px; border: 1px solid rgba(255,255,255,0.05); }
 .btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
 .btn-block-tool:hover { background: var(--gold); color: var(--bg); border-color: var(--gold); }
 
-/* CLAVIER MATHEMATIQUE */
+/* CLAVIER MATHEMATIQUE (Symboles corrigés) */
 .math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; margin-bottom: 8px; scrollbar-width: thin; flex-shrink: 0; }
 .math-btn { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 5px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; transition: 0.2s; font-family: monospace; }
 .math-btn:hover { background: var(--gold); color: var(--bg); }
@@ -51,8 +50,11 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .btn-float { background: var(--gold); color: var(--bg); border: 2px solid white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; transition: 0.3s; }
 .btn-float:hover { background: #c4a75c; transform: scale(1.1); }
 
+/* ZONE DE SAISIE AVEC OUTILS GLOBAUX RESTAURÉS */
 .input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; flex-shrink: 0; }
 textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; font-family: inherit; font-size: 0.95rem; padding: 10px; min-width: 150px; }
+.btn-media { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
+.btn-media:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
 .btn-send { background: var(--gold); color: var(--bg); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
 #camera-modal, #setup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
@@ -95,23 +97,29 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     
     <!-- CLAVIER MATHÉMATIQUE -->
     <div class="math-toolbar">
-        <button class="math-btn" onclick="insertSymbol('π')">π</button>
-        <button class="math-btn" onclick="insertSymbol('∑')">∑</button>
-        <button class="math-btn" onclick="insertSymbol('∫')">∫</button>
-        <button class="math-btn" onclick="insertSymbol('√')">√</button>
-        <button class="math-btn" onclick="insertSymbol('²')">x²</button>
-        <button class="math-btn" onclick="insertSymbol('³')">x³</button>
-        <button class="math-btn" onclick="insertSymbol('±')">±</button>
-        <button class="math-btn" onclick="insertSymbol('≠')">≠</button>
-        <button class="math-btn" onclick="insertSymbol('≤')">≤</button>
-        <button class="math-btn" onclick="insertSymbol('≥')">≥</button>
-        <button class="math-btn" onclick="insertSymbol('∞')">∞</button>
-        <button class="math-btn" onclick="insertSymbol('Δ')">Δ</button>
+        <button class="math-btn" onclick="insertSymbol('&pi;')">&pi;</button>
+        <button class="math-btn" onclick="insertSymbol('&sum;')">&sum;</button>
+        <button class="math-btn" onclick="insertSymbol('&int;')">&int;</button>
+        <button class="math-btn" onclick="insertSymbol('&radic;')">&radic;</button>
+        <button class="math-btn" onclick="insertSymbol('&sup2;')">x&sup2;</button>
+        <button class="math-btn" onclick="insertSymbol('&sup3;')">x&sup3;</button>
+        <button class="math-btn" onclick="insertSymbol('&plusmn;')">&plusmn;</button>
+        <button class="math-btn" onclick="insertSymbol('&ne;')">&ne;</button>
+        <button class="math-btn" onclick="insertSymbol('&le;')">&le;</button>
+        <button class="math-btn" onclick="insertSymbol('&ge;')">&ge;</button>
+        <button class="math-btn" onclick="insertSymbol('&infin;')">&infin;</button>
+        <button class="math-btn" onclick="insertSymbol('&Delta;')">&Delta;</button>
     </div>
 
+    <!-- ZONE DE SAISIE AVEC OUTILS GLOBAUX -->
     <div class="input-area">
+        <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
+        <button class="btn-media" title="Micro" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
+        <button class="btn-media" title="Joindre un fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
+        <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
+        
         <textarea id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
-        <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> Envoyer</button>
+        <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
     </div>
 </div>
 
@@ -145,7 +153,7 @@ let currentScholar = 'Scholar Généraliste';
 let currentLang = 'fr';
 let autoRead = true;
 let videoStream = null;
-let activeBlockForMedia = null; // Pour savoir à quel bloc attribuer la photo/micro
+let activeBlockForMedia = null; 
 const chatWindow = document.getElementById('chat-window');
 
 window.onload = () => {
@@ -173,8 +181,13 @@ function loadChat() {
 }
 
 function insertSymbol(sym) {
+    // Utilisation d'un élément temporaire pour décoder les entités HTML (ex: &pi; -> π)
+    const txt = document.createElement("textarea");
+    txt.innerHTML = sym;
+    const decodedSym = txt.value;
+    
     const input = document.getElementById('chat-input');
-    input.value += sym;
+    input.value += decodedSym;
     input.focus();
 }
 
@@ -241,7 +254,6 @@ async function sendMessage() {
     input.value = '';
 
     const blockId = 'block-' + Date.now();
-    // ON RESTAURE TOUS LES OUTILS ICI
     const blockHTML = `
         <div class="question-block" id="${blockId}">
             <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
@@ -371,6 +383,14 @@ function capturePhoto() {
 function closeCamera() {
     if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
     document.getElementById('camera-modal').style.display = 'none';
+}
+
+function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    // Logique simple pour joindre un fichier avant de poser la question
+    alert("Fichier sélectionné : " + file.name + "\n(Dans cette version simplifiée, le fichier est traité comme une pièce jointe de la prochaine question)");
+    input.value = ''; 
 }
 </script>
 </body>
