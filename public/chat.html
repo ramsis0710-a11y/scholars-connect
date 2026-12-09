@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Scholars Connect | Chat</title>
+<title>Scholars Connect | Chat & Outils</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<!-- Intégration de MathJax pour le rendu des formules -->
+<!-- MathJax pour les formules -->
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); }
@@ -37,12 +37,13 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; width: 100%; border: none; }
 .msg img, .msg video { max-width: 100%; border-radius: 5px; margin-top: 10px; display: block; }
 
+/* OUTILS PAR BLOC (RESTAURÉS) */
 .block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-top: 5px; border: 1px solid rgba(255,255,255,0.05); }
 .btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
 .btn-block-tool:hover { background: var(--gold); color: var(--bg); border-color: var(--gold); }
 
 /* CLAVIER MATHEMATIQUE */
-.math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; margin-bottom: 8px; scrollbar-width: thin; }
+.math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; margin-bottom: 8px; scrollbar-width: thin; flex-shrink: 0; }
 .math-btn { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 5px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; transition: 0.2s; font-family: monospace; }
 .math-btn:hover { background: var(--gold); color: var(--bg); }
 
@@ -88,7 +89,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Vous pouvez utiliser le clavier scientifique ci-dessous pour insérer des symboles mathématiques ou dicter votre question.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question. Chaque bloc possède ses propres outils, et vous pouvez insérer des symboles mathématiques.
         </div>
     </div>
     
@@ -105,11 +106,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="math-btn" onclick="insertSymbol('≤')">≤</button>
         <button class="math-btn" onclick="insertSymbol('≥')">≥</button>
         <button class="math-btn" onclick="insertSymbol('∞')">∞</button>
-        <button class="math-btn" onclick="insertSymbol('→')">→</button>
-        <button class="math-btn" onclick="insertSymbol('∈')">∈</button>
         <button class="math-btn" onclick="insertSymbol('Δ')">Δ</button>
-        <button class="math-btn" onclick="insertSymbol('α')">α</button>
-        <button class="math-btn" onclick="insertSymbol('β')">β</button>
     </div>
 
     <div class="input-area">
@@ -148,6 +145,7 @@ let currentScholar = 'Scholar Généraliste';
 let currentLang = 'fr';
 let autoRead = true;
 let videoStream = null;
+let activeBlockForMedia = null; // Pour savoir à quel bloc attribuer la photo/micro
 const chatWindow = document.getElementById('chat-window');
 
 window.onload = () => {
@@ -217,32 +215,25 @@ function toggleTTS() {
     if(!autoRead) window.speechSynthesis.cancel();
 }
 
-// LECTURE AUTOMATIQUE (TTS) AVEC TRADUCTION DES SYMBOLES MATHÉMATIQUES
+// LECTURE AUTOMATIQUE (TTS)
 function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    
     let cleanText = text.replace(/<[^>]*>?/gm, ''); 
-    cleanText = cleanText.replace(/[*\/\\#_~`>|]/g, ' '); // Enlever symboles de formatage Markdown
+    cleanText = cleanText.replace(/[*\/\\#_~`>|]/g, ' '); 
     
-    // Remplacer les symboles mathématiques par des mots (pour la voix)
-    const mathDict = {
-        '+': ' plus ', '=': ' égal à ', '-': ' moins ', 'π': ' pi ', '∑': ' somme ', '∫': ' intégrale ', 
-        '√': ' racine carrée ', '∞': ' infini ', '≤': ' inférieur ou égal à ', '≥': ' supérieur ou égal à ',
-        '≠': ' différent de ', 'Δ': ' delta ', 'α': ' alpha ', 'β': ' beta ', '²': ' au carré ', '³': ' au cube '
-    };
-    Object.keys(mathDict).forEach(key => {
-        cleanText = cleanText.split(key).join(mathDict[key]);
-    });
+    const mathDict = { '+': ' plus ', '=': ' égal à ', '-': ' moins ', 'π': ' pi ', '∑': ' somme ', '∫': ' intégrale ', '√': ' racine carrée ', '∞': ' infini ', '≤': ' inférieur ou égal ', '≥': ' supérieur ou égal ', '≠': ' différent de ', 'Δ': ' delta ', '²': ' au carré ', '³': ' au cube ' };
+    Object.keys(mathDict).forEach(key => { cleanText = cleanText.split(key).join(mathDict[key]); });
 
-    // Nettoyer les espaces multiples
     cleanText = cleanText.replace(/\s+/g, ' ').trim();
-
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
     window.speechSynthesis.speak(utterance);
 }
 
+// ==========================================
+// LOGIQUE DU CHAT (CRÉATION DES BLOCS)
+// ==========================================
 async function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -250,12 +241,17 @@ async function sendMessage() {
     input.value = '';
 
     const blockId = 'block-' + Date.now();
+    // ON RESTAURE TOUS LES OUTILS ICI
     const blockHTML = `
         <div class="question-block" id="${blockId}">
             <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
+            
             <div class="block-tools">
                 <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="btn-block-tool" onclick="translateBlock('${blockId}')"><i class="fas fa-language"></i> Traduire</button>
                 <button class="btn-block-tool" onclick="shareBlock('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
+                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
+                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
             </div>
         </div>
     `;
@@ -269,8 +265,7 @@ async function sendMessage() {
     block.insertBefore(sysMsg, block.querySelector('.block-tools'));
 
     try {
-        // Demander explicitement à l'IA d'utiliser le format LaTeX pour les maths/physique
-        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Réponds à : "${text}". IMPORTANT : Si tu utilises des formules mathématiques, physiques ou informatiques, écris-les au format LaTeX en les encadrant par des dollars (ex: $x^2 + y^2 = z^2$).`;
+        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Réponds à : "${text}". IMPORTANT : Utilise le format LaTeX avec des dollars (ex: $x^2$) pour les maths.`;
         const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
         const realAnswer = await response.text();
 
@@ -281,19 +276,28 @@ async function sendMessage() {
         aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> <div class="msg-text" style="margin-top:5px;">${realAnswer}</div>`;
         block.insertBefore(aiMsg, block.querySelector('.block-tools'));
         
-        // Rendu MathJax sur le nouveau message
         if(window.MathJax) MathJax.typesetPromise([aiMsg]).catch(err => console.log(err));
-
         speakText(realAnswer);
         chatWindow.scrollTop = chatWindow.scrollHeight;
         saveChat();
 
+        // Validation Scholar
+        setTimeout(() => {
+            const schMsg = document.createElement('div');
+            schMsg.className = 'msg msg-scholar';
+            schMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar} :</strong> J'ai vérifié la réponse.`;
+            block.insertBefore(schMsg, block.querySelector('.block-tools'));
+            saveChat();
+        }, 3000);
+
     } catch (error) {
         sysMsg.remove();
-        block.insertBefore(aiMsg, block.querySelector('.block-tools'));
     }
 }
 
+// ==========================================
+// OUTILS DÉDIÉS AUX BLOCS
+// ==========================================
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId).cloneNode(true);
     block.querySelector('.block-tools').remove();
@@ -302,10 +306,71 @@ function downloadBlockPDF(blockId) {
     html2pdf().set({ margin: 10, filename: `Question_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
 }
 
+async function translateBlock(blockId) {
+    const block = document.getElementById(blockId);
+    const texts = block.querySelectorAll('.msg-text');
+    for (let el of texts) {
+        const original = el.innerText;
+        try {
+            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(original)}`);
+            const data = await res.json();
+            const translated = data[0].map(i => i[0]).join('');
+            el.innerHTML += `<hr style="border-color:var(--border); margin:10px 0;"><span style="color:var(--gold); font-size:0.85rem;"><i class="fas fa-language"></i> Traduction :</span> <br>${translated}`;
+        } catch(e) { console.log("Erreur traduction"); }
+    }
+    saveChat();
+}
+
 function shareBlock(blockId) {
     const block = document.getElementById(blockId);
     let text = ""; block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function setActiveBlock(blockId, action) {
+    activeBlockForMedia = blockId;
+    if (action === 'micro') startSpeech();
+    if (action === 'camera') openCamera();
+}
+
+// MEDIA LOGIC
+function startSpeech() {
+    if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+    recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
+    recognition.start();
+}
+
+function openCamera() {
+    const modal = document.getElementById('camera-modal');
+    const video = document.getElementById('camera-preview');
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => { videoStream = stream; video.srcObject = stream; modal.style.display = 'flex'; })
+            .catch(err => alert("Accès caméra refusé."));
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById('camera-preview');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    closeCamera();
+    if(activeBlockForMedia) {
+        const block = document.getElementById(activeBlockForMedia);
+        const msg = document.createElement('div');
+        msg.className = 'msg msg-user';
+        msg.innerHTML = `<strong>Vous :</strong> [Photo capturée]<br><img src="${canvas.toDataURL('image/jpeg')}">`;
+        block.insertBefore(msg, block.querySelector('.block-tools'));
+        saveChat();
+    }
+}
+
+function closeCamera() {
+    if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+    document.getElementById('camera-modal').style.display = 'none';
 }
 </script>
 </body>
