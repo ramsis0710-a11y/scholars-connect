@@ -18,6 +18,13 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
 
 // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL (Pour voir les vrais crashs) ===
+
+// --- ROUTE TITANIUM (PLACÉE AVANT LE 404) ---
+app.get('/titanium', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'titanium.html'));
+});
+// --------------------------------------------
+
 app.use((err, req, res, next) => {
     console.error("\n=== ERREUR 500 DETECTEE ===");
     console.error(err.stack || err);
@@ -401,11 +408,7 @@ app.use((err, req, res, next) => {
 
 require('./routes/media')(app);
 
-// --- ROUTE TITANIUM AJOUTÉE AUTOMATIQUEMENT ---
-app.get('/titanium', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'titanium.html'));
-});
-// ----------------------------------------------
+
 
 app.listen(PORT, HOST, () => {
         console.log(`Scholars Connect V2 - PORT ${PORT}`);
@@ -413,3 +416,4 @@ app.listen(PORT, HOST, () => {
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
+
