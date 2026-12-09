@@ -1,12 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
-<script>
-    // Verrou de sécurité : Redirige vers /auth si l'utilisateur n'est pas inscrit
-    if (localStorage.getItem('sc_auth') !== 'true') {
-        window.location.href = '/auth';
-    }
-</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Scholars Connect | Chat & Outils</title>
@@ -32,9 +26,8 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 #chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
 
 /* BLOCS DE DISCUSSION */
-.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); transition: background 0.5s; }
+.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
 .question-block:last-child { border-bottom: none; }
-.question-block.highlight { background: rgba(213, 185, 117, 0.2); border-radius: 10px; padding: 10px; border-bottom: none; }
 
 .msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
@@ -106,7 +99,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. L'historique se met à jour automatiquement.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. Chaque question peut être partagée sur WhatsApp, Facebook ou X.
         </div>
     </div>
     
@@ -200,11 +193,7 @@ window.onload = () => {
     if(window.MathJax) MathJax.typesetPromise([chatWindow]);
 };
 
-// SAUVEGARDE ET CHARGEMENT
-function saveChat() { 
-    localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); 
-    // Pas besoin de mettre à jour le modal ici, il est généré dynamiquement à l'ouverture
-}
+function saveChat() { localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); }
 function loadChat() {
     const saved = localStorage.getItem('scholarsChatHistory');
     if (saved) {
@@ -214,28 +203,21 @@ function loadChat() {
     }
 }
 
-// HISTORIQUE
 function openHistoryModal() {
     const list = document.getElementById('history-list');
     list.innerHTML = '';
-    
-    // Récupérer tous les blocs de questions
     const blocks = document.querySelectorAll('.question-block');
     
     if (blocks.length === 0) {
-        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique pour le moment.</li>';
+        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique.</li>';
     } else {
         blocks.forEach((block, index) => {
             const userMsg = block.querySelector('.msg-user');
             if (userMsg) {
                 let text = userMsg.innerText.replace('Vous :', '').trim();
-                // Tronquer le texte s'il est trop long
                 if (text.length > 60) text = text.substring(0, 60) + '...';
-                
                 const li = document.createElement('li');
-                // On assigne un ID unique au bloc s'il n'en a pas
                 if(!block.id) block.id = 'hist-block-' + index;
-                
                 li.innerHTML = `<a href="#" onclick="scrollToBlock('${block.id}'); return false;">
                                     <i class="fas fa-question-circle"></i> ${text}
                                 </a>`;
@@ -246,25 +228,18 @@ function openHistoryModal() {
     document.getElementById('history-modal').style.display = 'flex';
 }
 
-function closeHistoryModal() {
-    document.getElementById('history-modal').style.display = 'none';
-}
+function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
 
 function scrollToBlock(blockId) {
     closeHistoryModal();
     const block = document.getElementById(blockId);
     if (block) {
-        // Surligner le bloc temporairement
         block.classList.add('highlight');
         block.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        
-        setTimeout(() => {
-            block.classList.remove('highlight');
-        }, 2000);
+        setTimeout(() => { block.classList.remove('highlight'); }, 2000);
     }
 }
 
-// LOGIQUE DE BASE
 function insertSymbol(sym) {
     const txt = document.createElement("textarea");
     txt.innerHTML = sym;
@@ -307,7 +282,6 @@ function toggleTTS() {
     if(!autoRead) window.speechSynthesis.cancel();
 }
 
-// TTS
 function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -321,7 +295,6 @@ function speakText(text) {
     window.speechSynthesis.speak(utterance);
 }
 
-// ENVOI ET BLOCS
 async function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -329,13 +302,16 @@ async function sendMessage() {
     input.value = '';
 
     const blockId = 'block-' + Date.now();
+    // AJOUT DES BOUTONS FACEBOOK ET X ICI
     const blockHTML = `
         <div class="question-block" id="${blockId}">
             <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
             <div class="block-tools">
                 <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
                 <button class="btn-block-tool" onclick="translateBlock('${blockId}')"><i class="fas fa-language"></i> Traduire</button>
-                <button class="btn-block-tool" onclick="shareBlock('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
+                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'whatsapp')"><i class="fab fa-whatsapp"></i> WA</button>
+                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'facebook')"><i class="fab fa-facebook"></i> FB</button>
+                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'twitter')"><i class="fab fa-x-twitter"></i> X</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
             </div>
@@ -343,7 +319,7 @@ async function sendMessage() {
     `;
     chatWindow.insertAdjacentHTML('beforeend', blockHTML);
     chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat(); // MISE A JOUR IMMEDIATE
+    saveChat();
 
     const block = document.getElementById(blockId);
     const sysMsg = document.createElement('div');
@@ -379,7 +355,6 @@ async function sendMessage() {
     }
 }
 
-// OUTILS BLOCS
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId).cloneNode(true);
     block.querySelector('.block-tools').remove();
@@ -387,6 +362,7 @@ function downloadBlockPDF(blockId) {
     block.querySelectorAll('.msg').forEach(m => { m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd'; });
     html2pdf().set({ margin: 10, filename: `Question_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
 }
+
 async function translateBlock(blockId) {
     const block = document.getElementById(blockId);
     const texts = block.querySelectorAll('.msg-text');
@@ -401,18 +377,32 @@ async function translateBlock(blockId) {
     }
     saveChat();
 }
-function shareBlock(blockId) {
+
+// FONCTION MODIFIÉE POUR GÉRER PLUSIEURS PLATEFORMES
+function shareBlock(blockId, platform) {
     const block = document.getElementById(blockId);
     let text = ""; block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    const encodedText = encodeURIComponent(text);
+    const encodedUrl = encodeURIComponent("https://scholars-connect-app.onrender.com/chat");
+    
+    let shareUrl = "";
+    if (platform === 'whatsapp') {
+        shareUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+    } else if (platform === 'facebook') {
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+    } else if (platform === 'twitter') {
+        shareUrl = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+    }
+    
+    if(shareUrl) window.open(shareUrl, '_blank');
 }
+
 function setActiveBlock(blockId, action) {
     activeBlockForMedia = blockId;
     if (action === 'micro') startSpeech();
     if (action === 'camera') openCamera();
 }
 
-// MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
@@ -492,7 +482,9 @@ function addMediaToChat(url, type, description) {
             <div class="question-block" id="${blockId}">
                 <div class="block-tools">
                     <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                    <button class="btn-block-tool" onclick="shareBlock('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
+                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'whatsapp')"><i class="fab fa-whatsapp"></i> WA</button>
+                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'facebook')"><i class="fab fa-facebook"></i> FB</button>
+                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'twitter')"><i class="fab fa-x-twitter"></i> X</button>
                 </div>
             </div>
         `;
@@ -511,10 +503,9 @@ function addMediaToChat(url, type, description) {
     msg.innerHTML = content;
     block.insertBefore(msg, block.querySelector('.block-tools'));
     chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat(); // MISE A JOUR IMMEDIATE
+    saveChat();
     activeBlockForMedia = null;
 }
 </script>
 </body>
 </html>
-
