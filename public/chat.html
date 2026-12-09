@@ -26,8 +26,9 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 #chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
 
 /* BLOCS DE DISCUSSION */
-.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
+.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); transition: background 0.5s; }
 .question-block:last-child { border-bottom: none; }
+.question-block.highlight { background: rgba(213, 185, 117, 0.2); border-radius: 10px; padding: 10px; border-bottom: none; }
 
 .msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
@@ -57,11 +58,18 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 .btn-send { background: var(--gold); color: var(--bg); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
 /* MODALS */
-#camera-modal, #setup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
+#camera-modal, #setup-modal, #history-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
 #camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; background: black; }
 .camera-controls { margin-top: 20px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;}
-.setup-box { background: var(--bg); padding: 40px; border-radius: 12px; border: 1px solid var(--gold); max-width: 500px; width: 90%; text-align: center; }
+.setup-box, .history-box { background: var(--bg); padding: 30px; border-radius: 12px; border: 1px solid var(--gold); max-width: 600px; width: 90%; text-align: center; max-height: 80vh; overflow-y: auto; }
 .setup-box select { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 6px; background: var(--bg-chat); color: white; border: 1px solid var(--border); }
+
+/* LISTE HISTORIQUE */
+#history-list { list-style: none; margin: 20px 0; text-align: left; }
+#history-list li { margin-bottom: 10px; }
+#history-list a { color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid var(--border); transition: 0.2s; }
+#history-list a:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
+#history-list i { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -74,6 +82,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         </div>
     </div>
     <div class="header-right">
+        <button class="btn-icon" onclick="openHistoryModal()" title="Historique des questions"><i class="fas fa-history"></i> Historique</button>
         <select id="ui-lang" class="lang-select" onchange="changeLanguage(this.value)">
             <option value="fr">🇫🇷 FR</option>
             <option value="en">🇬🇧 EN</option>
@@ -91,7 +100,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra (Photo/Vidéo) et le micro.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. L'historique se met à jour automatiquement.
         </div>
     </div>
     
@@ -113,8 +122,8 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <!-- ZONE DE SAISIE GLOBALE -->
     <div class="input-area">
-        <button class="btn-media" title="Caméra (Photo/Vidéo)" onclick="openCamera()"><i class="fas fa-camera"></i></button>
-        <button class="btn-media" title="Joindre un fichier (Image/Vidéo/PDF)" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
+        <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
+        <button class="btn-media" title="Fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
         <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
         <button class="btn-media" title="Micro" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
         
@@ -127,9 +136,18 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 <div id="camera-modal">
     <video id="camera-preview" autoplay playsinline></video>
     <div class="camera-controls">
-        <button class="btn-send" id="photo-btn" onclick="capturePhoto()"><i class="fas fa-camera"></i> Prendre Photo</button>
-        <button class="btn-send" id="record-btn" style="background:#ff4d4d;" onclick="toggleVideoRecord()"><i class="fas fa-video"></i> Démarrer Vidéo</button>
+        <button class="btn-send" id="photo-btn" onclick="capturePhoto()"><i class="fas fa-camera"></i> Photo</button>
+        <button class="btn-send" id="record-btn" style="background:#ff4d4d;" onclick="toggleVideoRecord()"><i class="fas fa-video"></i> Vidéo</button>
         <button class="btn-icon" onclick="closeCamera()">Annuler</button>
+    </div>
+</div>
+
+<!-- MODAL HISTORIQUE -->
+<div id="history-modal">
+    <div class="history-box">
+        <h2><i class="fas fa-history"></i> Historique des questions</h2>
+        <ul id="history-list"></ul>
+        <button class="btn-send" style="width: 100%; margin-top: 10px;" onclick="closeHistoryModal()">Fermer</button>
     </div>
 </div>
 
@@ -176,7 +194,11 @@ window.onload = () => {
     if(window.MathJax) MathJax.typesetPromise([chatWindow]);
 };
 
-function saveChat() { localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); }
+// SAUVEGARDE ET CHARGEMENT
+function saveChat() { 
+    localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); 
+    // Pas besoin de mettre à jour le modal ici, il est généré dynamiquement à l'ouverture
+}
 function loadChat() {
     const saved = localStorage.getItem('scholarsChatHistory');
     if (saved) {
@@ -186,18 +208,67 @@ function loadChat() {
     }
 }
 
+// HISTORIQUE
+function openHistoryModal() {
+    const list = document.getElementById('history-list');
+    list.innerHTML = '';
+    
+    // Récupérer tous les blocs de questions
+    const blocks = document.querySelectorAll('.question-block');
+    
+    if (blocks.length === 0) {
+        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique pour le moment.</li>';
+    } else {
+        blocks.forEach((block, index) => {
+            const userMsg = block.querySelector('.msg-user');
+            if (userMsg) {
+                let text = userMsg.innerText.replace('Vous :', '').trim();
+                // Tronquer le texte s'il est trop long
+                if (text.length > 60) text = text.substring(0, 60) + '...';
+                
+                const li = document.createElement('li');
+                // On assigne un ID unique au bloc s'il n'en a pas
+                if(!block.id) block.id = 'hist-block-' + index;
+                
+                li.innerHTML = `<a href="#" onclick="scrollToBlock('${block.id}'); return false;">
+                                    <i class="fas fa-question-circle"></i> ${text}
+                                </a>`;
+                list.appendChild(li);
+            }
+        });
+    }
+    document.getElementById('history-modal').style.display = 'flex';
+}
+
+function closeHistoryModal() {
+    document.getElementById('history-modal').style.display = 'none';
+}
+
+function scrollToBlock(blockId) {
+    closeHistoryModal();
+    const block = document.getElementById(blockId);
+    if (block) {
+        // Surligner le bloc temporairement
+        block.classList.add('highlight');
+        block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        setTimeout(() => {
+            block.classList.remove('highlight');
+        }, 2000);
+    }
+}
+
+// LOGIQUE DE BASE
 function insertSymbol(sym) {
     const txt = document.createElement("textarea");
     txt.innerHTML = sym;
     document.getElementById('chat-input').value += txt.value;
     document.getElementById('chat-input').focus();
 }
-
 function scrollChat(direction) {
     const scrollAmount = chatWindow.clientHeight * 0.8;
     chatWindow.scrollBy({ top: direction * scrollAmount, behavior: 'smooth' });
 }
-
 function updateHeader() {
     document.getElementById('display-scholar').innerHTML = `${currentScholar} <span style="font-size:0.7rem; color:#aaa;">(${currentDomain})</span>`;
 }
@@ -244,9 +315,7 @@ function speakText(text) {
     window.speechSynthesis.speak(utterance);
 }
 
-// ==========================================
-// LOGIQUE DU CHAT
-// ==========================================
+// ENVOI ET BLOCS
 async function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -268,6 +337,7 @@ async function sendMessage() {
     `;
     chatWindow.insertAdjacentHTML('beforeend', blockHTML);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    saveChat(); // MISE A JOUR IMMEDIATE
 
     const block = document.getElementById(blockId);
     const sysMsg = document.createElement('div');
@@ -303,9 +373,7 @@ async function sendMessage() {
     }
 }
 
-// ==========================================
-// OUTILS DÉDIÉS AUX BLOCS
-// ==========================================
+// OUTILS BLOCS
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId).cloneNode(true);
     block.querySelector('.block-tools').remove();
@@ -313,7 +381,6 @@ function downloadBlockPDF(blockId) {
     block.querySelectorAll('.msg').forEach(m => { m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd'; });
     html2pdf().set({ margin: 10, filename: `Question_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
 }
-
 async function translateBlock(blockId) {
     const block = document.getElementById(blockId);
     const texts = block.querySelectorAll('.msg-text');
@@ -328,23 +395,18 @@ async function translateBlock(blockId) {
     }
     saveChat();
 }
-
 function shareBlock(blockId) {
     const block = document.getElementById(blockId);
     let text = ""; block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
 }
-
 function setActiveBlock(blockId, action) {
     activeBlockForMedia = blockId;
     if (action === 'micro') startSpeech();
     if (action === 'camera') openCamera();
 }
 
-// ==========================================
-// MEDIA LOGIC (CAMÉRA PHOTO/VIDEO & UPLOAD)
-// ==========================================
-
+// MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
@@ -352,71 +414,61 @@ function startSpeech() {
     recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
     recognition.start();
 }
-
 function openCamera() {
     const modal = document.getElementById('camera-modal');
     const video = document.getElementById('camera-preview');
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ video: true, audio: true })
             .then(stream => { videoStream = stream; video.srcObject = stream; modal.style.display = 'flex'; })
-            .catch(err => alert("Accès caméra refusé. Vérifiez les permissions."));
+            .catch(err => alert("Accès caméra refusé."));
     }
 }
-
 function capturePhoto() {
     const video = document.getElementById('camera-preview');
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    const photoUrl = canvas.toDataURL('image/jpeg');
     closeCamera();
-    addMediaToChat(photoUrl, 'image/jpeg', 'Photo capturée');
+    addMediaToChat(canvas.toDataURL('image/jpeg'), 'image/jpeg', 'Photo capturée');
 }
-
 function toggleVideoRecord() {
     const btn = document.getElementById('record-btn');
     const photoBtn = document.getElementById('photo-btn');
-    
     if (!isRecording) {
         recordedChunks = [];
         mediaRecorder = new MediaRecorder(videoStream);
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
             const blob = new Blob(recordedChunks, { type: 'video/webm' });
-            const url = URL.createObjectURL(blob);
             closeCamera();
-            addMediaToChat(url, 'video/webm', 'Vidéo capturée');
+            addMediaToChat(URL.createObjectURL(blob), 'video/webm', 'Vidéo capturée');
         };
         mediaRecorder.start();
         isRecording = true;
         btn.innerHTML = '<i class="fas fa-stop"></i> Arrêter';
         btn.style.background = '#000';
-        photoBtn.style.display = 'none'; // Cacher le bouton photo pendant l'enregistrement
+        photoBtn.style.display = 'none';
     } else {
         mediaRecorder.stop();
         isRecording = false;
-        btn.innerHTML = '<i class="fas fa-video"></i> Démarrer Vidéo';
+        btn.innerHTML = '<i class="fas fa-video"></i> Vidéo';
         btn.style.background = '#ff4d4d';
         photoBtn.style.display = 'flex';
     }
 }
-
 function closeCamera() {
     if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
     document.getElementById('camera-modal').style.display = 'none';
-    // Réinitialiser l'UI de la caméra
     if(isRecording) {
         isRecording = false;
-        document.getElementById('record-btn').innerHTML = '<i class="fas fa-video"></i> Démarrer Vidéo';
+        document.getElementById('record-btn').innerHTML = '<i class="fas fa-video"></i> Vidéo';
         document.getElementById('record-btn').style.background = '#ff4d4d';
         document.getElementById('photo-btn').style.display = 'flex';
     }
 }
-
 function handleFile(input) {
     const file = input.files[0];
     if (!file) return;
-    
     const reader = new FileReader();
     reader.onload = (e) => {
         addMediaToChat(e.target.result, file.type, `Fichier : ${file.name}`);
@@ -424,10 +476,7 @@ function handleFile(input) {
     reader.readAsDataURL(file);
     input.value = ''; 
 }
-
 function addMediaToChat(url, type, description) {
-    // Si un bloc est ciblé (via les outils du bloc), on l'ajoute au bloc
-    // Sinon, on crée un nouveau bloc pour ce média
     let block;
     if (activeBlockForMedia) {
         block = document.getElementById(activeBlockForMedia);
@@ -449,21 +498,14 @@ function addMediaToChat(url, type, description) {
     msg.className = 'msg msg-user';
     let content = `<strong>Vous :</strong> [${description}]<br>`;
     
-    if (type.startsWith('image')) {
-        content += `<img src="${url}">`;
-    } else if (type.startsWith('video')) {
-        content += `<video src="${url}" controls></video>`;
-    } else if (type === 'application/pdf') {
-        content += `<i class="fas fa-file-pdf" style="font-size:2rem; color:#ff4d4d;"></i> Document PDF joint`;
-    }
+    if (type.startsWith('image')) content += `<img src="${url}">`;
+    else if (type.startsWith('video')) content += `<video src="${url}" controls></video>`;
+    else if (type === 'application/pdf') content += `<i class="fas fa-file-pdf" style="font-size:2rem; color:#ff4d4d;"></i> PDF joint`;
 
     msg.innerHTML = content;
     block.insertBefore(msg, block.querySelector('.block-tools'));
-    
     chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat();
-    
-    // Reset activeBlockForMedia après utilisation
+    saveChat(); // MISE A JOUR IMMEDIATE
     activeBlockForMedia = null;
 }
 </script>
