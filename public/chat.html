@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    // VERROU D'AUTHENTIFICATION
+    if (localStorage.getItem('sc_auth') !== 'true') { window.location.href = '/auth'; }
+</script>
 <style>
 :root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,8 +30,9 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 #chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
 
 /* BLOCS DE DISCUSSION */
-.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
+.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); transition: background 0.5s; }
 .question-block:last-child { border-bottom: none; }
+.question-block.highlight { background: rgba(213, 185, 117, 0.2); border-radius: 10px; padding: 10px; border-bottom: none; }
 
 .msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
@@ -57,18 +62,23 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 .btn-send { background: var(--gold); color: var(--bg); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
 /* MODALS */
-#camera-modal, #setup-modal, #history-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
+#camera-modal, #setup-modal, #history-modal, #share-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
 #camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; background: black; }
 .camera-controls { margin-top: 20px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;}
-.setup-box, .history-box { background: var(--bg); padding: 30px; border-radius: 12px; border: 1px solid var(--gold); max-width: 600px; width: 90%; text-align: center; max-height: 80vh; overflow-y: auto; }
+.setup-box, .history-box, .share-box { background: var(--bg); padding: 30px; border-radius: 12px; border: 1px solid var(--gold); max-width: 500px; width: 90%; text-align: center; max-height: 80vh; overflow-y: auto; }
 .setup-box select { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 6px; background: var(--bg-chat); color: white; border: 1px solid var(--border); }
 
-/* LISTE HISTORIQUE */
+/* HISTORIQUE */
 #history-list { list-style: none; margin: 20px 0; text-align: left; }
 #history-list li { margin-bottom: 10px; }
 #history-list a { color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid var(--border); transition: 0.2s; }
 #history-list a:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
 #history-list i { color: var(--gold); }
+
+/* MENU PARTAGE */
+.share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+.share-opt-btn { padding: 15px; border-radius: 8px; border: none; color: white; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.3s; }
+.share-opt-btn:hover { opacity: 0.8; transform: scale(1.02); }
 </style>
 </head>
 <body>
@@ -99,7 +109,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. Chaque question peut être partagée sur WhatsApp, Facebook ou X.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. Tous les outils sont opérationnels.
         </div>
     </div>
     
@@ -150,6 +160,20 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     </div>
 </div>
 
+<!-- MODAL PARTAGE -->
+<div id="share-modal">
+    <div class="share-box">
+        <h2><i class="fas fa-share-alt"></i> Partager cette discussion</h2>
+        <div class="share-options">
+            <button class="share-opt-btn" style="background:#25D366;" onclick="shareTo('whatsapp')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+            <button class="share-opt-btn" style="background:#EA4335;" onclick="shareTo('email')"><i class="fas fa-envelope"></i> Email</button>
+            <button class="share-opt-btn" style="background:#1877F2;" onclick="shareTo('facebook')"><i class="fab fa-facebook"></i> Facebook</button>
+            <button class="share-opt-btn" style="background:#000000;" onclick="shareTo('twitter')"><i class="fab fa-x-twitter"></i> X (Twitter)</button>
+        </div>
+        <button class="btn-send" style="width: 100%; margin-top: 20px; background: transparent; border: 1px solid var(--border);" onclick="closeShareModal()">Annuler</button>
+    </div>
+</div>
+
 <!-- MODAL SETUP -->
 <div id="setup-modal">
     <div class="setup-box">
@@ -177,6 +201,7 @@ let mediaRecorder = null;
 let recordedChunks = [];
 let isRecording = false;
 let activeBlockForMedia = null; 
+let currentBlockToShare = null;
 const chatWindow = document.getElementById('chat-window');
 
 window.onload = () => {
@@ -203,11 +228,11 @@ function loadChat() {
     }
 }
 
+// HISTORIQUE
 function openHistoryModal() {
     const list = document.getElementById('history-list');
     list.innerHTML = '';
     const blocks = document.querySelectorAll('.question-block');
-    
     if (blocks.length === 0) {
         list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique.</li>';
     } else {
@@ -227,9 +252,7 @@ function openHistoryModal() {
     }
     document.getElementById('history-modal').style.display = 'flex';
 }
-
 function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
-
 function scrollToBlock(blockId) {
     closeHistoryModal();
     const block = document.getElementById(blockId);
@@ -240,6 +263,33 @@ function scrollToBlock(blockId) {
     }
 }
 
+// PARTAGE
+function openShareModal(blockId) {
+    currentBlockToShare = blockId;
+    document.getElementById('share-modal').style.display = 'flex';
+}
+function closeShareModal() { document.getElementById('share-modal').style.display = 'none'; }
+
+function shareTo(platform) {
+    if(!currentBlockToShare) return;
+    const block = document.getElementById(currentBlockToShare);
+    let text = "";
+    block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
+    
+    const encodedText = encodeURIComponent(text);
+    const encodedUrl = encodeURIComponent("https://scholars-connect-app.onrender.com/chat");
+    
+    let url = "";
+    if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${encodedText}`;
+    else if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Discussion%20Scholars%20Connect&body=${encodedText}`;
+    else if (platform === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+    else if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+    
+    if(url) window.open(url, '_blank');
+    closeShareModal();
+}
+
+// LOGIQUE DE BASE
 function insertSymbol(sym) {
     const txt = document.createElement("textarea");
     txt.innerHTML = sym;
@@ -295,6 +345,7 @@ function speakText(text) {
     window.speechSynthesis.speak(utterance);
 }
 
+// ENVOI ET BLOCS
 async function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -302,16 +353,14 @@ async function sendMessage() {
     input.value = '';
 
     const blockId = 'block-' + Date.now();
-    // AJOUT DES BOUTONS FACEBOOK ET X ICI
+    // Le bouton "Partager" appelle maintenant openShareModal
     const blockHTML = `
         <div class="question-block" id="${blockId}">
             <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
             <div class="block-tools">
                 <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
                 <button class="btn-block-tool" onclick="translateBlock('${blockId}')"><i class="fas fa-language"></i> Traduire</button>
-                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'whatsapp')"><i class="fab fa-whatsapp"></i> WA</button>
-                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'facebook')"><i class="fab fa-facebook"></i> FB</button>
-                <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'twitter')"><i class="fab fa-x-twitter"></i> X</button>
+                <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
             </div>
@@ -355,46 +404,59 @@ async function sendMessage() {
     }
 }
 
+// OUTILS BLOCS
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId).cloneNode(true);
     block.querySelector('.block-tools').remove();
-    block.style.background = '#fff'; block.style.color = '#000'; block.style.padding = '20px';
-    block.querySelectorAll('.msg').forEach(m => { m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd'; });
-    html2pdf().set({ margin: 10, filename: `Question_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
+    
+    // Forcer le style pour le PDF (fond blanc, texte noir)
+    block.style.background = '#ffffff'; 
+    block.style.color = '#000000'; 
+    block.style.padding = '20px';
+    block.style.borderRadius = '0';
+    
+    block.querySelectorAll('.msg').forEach(m => { 
+        m.style.background = '#ffffff'; 
+        m.style.color = '#000000'; 
+        m.style.border = '1px solid #cccccc'; 
+        m.style.marginBottom = '10px';
+    });
+
+    html2pdf().set({ 
+        margin: 10, 
+        filename: `Question_${blockId}.pdf`, 
+        image: { type: 'jpeg', quality: 0.98 }, 
+        html2canvas: { scale: 2, useCORS: true }, 
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+    }).from(block).save();
 }
 
 async function translateBlock(blockId) {
     const block = document.getElementById(blockId);
     const texts = block.querySelectorAll('.msg-text');
+    
     for (let el of texts) {
         const original = el.innerText;
+        const btn = block.querySelector('.btn-block-tool:nth-child(2)'); // Bouton Traduire
+        const originalBtnText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduction...';
+        
         try {
             const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(original)}`);
             const data = await res.json();
             const translated = data[0].map(i => i[0]).join('');
-            el.innerHTML += `<hr style="border-color:var(--border); margin:10px 0;"><span style="color:var(--gold); font-size:0.85rem;"><i class="fas fa-language"></i> Traduction :</span> <br>${translated}`;
-        } catch(e) { console.log("Erreur traduction"); }
+            
+            // Vérifier si la traduction n'est pas déjà là
+            if(!el.innerHTML.includes('Traduction :')) {
+                el.innerHTML += `<hr style="border-color:#ccc; margin:10px 0;"><span style="color:#333; font-weight:bold; font-size:0.85rem;"><i class="fas fa-language"></i> Traduction (${currentLang.toUpperCase()}) :</span> <br>${translated}`;
+            }
+        } catch(e) { 
+            alert("Erreur de traduction. Vérifiez votre connexion."); 
+        } finally {
+            btn.innerHTML = originalBtnText;
+        }
     }
     saveChat();
-}
-
-// FONCTION MODIFIÉE POUR GÉRER PLUSIEURS PLATEFORMES
-function shareBlock(blockId, platform) {
-    const block = document.getElementById(blockId);
-    let text = ""; block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
-    const encodedText = encodeURIComponent(text);
-    const encodedUrl = encodeURIComponent("https://scholars-connect-app.onrender.com/chat");
-    
-    let shareUrl = "";
-    if (platform === 'whatsapp') {
-        shareUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
-    } else if (platform === 'facebook') {
-        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
-    } else if (platform === 'twitter') {
-        shareUrl = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
-    }
-    
-    if(shareUrl) window.open(shareUrl, '_blank');
 }
 
 function setActiveBlock(blockId, action) {
@@ -403,6 +465,7 @@ function setActiveBlock(blockId, action) {
     if (action === 'camera') openCamera();
 }
 
+// MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
@@ -410,6 +473,7 @@ function startSpeech() {
     recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
     recognition.start();
 }
+
 function openCamera() {
     const modal = document.getElementById('camera-modal');
     const video = document.getElementById('camera-preview');
@@ -419,6 +483,7 @@ function openCamera() {
             .catch(err => alert("Accès caméra refusé."));
     }
 }
+
 function capturePhoto() {
     const video = document.getElementById('camera-preview');
     const canvas = document.createElement('canvas');
@@ -427,6 +492,7 @@ function capturePhoto() {
     closeCamera();
     addMediaToChat(canvas.toDataURL('image/jpeg'), 'image/jpeg', 'Photo capturée');
 }
+
 function toggleVideoRecord() {
     const btn = document.getElementById('record-btn');
     const photoBtn = document.getElementById('photo-btn');
@@ -452,6 +518,7 @@ function toggleVideoRecord() {
         photoBtn.style.display = 'flex';
     }
 }
+
 function closeCamera() {
     if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
     document.getElementById('camera-modal').style.display = 'none';
@@ -462,6 +529,7 @@ function closeCamera() {
         document.getElementById('photo-btn').style.display = 'flex';
     }
 }
+
 function handleFile(input) {
     const file = input.files[0];
     if (!file) return;
@@ -472,6 +540,7 @@ function handleFile(input) {
     reader.readAsDataURL(file);
     input.value = ''; 
 }
+
 function addMediaToChat(url, type, description) {
     let block;
     if (activeBlockForMedia) {
@@ -482,9 +551,7 @@ function addMediaToChat(url, type, description) {
             <div class="question-block" id="${blockId}">
                 <div class="block-tools">
                     <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'whatsapp')"><i class="fab fa-whatsapp"></i> WA</button>
-                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'facebook')"><i class="fab fa-facebook"></i> FB</button>
-                    <button class="btn-block-tool" onclick="shareBlock('${blockId}', 'twitter')"><i class="fab fa-x-twitter"></i> X</button>
+                    <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
                 </div>
             </div>
         `;
