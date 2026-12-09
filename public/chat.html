@@ -10,15 +10,7 @@
 <style>
 :root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { 
-    font-family: 'Inter', sans-serif; 
-    background: var(--bg-chat); 
-    color: var(--text); 
-    height: 100dvh; 
-    display: flex; 
-    flex-direction: column; 
-    overflow: hidden; 
-}
+body { font-family: 'Inter', sans-serif; background: var(--bg-chat); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 header { background: var(--bg); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; flex-shrink: 0;}
 .header-left { display: flex; align-items: center; gap: 15px; }
 .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
@@ -28,44 +20,30 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .lang-select { background: var(--bg-chat); color: var(--gold); border: 1px solid var(--gold); padding: 8px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; outline: none; font-weight: 600;}
 
 .container { max-width: 900px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-#chat-window { 
-    flex: 1; 
-    overflow-y: auto; 
-    background: rgba(0,0,0,0.3); 
-    border: 1px solid var(--border); 
-    padding: 20px; 
-    border-radius: 10px; 
-    margin-bottom: 15px; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 15px; 
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: var(--gold) transparent;
-}
+#chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 20px; border-radius: 10px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
 #chat-window::-webkit-scrollbar { width: 8px; }
 #chat-window::-webkit-scrollbar-track { background: transparent; }
 #chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
 
-/* BOUTONS DE DÉFILEMENT (POSITION FIXE À DROITE) */
+/* BOUTONS DE DÉFILEMENT FIXES (VISIBLES) */
 .scroll-buttons { 
-    position: absolute; 
-    right: -10px; /* Décalé vers la droite */
+    position: fixed; 
+    right: 20px; 
     top: 50%; 
     transform: translateY(-50%); 
     display: flex; 
     flex-direction: column; 
     gap: 15px; 
-    z-index: 1000; 
+    z-index: 9999; 
 }
 .btn-float { 
     background: var(--gold); 
     color: var(--bg); 
-    border: none; 
-    width: 45px; 
-    height: 45px; 
+    border: 2px solid white; 
+    width: 50px; 
+    height: 50px; 
     border-radius: 50%; 
-    font-size: 1.2rem; 
+    font-size: 1.4rem; 
     cursor: pointer; 
     box-shadow: 0 4px 15px rgba(0,0,0,0.6); 
     display: flex; 
@@ -75,7 +53,8 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 }
 .btn-float:hover { background: #c4a75c; transform: scale(1.1); }
 
-.msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
+.msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
 .msg-ai { background: rgba(213, 185, 117, 0.1); border: 1px solid var(--gold); align-self: flex-start; border-bottom-left-radius: 2px; }
 .msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; border-bottom-left-radius: 2px; }
@@ -123,15 +102,15 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 </header>
 
 <div class="container">
-    <!-- BOUTONS DE DEFILEMENT (CENTRÉS A DROITE) -->
+    <!-- BOUTONS DE DEFILEMENT FIXES -->
     <div class="scroll-buttons">
-        <button class="btn-float" onclick="scrollChat(-1)" title="Page Précédente"><i class="fas fa-arrow-up"></i></button>
-        <button class="btn-float" onclick="scrollChat(1)" title="Page Suivante"><i class="fas fa-arrow-down"></i></button>
+        <button class="btn-float" onclick="scrollChat(-1)" title="Page Précédente"><i class="fas fa-chevron-up"></i></button>
+        <button class="btn-float" onclick="scrollChat(1)" title="Page Suivante"><i class="fas fa-chevron-down"></i></button>
     </div>
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Je suis connecté à un modèle d'IA réel. Posez-moi n'importe quelle question, je vous donnerai une vraie réponse.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Je suis connecté à un modèle d'IA réel. L'historique de vos discussions est sauvegardé automatiquement.
         </div>
     </div>
     
@@ -146,8 +125,9 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     
     <div class="tools-bar">
         <div class="tools-left">
+            <button class="btn-tool" onclick="clearChat()" style="background: #ff4d4d; border:none;"><i class="fas fa-trash"></i> Effacer</button>
             <button class="btn-tool" onclick="exportText()"><i class="fas fa-copy"></i> Texte</button>
-            <button class="btn-tool" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button class="btn-tool" onclick="downloadPDF()" style="background: var(--gold); color: var(--bg); border:none; font-weight:bold;"><i class="fas fa-file-pdf"></i> Exporter PDF (Avec Historique)</button>
         </div>
         <div class="tools-left">
             <button onclick="shareChat('whatsapp')" class="btn-tool" style="background:#25D366; border:none;"><i class="fab fa-whatsapp"></i></button>
@@ -204,7 +184,26 @@ function scrollChat(direction) {
     chatWindow.scrollBy({ top: direction * scrollAmount, behavior: 'smooth' });
 }
 
+// SAUVEGARDE ET CHARGEMENT DE L'HISTORIQUE
+function saveChat() {
+    localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML);
+}
+function loadChat() {
+    const saved = localStorage.getItem('scholarsChatHistory');
+    if (saved) {
+        chatWindow.innerHTML = saved;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+}
+function clearChat() {
+    if(confirm("Voulez-vous vraiment effacer tout l'historique de la discussion ?")) {
+        localStorage.removeItem('scholarsChatHistory');
+        chatWindow.innerHTML = `<div class="msg msg-ai"><strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Historique effacé. Posez une nouvelle question.</div>`;
+    }
+}
+
 window.onload = () => {
+    loadChat();
     populateDomains();
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('domain') && urlParams.get('scholar')) {
@@ -290,6 +289,7 @@ async function translateMsg(btnElement, originalText) {
         btnElement.parentElement.appendChild(transDiv);
         btnElement.style.display = 'none';
         chatWindow.scrollTop = chatWindow.scrollHeight;
+        saveChat();
     } catch (e) {
         alert("Erreur de traduction. Vérifiez votre connexion.");
         btnElement.innerHTML = '<i class="fas fa-language"></i> Traduire';
@@ -393,6 +393,7 @@ function addSystemMessage(text) {
     msg.innerHTML = `<i class="fas fa-info-circle"></i> ${text}`;
     chatWindow.appendChild(msg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    saveChat();
 }
 
 function addUserMessage(text, mediaUrl = null, mediaType = null) {
@@ -406,6 +407,7 @@ function addUserMessage(text, mediaUrl = null, mediaType = null) {
     msg.innerHTML = content;
     chatWindow.appendChild(msg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    saveChat();
 }
 
 function addBotMessage(sender, text, cssClass, allowTTS = false) {
@@ -423,6 +425,7 @@ function addBotMessage(sender, text, cssClass, allowTTS = false) {
     `;
     chatWindow.appendChild(msg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    saveChat();
     
     if (allowTTS) {
         speakText(text);
@@ -472,18 +475,55 @@ async function triggerAiProcess(userText) {
 }
 
 function exportText() {
-    let fullText = "Discussion Scholars Connect\n\n";
+    let fullText = "Discussion Scholars Connect (Historique Complet)\n\n";
     document.querySelectorAll('.msg').forEach(msg => {
         const text = msg.innerText.replace(/Traduire/gi, '').trim();
         if (text && !msg.classList.contains('msg-system')) fullText += text + "\n\n";
     });
-    navigator.clipboard.writeText(fullText).then(() => alert("Texte copié !"));
+    navigator.clipboard.writeText(fullText).then(() => alert("Texte copié avec tout l'historique !"));
 }
 
+// PDF GROUPÉ (inclut tout ce qui est dans le chat)
 function downloadPDF() {
-    const element = document.getElementById('chat-window');
-    const opt = { margin: 10, filename: 'Discussion_Scholars_Connect.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-    html2pdf().set(opt).from(element).save();
+    // Création d'un conteneur temporaire pour un beau rendu PDF
+    const printContainer = document.createElement('div');
+    printContainer.style.padding = '20px';
+    printContainer.style.background = 'white';
+    printContainer.style.color = 'black';
+    printContainer.style.fontFamily = 'Arial, sans-serif';
+    
+    // En-tête
+    printContainer.innerHTML = `
+        <div style="text-align:center; border-bottom: 2px solid #153b2e; padding-bottom: 10px; margin-bottom: 20px;">
+            <h1 style="color: #153b2e; margin:0;">Scholars Connect</h1>
+            <p style="color: #666; margin:5px 0;">Historique de la discussion - ${new Date().toLocaleString()}</p>
+            <p style="color: #666; margin:0;">Scholar : ${currentScholar} (${currentDomain})</p>
+        </div>
+    `;
+
+    // Copie de l'historique
+    const chatClone = chatWindow.cloneNode(true);
+    // On supprime les boutons de traduction du PDF pour faire propre
+    chatClone.querySelectorAll('.msg-tools').forEach(el => el.remove());
+    
+    // Ajustement des couleurs pour le PDF (fond blanc)
+    chatClone.querySelectorAll('.msg').forEach(el => {
+        if(el.classList.contains('msg-user')) { el.style.background = '#f0f0f0'; el.style.color = '#000'; el.style.border = '1px solid #ccc'; }
+        if(el.classList.contains('msg-ai')) { el.style.background = '#e8f4f8'; el.style.color = '#000'; el.style.border = '1px solid #00A8E8'; }
+        if(el.classList.contains('msg-scholar')) { el.style.background = '#e8f8f0'; el.style.color = '#000'; el.style.border = '1px solid #34d399'; }
+    });
+
+    printContainer.appendChild(chatClone);
+
+    const opt = {
+        margin: 10,
+        filename: `Discussion_Scholars_Connect_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(printContainer).save();
 }
 
 function shareChat(platform) {
