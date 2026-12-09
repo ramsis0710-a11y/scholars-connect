@@ -10,13 +10,32 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
-    --bg-color: #153b2e; --text-main: #f8f8f2; --text-muted: #a3b8b0;
-    --accent-gold: #d5b975; --accent-gold-hover: #c4a75c;
-    --border-color: rgba(255, 255, 255, 0.15); --nav-bg: #153b2e;
+    --bg-color: #153b2e;
+    --text-main: #f8f8f2;
+    --text-muted: #a3b8b0;
+    --accent-gold: #d5b975;
+    --accent-gold-hover: #c4a75c;
+    --border-color: rgba(255, 255, 255, 0.15);
+    --nav-bg: #153b2e;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; overflow-x: hidden; height: 100vh; display: flex; flex-direction: column; }
-nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid var(--border-color); background: var(--nav-bg); z-index: 100; }
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- NAVBAR --- */
+nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 40px; border-bottom: 1px solid var(--border-color);
+    background: var(--nav-bg); z-index: 100;
+}
 .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; font-weight: 600; cursor: pointer; }
 .nav-logo i { color: var(--accent-gold); font-size: 1.4rem; }
 .nav-links { display: flex; gap: 25px; font-size: 0.85rem; }
@@ -26,8 +45,14 @@ nav { display: flex; justify-content: space-between; align-items: center; paddin
 .lang-selector { display: flex; background: rgba(0,0,0,0.2); border-radius: 20px; padding: 4px; font-size: 0.8rem; }
 .lang-btn { padding: 4px 12px; border-radius: 15px; cursor: pointer; color: var(--text-muted); transition: 0.3s; background: transparent; border: none; font-weight: 600; }
 .lang-btn.active { background: var(--bg-color); color: var(--text-main); }
-.btn-primary { background: var(--accent-gold); color: var(--bg-color); padding: 10px 22px; border-radius: 25px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: 0.3s; }
+.btn-primary {
+    background: var(--accent-gold); color: var(--bg-color);
+    padding: 10px 22px; border-radius: 25px; text-decoration: none;
+    font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: 0.3s;
+}
 .btn-primary:hover { background: var(--accent-gold-hover); }
+
+/* --- HERO SECTION (MOITIE ECRAN) --- */
 .hero { display: flex; flex: 1; padding: 60px 80px; gap: 60px; align-items: center; max-width: 1400px; margin: 0 auto; width: 100%; }
 .hero-text { flex: 1; }
 .hero-subtitle { color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; font-weight: 700; margin-bottom: 20px; display: block; }
@@ -37,8 +62,11 @@ nav { display: flex; justify-content: space-between; align-items: center; paddin
 .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); padding: 14px 28px; border-radius: 25px; font-size: 0.95rem; cursor: pointer; transition: 0.3s; }
 .btn-outline:hover { border-color: var(--text-main); background: rgba(255,255,255,0.05); }
 .hero-footer { font-size: 0.85rem; color: var(--text-muted); }
+
 .hero-image { flex: 1; position: relative; }
-.hero-image img { width: 100%; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); object-fit: cover; height: 480px; }
+.hero-image img { width: 100%; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); object-fit: cover; height: 500px; }
+
+/* --- APPLICATION OVERLAY (CHAT) --- */
 #app-interface { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #0d261e; z-index: 1000; flex-direction: column; }
 .app-header { background: var(--bg-color); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
 .app-container { max-width: 900px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: flex; flex-direction: column; }
@@ -55,44 +83,69 @@ textarea { flex: 1; height: 50px; background: transparent; color: white; border:
 </style>
 </head>
 <body>
+
+<!-- PAGE D'ACCUEIL (HUB) -->
 <div id="hub-view" style="display: flex; flex-direction: column; height: 100%;">
     <nav>
-        <div class="nav-logo" onclick="openApp()"><i class="fas fa-graduation-cap"></i> Scholars Connect</div>
+        <div class="nav-logo" onclick="openApp()">
+            <i class="fas fa-graduation-cap"></i> Scholars Connect
+        </div>
         <div class="nav-links">
-            <a href="#">Fonctionnement</a><a href="#">Analyses</a><a href="#">Domaines</a><a href="#">Hub</a>
-            <a href="#">Assistant</a><a href="#">Plans qualité</a><a href="#">Études et recherche</a><a href="#">Avantages</a><a href="#">Initiateur</a>
+            <a href="#">Fonctionnement</a>
+            <a href="#">Analyses</a>
+            <a href="#">Domaines</a>
+            <a href="#">Hub</a>
+            <a href="/titanium">Assistant</a>
+            <a href="#">Plans qualité</a>
+            <a href="#">Études et recherche</a>
+            <a href="#">Avantages</a>
+            <a href="#">Initiateur</a>
         </div>
         <div class="nav-actions">
             <div class="lang-selector">
-                <button class="lang-btn active">FR</button><button class="lang-btn">EN</button><button class="lang-btn">ع</button>
+                <button class="lang-btn active">FR</button>
+                <button class="lang-btn">EN</button>
+                <button class="lang-btn">ع</button>
             </div>
             <button class="btn-primary" onclick="openApp()">Ouvrir l'application</button>
         </div>
     </nav>
+
     <div class="hero">
         <div class="hero-text">
             <span class="hero-subtitle">Entraide Académique</span>
             <h1 class="hero-title">Une réponse savante à chaque question, validée par le juge Claude</h1>
-            <p class="hero-desc">Scholars Connect réunit des scholars spécialisés dans quinze domaines, du fiqh à la GMAO pétrolière. Vous posez une question par écrit ou à la voix, vous photographiez un document, une page de livre ou une pièce technique, et vous recevez une conclusion argumentée. Toute réponse, humaine ou générée par IA, passe devant un juge unique : Claude.</p>
+            <p class="hero-desc">
+                Scholars Connect réunit des scholars spécialisés dans quinze domaines, du fiqh à la GMAO pétrolière. Vous posez une question par écrit ou à la voix, vous photographiez un document, une page de livre ou une pièce technique, et vous recevez une conclusion argumentée. Toute réponse, humaine ou générée par IA, passe devant un juge unique : Claude.
+            </p>
             <div class="hero-buttons">
                 <button class="btn-primary" style="padding: 15px 30px; font-size: 1rem;" onclick="openApp()">Poser ma première question</button>
                 <button class="btn-outline" style="padding: 15px 30px; font-size: 1rem;">Comment ça marche</button>
             </div>
-            <div class="hero-footer">Gratuit · Sans installation · Fonctionne sur mobile et ordinateur</div>
+            <div class="hero-footer">
+                Gratuit · Sans installation · Fonctionne sur mobile et ordinateur
+            </div>
         </div>
         <div class="hero-image">
-            <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=1200&auto=format&fit=crop" alt="Bureau en bois avec livres">
+            <!-- Image de bibliothèque / bureau de chercheur -->
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1200&auto=format&fit=crop" alt="Bibliothèque de recherche">
         </div>
     </div>
 </div>
+
+<!-- INTERFACE APPLICATION (CHAT) -->
 <div id="app-interface">
     <div class="app-header">
-        <div class="nav-logo" onclick="closeApp()" style="font-size: 1rem;"><i class="fas fa-arrow-left"></i> Retour au Hub</div>
+        <div class="nav-logo" onclick="closeApp()" style="font-size: 1rem;">
+            <i class="fas fa-arrow-left"></i> Retour au Hub
+        </div>
         <div style="font-size: 0.9rem; color: var(--accent-gold); font-weight: 600;"><i class="fas fa-balance-scale"></i> Juge Claude V390 Actif</div>
     </div>
     <div class="app-container">
         <div id="chat-window">
-            <div class="msg msg-ai"><strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bienvenue sur Scholars Connect. Posez votre question, joignez une photo ou dictez votre texte. Je vais analyser votre demande et solliciter un Scholar réel si nécessaire pour une validation finale.</div>
+            <div class="msg msg-ai">
+                <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bienvenue sur Scholars Connect. Posez votre question, joignez une photo ou dictez votre texte. Je vais analyser votre demande et solliciter un Scholar réel si nécessaire pour une validation finale.
+            </div>
         </div>
         <div class="input-area">
             <textarea id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter') sendMessage()"></textarea>
@@ -100,20 +153,49 @@ textarea { flex: 1; height: 50px; background: transparent; color: white; border:
         </div>
     </div>
 </div>
+
 <script>
-function openApp() { document.getElementById('hub-view').style.display = 'none'; document.getElementById('app-interface').style.display = 'flex'; }
-function closeApp() { document.getElementById('app-interface').style.display = 'none'; document.getElementById('hub-view').style.display = 'flex'; }
+function openApp() {
+    document.getElementById('hub-view').style.display = 'none';
+    document.getElementById('app-interface').style.display = 'flex';
+}
+function closeApp() {
+    document.getElementById('app-interface').style.display = 'none';
+    document.getElementById('hub-view').style.display = 'flex';
+}
 function sendMessage() {
-    const input = document.getElementById('chat-input'); const text = input.value.trim(); if (!text) return;
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
     const chatWindow = document.getElementById('chat-window');
-    const userMsg = document.createElement('div'); userMsg.className = 'msg msg-user'; userMsg.innerHTML = `<strong>Vous :</strong> ${text}`; chatWindow.appendChild(userMsg); input.value = ''; chatWindow.scrollTop = chatWindow.scrollHeight;
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg msg-user';
+    userMsg.innerHTML = `<strong>Vous :</strong> ${text}`;
+    chatWindow.appendChild(userMsg);
+    input.value = '';
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
     setTimeout(() => {
-        const aiMsg = document.createElement('div'); aiMsg.className = 'msg msg-ai'; aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> J'ai bien analysé votre requête. Voici une première synthèse. Pour garantir une exactitude absolue, j'ai transmis votre question à un Scholar réel spécialisé dans ce domaine.`; chatWindow.appendChild(aiMsg); chatWindow.scrollTop = chatWindow.scrollHeight;
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'msg msg-ai';
+        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> J'ai bien analysé votre requête. Voici une première synthèse. Pour garantir une exactitude absolue, j'ai transmis votre question à un Scholar réel spécialisé dans ce domaine.`;
+        chatWindow.appendChild(aiMsg);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
         setTimeout(() => {
-            const sysMsg = document.createElement('div'); sysMsg.className = 'msg msg-system'; sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> En attente de la validation par un Scholar réel...`; chatWindow.appendChild(sysMsg); chatWindow.scrollTop = chatWindow.scrollHeight;
+            const sysMsg = document.createElement('div');
+            sysMsg.className = 'msg msg-system';
+            sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> En attente de la validation par un Scholar réel...`;
+            chatWindow.appendChild(sysMsg);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
             setTimeout(() => {
                 sysMsg.remove();
-                const scholarMsg = document.createElement('div'); scholarMsg.className = 'msg msg-scholar'; scholarMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> Scholar Réel (Dr. Ahmed) :</strong> Bonjour. En tant que spécialiste, je confirme l'analyse de l'IA et j'ajoute une précision cruciale. Cette réponse est désormais officiellement validée et scellée.`; chatWindow.appendChild(scholarMsg); chatWindow.scrollTop = chatWindow.scrollHeight;
+                const scholarMsg = document.createElement('div');
+                scholarMsg.className = 'msg msg-scholar';
+                scholarMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> Scholar Réel (Dr. Ahmed) :</strong> Bonjour. En tant que spécialiste, je confirme l'analyse de l'IA et j'ajoute une précision cruciale. Cette réponse est désormais officiellement validée et scellée.`;
+                chatWindow.appendChild(scholarMsg);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
             }, 4000);
         }, 1500);
     }, 1500);
