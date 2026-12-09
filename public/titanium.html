@@ -10,30 +10,17 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
---primary: #003366;
---accent: #00A8E8;
---gold: #D4AF37;
---navy: #0A1128;
---bg: #f4f7f9;
---text: #2c3e50;
---white: #ffffff;
---glass: rgba(212,175,55,0.08);
+--primary: #003366; --accent: #00A8E8; --gold: #D4AF37; --navy: #0A1128;
+--bg: #f4f7f9; --text: #2c3e50; --white: #ffffff; --glass: rgba(212,175,55,0.08);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
 body {
-font-family: 'Inter', sans-serif;
-background-color: var(--navy);
-color: var(--white);
-line-height: 1.7;
-overflow-x: hidden;
-height: 100vh;
-display: flex;
-flex-direction: column;
+font-family: 'Inter', sans-serif; background-color: var(--navy); color: var(--white);
+line-height: 1.7; overflow-x: hidden; height: 100vh; display: flex; flex-direction: column;
 }
 header {
 background: rgba(1,4,10,0.98); border-bottom: 2px solid var(--gold);
-padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
-z-index: 100;
+padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100;
 }
 header h1 { font-size: 1.2rem; color: var(--gold); letter-spacing: 2px; margin: 0; }
 .container { max-width: 1000px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
@@ -46,8 +33,7 @@ header h1 { font-size: 1.2rem; color: var(--gold); letter-spacing: 2px; margin: 
     width: 100%; min-height: 350px;
     background: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=1200&auto=format&fit=crop') center/cover;
     border-radius: 12px; margin-bottom: 30px; border: 2px solid var(--gold);
-    position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
-    padding: 30px;
+    position: relative; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px;
 }
 .hero-banner::after {
     content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(10, 17, 40, 0.85); border-radius: 10px; z-index: 1;
@@ -207,12 +193,7 @@ textarea { flex: 1; height: 55px; background: #000; color: var(--gold); border: 
 
 <script>
 const SCHOLARS_ENGINE = {
-    level: '',
-    scholar: '',
-    history: [], 
-    currentLang: 'fr-FR',
-    autoRead: true,
-    videoStream: null,
+    level: '', scholar: '', history: [], currentLang: 'fr-FR', autoRead: true, videoStream: null,
     
     levelsMap: {
         'primaire': { name: 'Élève du Primaire', scholar: 'Ibn Sina (Avicenne) - Pédagogue' },
@@ -225,16 +206,13 @@ const SCHOLARS_ENGINE = {
     start(level) {
         this.level = level;
         this.scholar = this.levelsMap[level].scholar;
-        
         document.getElementById('p-setup').classList.remove('active-page');
         document.getElementById('p-chat').classList.add('active-page');
-        
         document.getElementById('scholar-name').innerHTML = `<i class="fas fa-user-graduate"></i> Scholar: ${this.scholar}`;
         document.getElementById('user-level-display').innerText = `Niveau: ${this.levelsMap[level].name}`;
         document.getElementById('chat-window').innerHTML = '';
         document.getElementById('share-buttons').style.display = 'none';
         this.history = [];
-        
         this.addMessage('scholar', `Bienvenue ! Je suis ${this.scholar}. Comment puis-je vous aider aujourd'hui ?`);
     },
 
@@ -261,7 +239,6 @@ const SCHOLARS_ENGINE = {
         const chatWindow = document.getElementById('chat-window');
         const msgDiv = document.createElement('div');
         msgDiv.className = `msg msg-${sender}`;
-        
         let content = `<p>${text.replace(/\n/g, '<br>')}</p>`;
         if (mediaUrl) {
             if (mediaType.startsWith('image')) content += `<img src="${mediaUrl}" alt="media">`;
@@ -271,10 +248,8 @@ const SCHOLARS_ENGINE = {
         msgDiv.innerHTML = content;
         chatWindow.appendChild(msgDiv);
         chatWindow.scrollTop = chatWindow.scrollHeight;
-        
         this.history.push({ sender, text, mediaUrl, mediaType });
 
-        // LECTURE AUTOMATIQUE (TTS) POUR LE SCHOLAR (Juge Claude)
         if (sender === 'scholar' && this.autoRead && !mediaUrl) {
             this.speakText(text);
         }
@@ -283,16 +258,12 @@ const SCHOLARS_ENGINE = {
     speakText(text) {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            // Nettoyer le texte des emojis pour une meilleure lecture
             const cleanText = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
             const utterance = new SpeechSynthesisUtterance(cleanText);
             utterance.lang = this.currentLang;
-            
-            // Sélection de la bonne voix si disponible
             const voices = window.speechSynthesis.getVoices();
             const voice = voices.find(v => v.lang === this.currentLang);
             if (voice) utterance.voice = voice;
-            
             window.speechSynthesis.speak(utterance);
         }
     },
@@ -301,7 +272,6 @@ const SCHOLARS_ENGINE = {
         const input = document.getElementById('chat-input');
         const text = input.value.trim();
         if (!text) return;
-        
         this.addMessage('user', text);
         input.value = '';
         this.simulateScholarResponse(text);
@@ -310,7 +280,6 @@ const SCHOLARS_ENGINE = {
     handleMedia(input) {
         const file = input.files[0];
         if (!file) return;
-        
         const reader = new FileReader();
         reader.onload = (e) => {
             const mediaUrl = e.target.result;
@@ -321,11 +290,9 @@ const SCHOLARS_ENGINE = {
         input.value = ''; 
     },
 
-    // GESTION DE LA CAMERA EN DIRECT
     openCamera() {
         const modal = document.getElementById('camera-modal');
         const video = document.getElementById('camera-preview');
-        
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
             navigator.mediaDevices.getUserMedia({ video: true })
                 .then(stream => {
@@ -333,12 +300,8 @@ const SCHOLARS_ENGINE = {
                     video.srcObject = stream;
                     modal.style.display = 'flex';
                 })
-                .catch(err => {
-                    alert("Impossible d'accéder à la caméra. Vérifiez les permissions de votre navigateur.");
-                });
-        } else {
-            alert("La caméra n'est pas supportée par ce navigateur.");
-        }
+                .catch(err => { alert("Impossible d'accéder à la caméra."); });
+        } else { alert("La caméra n'est pas supportée par ce navigateur."); }
     },
 
     capturePhoto() {
@@ -347,9 +310,7 @@ const SCHOLARS_ENGINE = {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        
         const photoUrl = canvas.toDataURL('image/jpeg');
-        
         this.closeCamera();
         this.addMessage('user', `[Capture caméra en direct]`, photoUrl, 'image/jpeg');
         this.simulateScholarResponse(`Photo capturée. Le Juge Claude analyse le document...`, true);
@@ -365,48 +326,38 @@ const SCHOLARS_ENGINE = {
     },
 
     simulateScholarResponse(userText, isMedia = false) {
-        // Simulation de l'analyse par le Juge Claude (délai max 30s garanti)
         setTimeout(() => {
             let response = "";
-            
-            // Réponses adaptées à la langue
             if (this.currentLang === 'ar-SA') {
                 response = `تم استلام مدخلاتك. بصفتي العالم ${this.scholar}، قمت بتحليل طلبك. استمر في طرح الأسئلة!`;
             } else if (this.currentLang === 'en-US') {
-                response = `Your input has been received. As ${this.scholar}, I have analyzed your request based on your academic level. Keep up the good work!`;
+                response = `Your input has been received. As ${this.scholar}, I have analyzed your request based on your academic level.`;
             } else {
                 switch(this.level) {
-                    case 'primaire': response = `C'est une excellente question ! En termes simples, c'est comme assembler les pièces d'un puzzle. Continue comme ça !`; break;
-                    case 'secondaire': response = `Bonne réflexion. Pour approfondir, rappelez-vous des principes fondamentaux que nous avons vus.`; break;
-                    case 'universitaire': response = `Votre analyse est pertinente. Cependant, il faut considérer les variables épistémologiques sous-jacentes.`; break;
-                    case 'recherche': response = `Approche intéressante. Avez-vous croisé ces données avec les publications récentes du domaine ?`; break;
-                    case 'professionnel': response = `Analyse pragmatique. Dans un contexte opérationnel, il faudra évaluer le ROI et l'impact sur la chaîne de valeur.`; break;
+                    case 'primaire': response = `C'est une excellente question ! Continue comme ça !`; break;
+                    case 'secondaire': response = `Bonne réflexion. Pour approfondir, rappelez-vous des principes fondamentaux.`; break;
+                    case 'universitaire': response = `Votre analyse est pertinente. Considérez les variables épistémologiques sous-jacentes.`; break;
+                    case 'recherche': response = `Approche intéressante. Avez-vous croisé ces données avec les publications récentes ?`; break;
+                    case 'professionnel': response = `Analyse pragmatique. Il faudra évaluer le ROI et l'impact sur la chaîne de valeur.`; break;
                 }
             }
             this.addMessage('scholar', response);
-        }, 1500); // 1.5 seconde (largement sous la limite des 30s)
+        }, 1500); // Réponse rapide < 30s
     },
 
     startSpeech() {
-        if (!('webkitSpeechRecognition' in window)) {
-            alert("La reconnaissance vocale n'est pas supportée par ce navigateur. Veuillez utiliser Google Chrome.");
-            return;
-        }
+        if (!('webkitSpeechRecognition' in window)) { alert("Veuillez utiliser Google Chrome."); return; }
         const recognition = new webkitSpeechRecognition();
-        recognition.lang = this.currentLang; // Utilise la langue sélectionnée (FR/EN/AR)
+        recognition.lang = this.currentLang;
         recognition.interimResults = false;
         recognition.onstart = () => { document.getElementById('chat-input').placeholder = "🎤 Écoute en cours..."; };
-        recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript;
-            document.getElementById('chat-input').value += transcript + " ";
-        };
+        recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
         recognition.onend = () => { document.getElementById('chat-input').placeholder = "Écrivez votre réponse..."; };
         recognition.start();
     },
 
     generatePDF() {
         if(this.history.length === 0) { alert("Aucune discussion à exporter."); return; }
-        
         const pdfContainer = document.getElementById('pdf-chat-container');
         let html = `
             <div style="text-align:center; border-bottom: 3px solid #003366; padding-bottom: 20px; margin-bottom: 30px;">
@@ -418,46 +369,28 @@ const SCHOLARS_ENGINE = {
             </div>
             <div style="display:flex; flex-direction:column; gap:20px;">
         `;
-        
         this.history.forEach(msg => {
             const isUser = msg.sender === 'user';
             const bgColor = isUser ? '#f0f0f0' : '#e8f4f8';
             const borderColor = isUser ? '#ccc' : '#00A8E8';
-            
             html += `<div style="padding: 15px; background: ${bgColor}; border-left: 5px solid ${borderColor}; border-radius: 5px;">`;
             html += `<strong style="color: ${isUser ? '#333' : '#003366'};">${isUser ? 'Utilisateur' : this.scholar} :</strong>`;
             html += `<p style="margin-top:10px; white-space: pre-wrap;">${msg.text}</p>`;
-            
             if (msg.mediaUrl && msg.mediaType.startsWith('image')) {
                 html += `<img src="${msg.mediaUrl}" style="max-width: 100%; max-height: 400px; border-radius: 5px; margin-top:10px;">`;
             }
             html += `</div>`;
         });
-        
-        html += `</div>
-            <div style="margin-top:50px; text-align:center; font-size:12px; color:#888;">
-                <p>Généré par le Protocole Titanium V390 - Omni-Genesis System</p>
-            </div>`;
-            
+        html += `</div><div style="margin-top:50px; text-align:center; font-size:12px; color:#888;"><p>Généré par le Protocole Titanium V390</p></div>`;
         pdfContainer.innerHTML = html;
         
-        const opt = {
-            margin: 15,
-            filename: `Evaluation_Scholars_${this.level}_${new Date().toISOString().slice(0,10)}.pdf`,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-        
-        html2pdf().set(opt).from(pdfContainer).save().then(() => {
-            document.getElementById('share-buttons').style.display = 'flex';
-        });
+        const opt = { margin: 15, filename: `Evaluation_Scholars_${this.level}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(pdfContainer).save().then(() => { document.getElementById('share-buttons').style.display = 'flex'; });
     },
 
     share(platform) {
-        const text = encodeURIComponent(`Découvrez mon évaluation avec le Scholar ${this.scholar} sur MBA-Consult (par Mohamed Ben Abdallah) !`);
+        const text = encodeURIComponent(`Découvrez mon évaluation avec le Scholar ${this.scholar} sur MBA-Consult !`);
         const url = encodeURIComponent("https://scholars-connect-app.onrender.com/titanium");
-        
         let shareUrl = "";
         switch(platform) {
             case 'whatsapp': shareUrl = `https://api.whatsapp.com/send?text=${text}%20${url}`; break;
@@ -468,8 +401,6 @@ const SCHOLARS_ENGINE = {
         if(shareUrl) window.open(shareUrl, '_blank');
     }
 };
-
-// Charger les voix disponibles pour le TTS dès que possible
 window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
 </script>
 </body>
