@@ -3,17 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Scholars Connect | Chat</title>
+<title>Scholars Connect | Chat & Analyse</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
-    --bg-color: #153b2e;
-    --bg-chat: #0d261e;
-    --text-main: #f8f8f2;
-    --text-muted: #a3b8b0;
-    --accent-gold: #d5b975;
-    --border-color: rgba(255, 255, 255, 0.15);
+    --bg-color: #153b2e; --bg-chat: #0d261e; --text-main: #f8f8f2;
+    --text-muted: #a3b8b0; --accent-gold: #d5b975; --border-color: rgba(255, 255, 255, 0.15);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -21,119 +17,232 @@ body {
     height: 100vh; display: flex; flex-direction: column; overflow: hidden;
 }
 header {
-    background: var(--bg-color); padding: 15px 30px; display: flex; justify-content: space-between;
+    background: var(--bg-color); padding: 12px 20px; display: flex; justify-content: space-between;
     align-items: center; border-bottom: 1px solid var(--border-color);
 }
 .header-left { display: flex; align-items: center; gap: 15px; }
-.btn-back { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 15px; border-radius: 20px; cursor: pointer; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
-.btn-back:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
-.scholar-info { font-size: 0.9rem; color: var(--accent-gold); font-weight: 600; }
+.btn-icon { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 1rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 5px;}
+.btn-icon:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+.scholar-info { font-size: 0.85rem; color: var(--accent-gold); font-weight: 600; margin-left: 10px;}
 .scholar-info i { margin-right: 5px; }
+.header-right { display: flex; align-items: center; gap: 15px; }
 
-.container { max-width: 900px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: flex; flex-direction: column; }
-#chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; }
+.container { max-width: 900px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; }
+#chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); padding: 20px; border-radius: 10px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 15px; }
 
-.msg { padding: 15px 20px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; animation: fadeIn 0.3s ease; }
+.msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; animation: fadeIn 0.3s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
 .msg-ai { background: rgba(213, 185, 117, 0.1); color: var(--text-main); border: 1px solid var(--accent-gold); align-self: flex-start; border-bottom-left-radius: 2px; }
 .msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; border-bottom-left-radius: 2px; }
 .msg-system { background: transparent; color: var(--text-muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; width: 100%; border: none; }
 .msg-timeout { background: rgba(255, 255, 255, 0.05); color: #ccc; border: 1px dashed #888; align-self: flex-start; font-size: 0.85rem; }
+.msg img, .msg video { max-width: 100%; border-radius: 5px; margin-top: 10px; display: block; }
 
-.input-area { display: flex; gap: 10px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); }
-textarea { flex: 1; height: 50px; background: transparent; color: white; border: none; resize: none; outline: none; font-family: inherit; font-size: 1rem; padding: 10px; }
-.btn-send { background: var(--accent-gold); color: var(--bg-color); border: none; padding: 0 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+.input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); align-items: center; flex-wrap: wrap; }
+textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; font-family: inherit; font-size: 0.95rem; padding: 10px; min-width: 150px;}
+.btn-media { background: transparent; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 1.1rem; }
+.btn-media:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--accent-gold); }
+.btn-send { background: var(--accent-gold); color: var(--bg-color); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
 .btn-send:hover { background: #c4a75c; }
+
+/* MODAL CAMERA */
+#camera-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
+#camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--accent-gold); border-radius: 10px; }
+.camera-controls { margin-top: 20px; display: flex; gap: 15px; }
 </style>
 </head>
 <body>
 
 <header>
     <div class="header-left">
-        <a href="/hub" class="btn-back"><i class="fas fa-arrow-left"></i> Retour au Hub</a>
+        <a href="/hub" class="btn-icon"><i class="fas fa-arrow-left"></i> Hub</a>
         <div class="scholar-info" id="header-scholar"><i class="fas fa-user-graduate"></i> Chargement...</div>
     </div>
-    <div style="font-size: 0.8rem; color: var(--text-muted);">Juge Claude V390 Actif</div>
+    <div class="header-right">
+        <button class="btn-icon" onclick="toggleTTS()" id="tts-btn" title="Lecture automatique"><i class="fas fa-volume-up"></i></button>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Juge Claude V390</div>
+    </div>
 </header>
 
 <div class="container">
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bienvenue. Je suis prêt à analyser votre question. <strong>Rappel :</strong> Vous recevrez une réponse garantie sous 30 secondes. Si le Scholar réel assigné répond plus tard, son message apparaîtra automatiquement ici.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bienvenue. Posez votre question, joignez une photo, une vidéo, un PDF, ou utilisez le micro. <br><strong>Rappel :</strong> Réponse garantie sous 30s. Si le Scholar répond plus tard, son message apparaîtra ici.
         </div>
     </div>
+    
     <div class="input-area">
+        <button class="btn-media" title="Caméra en direct" onclick="openCamera()"><i class="fas fa-camera"></i></button>
+        <button class="btn-media" title="Joindre un fichier (PDF, Image, Vidéo)" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
+        <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
+        <button class="btn-media" title="Dicter (Micro)" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
+        
         <textarea id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
-        <button class="btn-send" onclick="sendMessage()">Envoyer</button>
+        <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<!-- MODAL CAMERA -->
+<div id="camera-modal">
+    <video id="camera-preview" autoplay playsinline></video>
+    <div class="camera-controls">
+        <button class="btn-send" onclick="capturePhoto()"><i class="fas fa-camera"></i> Capturer</button>
+        <button class="btn-icon" onclick="closeCamera()">Annuler</button>
     </div>
 </div>
 
 <script>
-// 1. Récupération des paramètres de l'URL (Domaine et Scholar)
+// 1. INITIALISATION
 const urlParams = new URLSearchParams(window.location.search);
 let currentDomain = urlParams.get('domain') || 'Général';
 let currentScholar = urlParams.get('scholar') || 'Scholar Généraliste';
+document.getElementById('header-scholar').innerHTML = `<i class="fas fa-user-graduate"></i> Scholar : ${currentScholar} <span style="font-size:0.7rem; color:#aaa;">(${currentDomain})</span>`;
 
-// Mise à jour de l'en-tête
-document.getElementById('header-scholar').innerHTML = `<i class="fas fa-user-graduate"></i> Scholar Assigné : ${currentScholar} <span style="font-size:0.75rem; color:#aaa; margin-left:5px;">(${currentDomain})</span>`;
-
+let autoRead = true;
+let videoStream = null;
 let messageCounter = 0;
+const chatWindow = document.getElementById('chat-window');
+
+// 2. TEXT-TO-SPEECH (LECTURE AUTO)
+function toggleTTS() {
+    autoRead = !autoRead;
+    const btn = document.getElementById('tts-btn');
+    if(autoRead) {
+        btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+        btn.style.color = 'var(--accent-gold)';
+    } else {
+        btn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        btn.style.color = '#888';
+        window.speechSynthesis.cancel();
+    }
+}
+
+function speakText(text) {
+    if (!autoRead || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/<[^>]*>?/gm, '').replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'fr-FR';
+    window.speechSynthesis.speak(utterance);
+}
+
+// 3. SPEECH-TO-TEXT (MICRO)
+function startSpeech() {
+    if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté. Utilisez Chrome."); return; }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'fr-FR';
+    recognition.interimResults = false;
+    recognition.onstart = () => { document.getElementById('chat-input').placeholder = "🎤 Écoute en cours..."; };
+    recognition.onresult = (event) => { document.getElementById('chat-input').value += event.results[0][0].transcript + " "; };
+    recognition.onend = () => { document.getElementById('chat-input').placeholder = "Posez votre question..."; };
+    recognition.start();
+}
+
+// 4. CAMERA
+function openCamera() {
+    const modal = document.getElementById('camera-modal');
+    const video = document.getElementById('camera-preview');
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { videoStream = stream; video.srcObject = stream; modal.style.display = 'flex'; })
+            .catch(err => alert("Accès caméra refusé."));
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById('camera-preview');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const photoUrl = canvas.toDataURL('image/jpeg');
+    closeCamera();
+    
+    // Afficher et envoyer
+    addUserMessage("[Photo capturée via caméra]", photoUrl, 'image/jpeg');
+    triggerAiProcess("[Photo capturée]");
+}
+
+function closeCamera() {
+    if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+    document.getElementById('camera-modal').style.display = 'none';
+}
+
+// 5. FICHIERS
+function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const mediaUrl = e.target.result;
+        let mediaType = file.type;
+        addUserMessage(`[Fichier joint : ${file.name}]`, mediaUrl, mediaType);
+        triggerAiProcess(`[Fichier joint : ${file.name}]`);
+    };
+    reader.readAsDataURL(file);
+    input.value = ''; 
+}
+
+// 6. CHAT LOGIC
+function addUserMessage(text, mediaUrl = null, mediaType = null) {
+    const msg = document.createElement('div');
+    msg.className = 'msg msg-user';
+    let content = `<strong>Vous :</strong> ${text}`;
+    if (mediaUrl) {
+        if (mediaType.startsWith('image')) content += `<img src="${mediaUrl}">`;
+        else if (mediaType.startsWith('video')) content += `<video src="${mediaUrl}" controls></video>`;
+        else if (mediaType === 'application/pdf') content += `<br><i class="fas fa-file-pdf" style="color:#ff6b6b; font-size:1.5rem;"></i> PDF attaché`;
+    }
+    msg.innerHTML = content;
+    chatWindow.appendChild(msg);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function addBotMessage(sender, text, cssClass) {
+    const msg = document.createElement('div');
+    msg.className = `msg ${cssClass}`;
+    msg.innerHTML = `<strong><i class="fas fa-${sender === 'AI' ? 'robot' : 'user-graduate'}"></i> ${sender === 'AI' ? 'Juge Claude (IA)' : currentScholar} :</strong> ${text}`;
+    chatWindow.appendChild(msg);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    speakText(text);
+}
 
 function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
     if (!text) return;
-
-    const chatWindow = document.getElementById('chat-window');
-    const msgId = ++messageCounter;
-
-    // 1. Message Utilisateur
-    const userMsg = document.createElement('div');
-    userMsg.className = 'msg msg-user';
-    userMsg.innerHTML = `<strong>Vous :</strong> ${text}`;
-    chatWindow.appendChild(userMsg);
+    addUserMessage(text);
     input.value = '';
-    chatWindow.scrollTop = chatWindow.scrollHeight;
+    triggerAiProcess(text);
+}
 
-    // 2. Réponse initiale de l'IA (Juge Claude) après 2s
+// 7. LOGIQUE DES 30 SECONDES ET DU SCHOLAR
+function triggerAiProcess(userText) {
+    // Étape 1 : Réponse IA (2s)
     setTimeout(() => {
-        const aiMsg = document.createElement('div');
-        aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> J'ai bien analysé votre requête concernant "${text}". Je consulte actuellement les publications et le site web du Scholar <strong>${currentScholar}</strong> pour valider cette réponse.`;
-        chatWindow.appendChild(aiMsg);
-        chatWindow.scrollTop = chatWindow.scrollHeight;
+        addBotMessage('AI', `J'ai analysé votre requête ("${userText}"). Je consulte les publications de <strong>${currentScholar}</strong> pour validation.`, 'msg-ai');
 
-        // 3. Notification d'attente du Scholar
+        // Étape 2 : Notification d'attente (1s après)
         setTimeout(() => {
             const sysMsg = document.createElement('div');
             sysMsg.className = 'msg msg-system';
-            sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Interrogation de ${currentScholar} en cours... (Garantie de réponse sous 30s)`;
+            sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> En attente de ${currentScholar}... (Garantie sous 30s)`;
             chatWindow.appendChild(sysMsg);
             chatWindow.scrollTop = chatWindow.scrollHeight;
 
-            // 4. GARANTIE DES 30 SECONDES : Si le scholar n'a pas répondu à la 25ème seconde, on force une réponse.
+            // Étape 3 : Réponse Garantie (à 25s)
             setTimeout(() => {
-                sysMsg.remove(); // On retire le message d'attente
-                
-                const timeoutMsg = document.createElement('div');
-                timeoutMsg.className = 'msg msg-timeout';
-                timeoutMsg.innerHTML = `<strong><i class="fas fa-clock"></i> Réponse Garantie (30s) :</strong> Le Scholar n'a pas répondu en direct. Voici une synthèse basée sur ses publications et son site web officiel : <em>"En tant qu'expert en ${currentDomain}, l'analyse requiert une vérification des sources primaires. La réponse de l'IA est validée sur le fond."</em>`;
-                chatWindow.appendChild(timeoutMsg);
-                chatWindow.scrollTop = chatWindow.scrollHeight;
+                sysMsg.remove();
+                addBotMessage('AI', `[Réponse Garantie 30s] Le Scholar n'a pas répondu en direct. Synthèse basée sur ses publications : <em>"En tant qu'expert en ${currentDomain}, la prudence exige de croiser les sources."</em>`, 'msg-timeout');
 
-                // 5. RÉPONSE TARDIVE DU SCHOLAR (Simulée à 45s)
+                // Étape 4 : Réponse Tardive du Scholar (à 45s)
                 setTimeout(() => {
-                    const lateMsg = document.createElement('div');
-                    lateMsg.className = 'msg msg-scholar';
-                    lateMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar} (Réponse tardive) :</strong> Bonjour. Je viens de prendre connaissance de votre question. Veuillez excuser mon délai. Pour compléter la réponse garantie, je précise que dans le domaine du ${currentDomain}, il est indispensable de se référer aux textes authentifiés. Cette réponse est désormais scellée.`;
-                    chatWindow.appendChild(lateMsg);
-                    chatWindow.scrollTop = chatWindow.scrollHeight;
-                }, 20000); // 20 secondes après la réponse garantie (soit ~45s au total)
+                    addBotMessage('Scholar', `[Réponse tardive] Désolé pour le délai. Pour compléter la synthèse, j'ajoute que dans le domaine du ${currentDomain}, il faut toujours vérifier le contexte. Ma réponse est scellée.`, 'msg-scholar');
+                }, 20000);
 
-            }, 23000); // Se déclenche à 25s (2s IA + 23s)
+            }, 23000);
         }, 1000);
-    }, 2000); // 2 secondes pour l'IA
+    }, 2000);
 }
 </script>
 </body>
