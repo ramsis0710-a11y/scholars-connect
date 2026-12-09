@@ -9,7 +9,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script>
-    // VERROU D'AUTHENTIFICATION
     if (localStorage.getItem('sc_auth') !== 'true') { window.location.href = '/auth'; }
 </script>
 <style>
@@ -45,6 +44,7 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-top: 5px; border: 1px solid rgba(255,255,255,0.05); }
 .btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
 .btn-block-tool:hover { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.btn-block-tool.disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* CLAVIER MATHEMATIQUE */
 .math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; margin-bottom: 8px; scrollbar-width: thin; flex-shrink: 0; }
@@ -109,7 +109,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question, joignez un fichier ou utilisez la caméra. Tous les outils sont opérationnels.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question. Tous les outils sont opérationnels (PDF propre, Partage, Traduction unique).
         </div>
     </div>
     
@@ -228,7 +228,6 @@ function loadChat() {
     }
 }
 
-// HISTORIQUE
 function openHistoryModal() {
     const list = document.getElementById('history-list');
     list.innerHTML = '';
@@ -263,7 +262,6 @@ function scrollToBlock(blockId) {
     }
 }
 
-// PARTAGE
 function openShareModal(blockId) {
     currentBlockToShare = blockId;
     document.getElementById('share-modal').style.display = 'flex';
@@ -273,15 +271,19 @@ function closeShareModal() { document.getElementById('share-modal').style.displa
 function shareTo(platform) {
     if(!currentBlockToShare) return;
     const block = document.getElementById(currentBlockToShare);
+    
+    // Extraire le texte brut sans les boutons
     let text = "";
-    block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
+    block.querySelectorAll('.msg').forEach(m => { 
+        text += m.innerText.replace('Vous :', '').replace(/Traduire/g, '').trim() + "\n\n"; 
+    });
     
     const encodedText = encodeURIComponent(text);
     const encodedUrl = encodeURIComponent("https://scholars-connect-app.onrender.com/chat");
     
     let url = "";
     if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${encodedText}`;
-    else if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Discussion%20Scholars%20Connect&body=${encodedText}`;
+    else if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Discussion Scholars Connect&body=${encodedText}`;
     else if (platform === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
     else if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
     
@@ -289,7 +291,6 @@ function shareTo(platform) {
     closeShareModal();
 }
 
-// LOGIQUE DE BASE
 function insertSymbol(sym) {
     const txt = document.createElement("textarea");
     txt.innerHTML = sym;
@@ -345,7 +346,6 @@ function speakText(text) {
     window.speechSynthesis.speak(utterance);
 }
 
-// ENVOI ET BLOCS
 async function sendMessage() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -353,13 +353,12 @@ async function sendMessage() {
     input.value = '';
 
     const blockId = 'block-' + Date.now();
-    // Le bouton "Partager" appelle maintenant openShareModal
     const blockHTML = `
         <div class="question-block" id="${blockId}">
             <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
             <div class="block-tools">
                 <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                <button class="btn-block-tool" onclick="translateBlock('${blockId}')"><i class="fas fa-language"></i> Traduire</button>
+                <button class="btn-block-tool" onclick="translateBlock('${blockId}', this)"><i class="fas fa-language"></i> Traduire</button>
                 <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
                 <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
@@ -404,58 +403,67 @@ async function sendMessage() {
     }
 }
 
-// OUTILS BLOCS
+// PDF PROPRE : On extrait le texte pour éviter les bugs de MathJax
 function downloadBlockPDF(blockId) {
-    const block = document.getElementById(blockId).cloneNode(true);
-    block.querySelector('.block-tools').remove();
+    const block = document.getElementById(blockId);
     
-    // Forcer le style pour le PDF (fond blanc, texte noir)
-    block.style.background = '#ffffff'; 
-    block.style.color = '#000000'; 
-    block.style.padding = '20px';
-    block.style.borderRadius = '0';
+    // Création d'un conteneur propre pour le PDF
+    const pdfContainer = document.createElement('div');
+    pdfContainer.style.padding = '20px';
+    pdfContainer.style.fontFamily = 'Arial, sans-serif';
+    pdfContainer.style.background = '#ffffff';
+    pdfContainer.style.color = '#000000';
     
-    block.querySelectorAll('.msg').forEach(m => { 
-        m.style.background = '#ffffff'; 
-        m.style.color = '#000000'; 
-        m.style.border = '1px solid #cccccc'; 
-        m.style.marginBottom = '10px';
+    let html = `<h2 style="text-align:center; color:#000;">Scholars Connect</h2><hr>`;
+    
+    block.querySelectorAll('.msg').forEach(m => {
+        const text = m.innerText;
+        let bgColor = '#f9f9f9';
+        let borderColor = '#dddddd';
+        if (m.classList.contains('msg-user')) borderColor = '#00A8E8';
+        if (m.classList.contains('msg-ai')) borderColor = '#d5b975';
+        
+        html += `<div style="margin-bottom:15px; padding:15px; border-left:5px solid ${borderColor}; background:${bgColor}; border-radius:5px; page-break-inside: avoid;">
+                    <p style="margin:0; white-space:pre-wrap; font-size:12pt; color:#000;">${text}</p>
+                 </div>`;
     });
+    
+    pdfContainer.innerHTML = html;
 
-    html2pdf().set({ 
-        margin: 10, 
-        filename: `Question_${blockId}.pdf`, 
-        image: { type: 'jpeg', quality: 0.98 }, 
-        html2canvas: { scale: 2, useCORS: true }, 
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
-    }).from(block).save();
+    const opt = {
+        margin: 15,
+        filename: `Discussion_${blockId}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(pdfContainer).save();
 }
 
-async function translateBlock(blockId) {
+// TRADUCTION UNIQUE (Bouton désactivé après usage)
+async function translateBlock(blockId, btnElement) {
+    if (btnElement.classList.contains('disabled')) return; // Déjà traduit
+    
+    btnElement.classList.add('disabled');
+    const originalBtnText = btnElement.innerHTML;
+    btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduction...';
+    
     const block = document.getElementById(blockId);
     const texts = block.querySelectorAll('.msg-text');
     
     for (let el of texts) {
         const original = el.innerText;
-        const btn = block.querySelector('.btn-block-tool:nth-child(2)'); // Bouton Traduire
-        const originalBtnText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduction...';
-        
         try {
             const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(original)}`);
             const data = await res.json();
             const translated = data[0].map(i => i[0]).join('');
             
-            // Vérifier si la traduction n'est pas déjà là
-            if(!el.innerHTML.includes('Traduction :')) {
-                el.innerHTML += `<hr style="border-color:#ccc; margin:10px 0;"><span style="color:#333; font-weight:bold; font-size:0.85rem;"><i class="fas fa-language"></i> Traduction (${currentLang.toUpperCase()}) :</span> <br>${translated}`;
-            }
+            el.innerHTML += `<hr style="border-color:#ccc; margin:10px 0;"><span style="color:#333; font-weight:bold; font-size:0.85rem;"><i class="fas fa-language"></i> Traduction (${currentLang.toUpperCase()}) :</span> <br>${translated}`;
         } catch(e) { 
             alert("Erreur de traduction. Vérifiez votre connexion."); 
-        } finally {
-            btn.innerHTML = originalBtnText;
         }
     }
+    btnElement.innerHTML = originalBtnText;
     saveChat();
 }
 
@@ -465,7 +473,6 @@ function setActiveBlock(blockId, action) {
     if (action === 'camera') openCamera();
 }
 
-// MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
