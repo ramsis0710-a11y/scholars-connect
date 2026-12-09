@@ -14,7 +14,7 @@ body {
     font-family: 'Inter', sans-serif; 
     background: var(--bg-chat); 
     color: var(--text); 
-    height: 100dvh; /* 100dvh évite les problèmes de barre d'adresse sur mobile */
+    height: 100dvh; 
     display: flex; 
     flex-direction: column; 
     overflow: hidden; 
@@ -27,7 +27,7 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .header-right { display: flex; align-items: center; gap: 15px; }
 .lang-select { background: var(--bg-chat); color: var(--gold); border: 1px solid var(--gold); padding: 8px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; outline: none; font-weight: 600;}
 
-.container { max-width: 900px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.container { max-width: 900px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 #chat-window { 
     flex: 1; 
     overflow-y: auto; 
@@ -40,13 +40,40 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
     flex-direction: column; 
     gap: 15px; 
     scroll-behavior: smooth;
-    /* Personnalisation de la barre de défilement pour qu'elle soit visible */
     scrollbar-width: thin;
     scrollbar-color: var(--gold) transparent;
 }
 #chat-window::-webkit-scrollbar { width: 8px; }
 #chat-window::-webkit-scrollbar-track { background: transparent; }
 #chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
+
+/* BOUTONS DE DÉFILEMENT (POSITION FIXE À DROITE) */
+.scroll-buttons { 
+    position: absolute; 
+    right: -10px; /* Décalé vers la droite */
+    top: 50%; 
+    transform: translateY(-50%); 
+    display: flex; 
+    flex-direction: column; 
+    gap: 15px; 
+    z-index: 1000; 
+}
+.btn-float { 
+    background: var(--gold); 
+    color: var(--bg); 
+    border: none; 
+    width: 45px; 
+    height: 45px; 
+    border-radius: 50%; 
+    font-size: 1.2rem; 
+    cursor: pointer; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    transition: 0.3s; 
+}
+.btn-float:hover { background: #c4a75c; transform: scale(1.1); }
 
 .msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
@@ -68,11 +95,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 .tools-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;}
 .btn-tool { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border); padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; text-decoration: none;}
 .btn-tool:hover { background: rgba(255,255,255,0.2); }
-
-/* BOUTONS DE NAVIGATION (HAUT/BAS) */
-.nav-float-btns { position: fixed; right: 20px; bottom: 120px; display: flex; flex-direction: column; gap: 10px; z-index: 500; }
-.btn-float { background: var(--gold); color: var(--bg); border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; transition: 0.3s; }
-.btn-float:hover { background: #c4a75c; transform: scale(1.1); }
 
 #camera-modal, #setup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
 #camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; }
@@ -101,6 +123,12 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 </header>
 
 <div class="container">
+    <!-- BOUTONS DE DEFILEMENT (CENTRÉS A DROITE) -->
+    <div class="scroll-buttons">
+        <button class="btn-float" onclick="scrollChat(-1)" title="Page Précédente"><i class="fas fa-arrow-up"></i></button>
+        <button class="btn-float" onclick="scrollChat(1)" title="Page Suivante"><i class="fas fa-arrow-down"></i></button>
+    </div>
+
     <div id="chat-window">
         <div class="msg msg-ai">
             <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Je suis connecté à un modèle d'IA réel. Posez-moi n'importe quelle question, je vous donnerai une vraie réponse.
@@ -126,12 +154,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
             <button onclick="shareChat('email')" class="btn-tool" style="background:#EA4335; border:none;"><i class="fas fa-envelope"></i></button>
         </div>
     </div>
-</div>
-
-<!-- BOUTONS DE DEFILEMENT -->
-<div class="nav-float-btns">
-    <button class="btn-float" onclick="scrollChat(-1)" title="Page Précédente"><i class="fas fa-arrow-up"></i></button>
-    <button class="btn-float" onclick="scrollChat(1)" title="Page Suivante"><i class="fas fa-arrow-down"></i></button>
 </div>
 
 <div id="camera-modal">
@@ -285,20 +307,11 @@ function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     
-    // 1. Enlever les balises HTML
-    let cleanText = text.replace(/<[^>]*>?/gm, '');
-    
-    // 2. Enlever le Markdown et les symboles ( *, /, #, _, ~, etc. )
-    cleanText = cleanText.replace(/[*\/\\#_~`>|]/g, ' ');
-    
-    // 3. Enlever les liens
-    cleanText = cleanText.replace(/https?:\/\/[^\s]+/g, '');
-    
-    // 4. Ne garder que les lettres, chiffres, espaces et ponctuation de base ( . , ! ? - : ; )
-    cleanText = cleanText.replace(/[^\w\s\.\,\!\?\-\:\;\u0600-\u06FF]/g, ' ');
-    
-    // 5. Enlever les espaces en trop
-    cleanText = cleanText.replace(/\s+/g, ' ').trim();
+    let cleanText = text.replace(/<[^>]*>?/gm, ''); // Enlever HTML
+    cleanText = cleanText.replace(/[*\/\\#_~`>|]/g, ' '); // Enlever symboles Markdown
+    cleanText = cleanText.replace(/https?:\/\/[^\s]+/g, ''); // Enlever liens
+    cleanText = cleanText.replace(/[^\w\s\.\,\!\?\-\:\;\u0600-\u06FF]/g, ' '); // Garder lettres/chiffres
+    cleanText = cleanText.replace(/\s+/g, ' ').trim(); // Nettoyer espaces
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
