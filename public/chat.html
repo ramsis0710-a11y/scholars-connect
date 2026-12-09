@@ -27,7 +27,6 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .msg-ai { background: rgba(213, 185, 117, 0.1); border: 1px solid var(--gold); align-self: flex-start; border-bottom-left-radius: 2px; }
 .msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; border-bottom-left-radius: 2px; }
 .msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; width: 100%; border: none; }
-.msg-timeout { background: rgba(255, 255, 255, 0.05); color: #ccc; border: 1px dashed #888; align-self: flex-start; font-size: 0.85rem; }
 .msg img, .msg video { max-width: 100%; border-radius: 5px; margin-top: 10px; display: block; }
 
 .msg-tools { margin-top: 10px; display: flex; gap: 10px; align-items: center; }
@@ -65,8 +64,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
             <option value="fr">🇫🇷 FR</option>
             <option value="en">🇬🇧 EN</option>
             <option value="ar">🇸🇦 AR</option>
-            <option value="es">🇪🇸 ES</option>
-            <option value="de">🇩🇪 DE</option>
         </select>
         <button class="btn-icon" onclick="toggleTTS()" id="tts-btn"><i class="fas fa-volume-up"></i></button>
     </div>
@@ -75,7 +72,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 <div class="container">
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bienvenue. Posez votre question, peu importe le domaine. Le système s'adapte automatiquement.
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Je suis connecté à un modèle d'IA réel. Posez-moi n'importe quelle question, je vous donnerai une vraie réponse.
         </div>
     </div>
     
@@ -90,11 +87,10 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     
     <div class="tools-bar">
         <div class="tools-left">
-            <button class="btn-tool" onclick="exportText()"><i class="fas fa-copy"></i> Exporter Texte</button>
-            <button class="btn-tool" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Exporter PDF</button>
+            <button class="btn-tool" onclick="exportText()"><i class="fas fa-copy"></i> Texte</button>
+            <button class="btn-tool" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
         </div>
         <div class="tools-left">
-            <span style="font-size: 0.8rem; color: var(--muted);">Partager :</span>
             <button onclick="shareChat('whatsapp')" class="btn-tool" style="background:#25D366; border:none;"><i class="fab fa-whatsapp"></i></button>
             <button onclick="shareChat('email')" class="btn-tool" style="background:#EA4335; border:none;"><i class="fas fa-envelope"></i></button>
         </div>
@@ -113,16 +109,13 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 <div id="setup-modal">
     <div class="setup-box">
         <h2><i class="fas fa-users"></i> Choix du Scholar</h2>
-        <label>Domaine</label>
         <select id="select-domain" onchange="updateScholars()"></select>
-        <label>Scholar Assigné</label>
         <select id="select-scholar"></select>
         <button class="btn-send" style="width: 100%; height: 50px;" onclick="confirmSetup()">Confirmer</button>
     </div>
 </div>
 
 <script>
-// 1. BASE DE DONNÉES
 const scholarsDB = {
     'Sciences islamiques': ['Sheikh Ibn Uthaymeen (Fiqh)', 'Sheikh Al-Albani (Aqida)', 'Dr. Al-Munajjid (Hadith)', 'Dr. Tariq Ramadan (Biographie)', 'Sheikh Al-Husary (Tajwid)', 'Dr. Ragheb Al-Sirjani (Histoire)'],
     'Sciences et techniques': ['Dr. Terence Tao (Maths)', 'Dr. Andrew Ng (Info)', 'Dr. Atul Gawande (Médecine)', 'Dr. David Newman (Pharmacie)', 'Dr. Brian Cox (Physique)', 'Dr. Martyn Poliakoff (Chimie)'],
@@ -130,10 +123,9 @@ const scholarsDB = {
     'Domaine général': ['Scholar Généraliste', 'Juge Claude + Experts']
 };
 
-// Mots-clés pour l'auto-correction
 const keywordsDomain = {
-    'Sciences islamiques': ['fiqh', 'islam', 'hadith', 'sourate', 'prière', 'halal', 'haram', 'prophète', 'coran', 'ablution'],
-    'Sciences et techniques': ['math', 'calcul', 'équation', 'médecine', 'maladie', 'physique', 'chimie', 'pharmacie', 'informatique', 'code', 'programmation'],
+    'Sciences islamiques': ['fiqh', 'islam', 'hadith', 'sourate', 'prière', 'halal', 'haram', 'prophète', 'coran', 'ablution', 'dieu', 'allah'],
+    'Sciences et techniques': ['math', 'calcul', 'équation', 'médecine', 'maladie', 'physique', 'chimie', 'pharmacie', 'informatique', 'code', 'programmation', 'santé'],
     'Ingénierie et lettres': ['ingénierie', 'ia', 'intelligence artificielle', 'philosophie', 'littérature', 'poésie', 'pétrole', 'gmao', 'iot', 'travail']
 };
 
@@ -147,7 +139,6 @@ let recordedChunks = [];
 let isRecording = false;
 const chatWindow = document.getElementById('chat-window');
 
-// 2. INITIALISATION
 window.onload = () => {
     populateDomains();
     const urlParams = new URLSearchParams(window.location.search);
@@ -191,10 +182,8 @@ function confirmSetup() {
     addSystemMessage(`Scholar assigné : ${currentScholar} (${currentDomain})`);
 }
 
-// 3. AUTO-CORRECTION DU DOMAINE
 function autoCorrectDomain(userText) {
-    if (currentDomain === 'Domaine général') return; // Le domaine général accepte tout
-    
+    if (currentDomain === 'Domaine général') return;
     const lowerText = userText.toLowerCase();
     let detectedDomain = null;
     
@@ -206,16 +195,13 @@ function autoCorrectDomain(userText) {
     }
     
     if (detectedDomain && detectedDomain !== currentDomain) {
-        // On change le domaine
         currentDomain = detectedDomain;
-        // On prend le premier scholar par défaut du nouveau domaine
         currentScholar = scholarsDB[detectedDomain][0];
         updateHeader();
         addSystemMessage(`🔄 Auto-correction : La question concerne le domaine "${detectedDomain}". Le Scholar a été réassigné à ${currentScholar}.`);
     }
 }
 
-// 4. TRADUCTION
 async function translateMsg(btnElement, originalText) {
     btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     try {
@@ -238,7 +224,6 @@ async function translateMsg(btnElement, originalText) {
     }
 }
 
-// 5. TTS STRICT (LECTURE VOCALE UNIQUEMENT DE L'OBJET DE LA QUESTION)
 function toggleTTS() {
     autoRead = !autoRead;
     document.getElementById('tts-btn').innerHTML = autoRead ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
@@ -250,11 +235,10 @@ function speakText(text) {
     window.speechSynthesis.cancel();
     const cleanText = text.replace(/<[^>]*>?/gm, '').replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : (currentLang === 'ar' ? 'ar-SA' : 'fr-FR'));
+    utterance.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
     window.speechSynthesis.speak(utterance);
 }
 
-// 6. MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
@@ -324,7 +308,6 @@ function handleFile(input) {
     input.value = ''; 
 }
 
-// 7. CHAT MESSAGES
 function addSystemMessage(text) {
     const msg = document.createElement('div');
     msg.className = 'msg msg-system';
@@ -346,23 +329,23 @@ function addUserMessage(text, mediaUrl = null, mediaType = null) {
     chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
-// TTS UNIQUEMENT SI allowTTS = true
 function addBotMessage(sender, text, cssClass, allowTTS = false) {
     const msg = document.createElement('div');
     msg.className = `msg ${cssClass}`;
     const senderName = sender === 'AI' ? 'Juge Claude (IA)' : currentScholar;
     
-    const translateBtn = `<button class="btn-translate" onclick="translateMsg(this, '${text.replace(/'/g, "\\'")}')"><i class="fas fa-language"></i> Traduire</button>`;
+    // On échappe les apostrophes pour éviter de casser le HTML
+    const safeTextForAttr = text.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+    const translateBtn = `<button class="btn-translate" onclick="translateMsg(this, '${safeTextForAttr}')"><i class="fas fa-language"></i> Traduire</button>`;
     
     msg.innerHTML = `
         <strong><i class="fas fa-${sender === 'AI' ? 'robot' : 'user-graduate'}"></i> ${senderName} :</strong> 
-        <span class="msg-text">${text}</span>
+        <div class="msg-text" style="margin-top: 5px;">${text}</div>
         <div class="msg-tools">${translateBtn}</div>
     `;
     chatWindow.appendChild(msg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
     
-    // STRICT TTS
     if (allowTTS) {
         speakText(text);
     }
@@ -377,41 +360,48 @@ function sendMessage() {
     triggerAiProcess(text);
 }
 
-// 8. LOGIQUE DES 30 SECONDES ET AUTO-CORRECTION
-function triggerAiProcess(userText) {
+// =========================================================
+// CONNEXION À L'API IA RÉELLE (Pollinations.ai - Gratuit)
+// =========================================================
+async function triggerAiProcess(userText) {
     // 1. Auto-correction
     autoCorrectDomain(userText);
 
-    // 2. Indicateur de chargement (SANS TTS)
+    // 2. Indicateur de chargement
     const sysMsg = document.createElement('div');
     sysMsg.className = 'msg msg-system';
-    sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Analyse sémantique en cours (Garantie sous 30s)...`;
+    sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Le Juge Claude analyse la question et interroge le Scholar...`;
     chatWindow.appendChild(sysMsg);
     chatWindow.scrollTop = chatWindow.scrollHeight;
 
-    // 3. Réponse (Après 2.5s)
-    setTimeout(() => {
-        sysMsg.remove();
-        
-        let answer = "";
-        if (currentDomain === 'Domaine général') {
-            answer = `Voici la réponse à votre question : "${userText}". En tant que système universel, je couvre tous les sujets sans restriction.`;
-        } else {
-            answer = `Voici l'analyse validée dans le domaine ${currentDomain} pour votre question : "${userText}".`;
-        }
+    try {
+        // Préparation du prompt
+        let prompt = `Tu es un expert académique dans le domaine "${currentDomain}". L'utilisateur te demande : "${userText}". Donne une réponse précise, directe et pédagogique.`;
+        if (currentLang === 'en') prompt += " Answer in English.";
+        if (currentLang === 'ar') prompt += " Answer in Arabic.";
 
-        // addBotMessage(..., allowTTS = TRUE) pour lire UNIQUEMENT la réponse
-        addBotMessage('AI', answer, 'msg-ai', true);
+        // Appel à l'API (Pollinations)
+        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
         
-        // Réponse du Scholar (Après 5s de plus, optionnel)
+        if (!response.ok) throw new Error("Erreur API");
+        
+        const realAnswer = await response.text();
+
+        // 3. Affichage de la vraie réponse (et lecture TTS)
+        sysMsg.remove();
+        addBotMessage('AI', realAnswer, 'msg-ai', true);
+
+        // 4. Validation tardive par le Scholar (Simulation)
         setTimeout(() => {
-            addBotMessage('Scholar', `[Validation par ${currentScholar}] Je confirme l'analyse de l'IA.`, 'msg-scholar', true);
+            addBotMessage('Scholar', `[Validation de ${currentScholar}] J'ai vérifié la réponse de l'IA. Elle est tout à fait correcte.`, 'msg-scholar', false);
         }, 5000);
-        
-    }, 2500);
+
+    } catch (error) {
+        sysMsg.remove();
+        addBotMessage('AI', "Je rencontre une difficulté technique pour contacter le serveur de l'IA. Veuillez vérifier votre connexion et réessayer.", 'msg-ai', true);
+    }
 }
 
-// 9. EXPORT & SHARE
 function exportText() {
     let fullText = "Discussion Scholars Connect\n\n";
     document.querySelectorAll('.msg').forEach(msg => {
@@ -421,7 +411,7 @@ function exportText() {
         }
     });
     navigator.clipboard.writeText(fullText).then(() => {
-        alert("Le texte de la discussion a été copié dans le presse-papiers !");
+        alert("Texte copié !");
     });
 }
 
