@@ -12,7 +12,7 @@
     if (localStorage.getItem('sc_auth') !== 'true') { window.location.href = '/auth'; }
 </script>
 <style>
-:root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); }
+:root { --bg: #153b2e; --bg-chat: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); --danger: #ff4d4d; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Inter', sans-serif; background: var(--bg-chat); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 header { background: var(--bg); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0;}
@@ -51,11 +51,20 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .math-btn { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 5px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; transition: 0.2s; font-family: monospace; }
 .math-btn:hover { background: var(--gold); color: var(--bg); }
 
+/* PANNEAU DE CLÔTURE */
+#chat-control-panel { display: flex; justify-content: center; margin-bottom: 10px; flex-shrink: 0; }
+.btn-control { padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; transition: 0.3s; }
+.btn-close-chat { background: rgba(255, 77, 77, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+.btn-close-chat:hover { background: var(--danger); color: white; }
+.btn-resume-chat { background: var(--gold); color: var(--bg); display: none; }
+.btn-resume-chat:hover { background: #c4a75c; }
+
 .scroll-buttons { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 9999; }
 .btn-float { background: var(--gold); color: var(--bg); border: 2px solid white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; transition: 0.3s; }
 .btn-float:hover { background: #c4a75c; transform: scale(1.1); }
 
-.input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+.input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; flex-shrink: 0; transition: 0.5s; }
+.input-area.closed { opacity: 0.5; pointer-events: none; }
 textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; font-family: inherit; font-size: 0.95rem; padding: 10px; min-width: 150px; }
 .btn-media { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
 .btn-media:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
@@ -107,9 +116,15 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="btn-float" onclick="scrollChat(1)"><i class="fas fa-chevron-down"></i></button>
     </div>
 
+    <!-- BOUTON DE CLÔTURE/RÉOUVERTURE -->
+    <div id="chat-control-panel">
+        <button class="btn-control btn-close-chat" id="close-chat-btn" onclick="closeDiscussion()"><i class="fas fa-lock"></i> Clôturer la discussion</button>
+        <button class="btn-control btn-resume-chat" id="resume-chat-btn" onclick="resumeDiscussion()"><i class="fas fa-unlock"></i> Reprendre la discussion</button>
+    </div>
+
     <div id="chat-window">
         <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Posez votre question. Tous les outils sont opérationnels (PDF propre, Partage, Traduction unique).
+            <strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> Bonjour. Vous pouvez échanger en continu avec moi. La discussion reste ouverte jusqu'à ce que VOUS décidiez de la clôturer.
         </div>
     </div>
     
@@ -130,7 +145,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
     </div>
 
     <!-- ZONE DE SAISIE GLOBALE -->
-    <div class="input-area">
+    <div class="input-area" id="main-input-area">
         <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
         <button class="btn-media" title="Fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
         <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
@@ -202,11 +217,15 @@ let recordedChunks = [];
 let isRecording = false;
 let activeBlockForMedia = null; 
 let currentBlockToShare = null;
+let isChatClosed = localStorage.getItem('sc_chat_closed') === 'true'; // État de la discussion
+let conversationContext = JSON.parse(localStorage.getItem('sc_context') || '[]'); // Mémoire de l'IA
 const chatWindow = document.getElementById('chat-window');
 
 window.onload = () => {
     populateDomains();
     loadChat();
+    applyChatState(); // Applique l'état (ouvert/fermé)
+    
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('domain') && urlParams.get('scholar')) {
         currentDomain = urlParams.get('domain');
@@ -218,7 +237,41 @@ window.onload = () => {
     if(window.MathJax) MathJax.typesetPromise([chatWindow]);
 };
 
-function saveChat() { localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); }
+// GESTION DE L'ÉTAT DE LA DISCUSSION
+function applyChatState() {
+    const inputArea = document.getElementById('main-input-area');
+    const closeBtn = document.getElementById('close-chat-btn');
+    const resumeBtn = document.getElementById('resume-chat-btn');
+    
+    if (isChatClosed) {
+        inputArea.classList.add('closed');
+        closeBtn.style.display = 'none';
+        resumeBtn.style.display = 'flex';
+    } else {
+        inputArea.classList.remove('closed');
+        closeBtn.style.display = 'flex';
+        resumeBtn.style.display = 'none';
+    }
+}
+
+function closeDiscussion() {
+    if(confirm("Voulez-vous vraiment clôturer cette discussion ? Vous pourrez la reprendre à tout moment depuis ce même bouton.")) {
+        isChatClosed = true;
+        localStorage.setItem('sc_chat_closed', 'true');
+        applyChatState();
+    }
+}
+
+function resumeDiscussion() {
+    isChatClosed = false;
+    localStorage.setItem('sc_chat_closed', 'false');
+    applyChatState();
+}
+
+function saveChat() { 
+    localStorage.setItem('scholarsChatHistory', chatWindow.innerHTML); 
+    localStorage.setItem('sc_context', JSON.stringify(conversationContext));
+}
 function loadChat() {
     const saved = localStorage.getItem('scholarsChatHistory');
     if (saved) {
@@ -272,7 +325,6 @@ function shareTo(platform) {
     if(!currentBlockToShare) return;
     const block = document.getElementById(currentBlockToShare);
     
-    // Extraire le texte brut sans les boutons
     let text = "";
     block.querySelectorAll('.msg').forEach(m => { 
         text += m.innerText.replace('Vous :', '').replace(/Traduire/g, '').trim() + "\n\n"; 
@@ -347,10 +399,16 @@ function speakText(text) {
 }
 
 async function sendMessage() {
+    if (isChatClosed) return; // Bloque l'envoi si clôturé
+
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
+
+    // Mise à jour du contexte
+    conversationContext.push({ role: 'user', content: text });
+    if(conversationContext.length > 10) conversationContext.shift(); // Garde les 10 derniers messages
 
     const blockId = 'block-' + Date.now();
     const blockHTML = `
@@ -376,9 +434,19 @@ async function sendMessage() {
     block.insertBefore(sysMsg, block.querySelector('.block-tools'));
 
     try {
-        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Réponds à : "${text}". Utilise le format LaTeX pour les maths.`;
+        // Construction du prompt avec l'historique (Continuité)
+        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Voici l'historique récent de notre conversation :\n`;
+        conversationContext.forEach(msg => {
+            prompt += `${msg.role === 'user' ? 'Utilisateur' : 'IA'}: ${msg.content}\n`;
+        });
+        prompt += `\nRéponds à la dernière question de l'utilisateur de manière précise et en gardant le contexte. Utilise le format LaTeX pour les maths.`;
+
         const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
         const realAnswer = await response.text();
+
+        // Sauvegarde de la réponse dans le contexte
+        conversationContext.push({ role: 'assistant', content: realAnswer });
+        if(conversationContext.length > 10) conversationContext.shift();
 
         sysMsg.remove();
         const aiMsg = document.createElement('div');
@@ -403,77 +471,57 @@ async function sendMessage() {
     }
 }
 
-// PDF PROPRE : On extrait le texte pour éviter les bugs de MathJax
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId);
-    
-    // Création d'un conteneur propre pour le PDF
     const pdfContainer = document.createElement('div');
-    pdfContainer.style.padding = '20px';
-    pdfContainer.style.fontFamily = 'Arial, sans-serif';
-    pdfContainer.style.background = '#ffffff';
-    pdfContainer.style.color = '#000000';
+    pdfContainer.style.padding = '20px'; pdfContainer.style.fontFamily = 'Arial, sans-serif';
+    pdfContainer.style.background = '#ffffff'; pdfContainer.style.color = '#000000';
     
     let html = `<h2 style="text-align:center; color:#000;">Scholars Connect</h2><hr>`;
-    
     block.querySelectorAll('.msg').forEach(m => {
         const text = m.innerText;
-        let bgColor = '#f9f9f9';
-        let borderColor = '#dddddd';
+        let bgColor = '#f9f9f9'; let borderColor = '#dddddd';
         if (m.classList.contains('msg-user')) borderColor = '#00A8E8';
         if (m.classList.contains('msg-ai')) borderColor = '#d5b975';
-        
         html += `<div style="margin-bottom:15px; padding:15px; border-left:5px solid ${borderColor}; background:${bgColor}; border-radius:5px; page-break-inside: avoid;">
                     <p style="margin:0; white-space:pre-wrap; font-size:12pt; color:#000;">${text}</p>
                  </div>`;
     });
-    
     pdfContainer.innerHTML = html;
 
-    const opt = {
-        margin: 15,
-        filename: `Discussion_${blockId}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-    html2pdf().set(opt).from(pdfContainer).save();
+    html2pdf().set({ margin: 15, filename: `Discussion_${blockId}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(pdfContainer).save();
 }
 
-// TRADUCTION UNIQUE (Bouton désactivé après usage)
 async function translateBlock(blockId, btnElement) {
-    if (btnElement.classList.contains('disabled')) return; // Déjà traduit
-    
+    if (btnElement.classList.contains('disabled')) return;
     btnElement.classList.add('disabled');
     const originalBtnText = btnElement.innerHTML;
     btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduction...';
     
     const block = document.getElementById(blockId);
     const texts = block.querySelectorAll('.msg-text');
-    
     for (let el of texts) {
         const original = el.innerText;
         try {
             const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(original)}`);
             const data = await res.json();
             const translated = data[0].map(i => i[0]).join('');
-            
             el.innerHTML += `<hr style="border-color:#ccc; margin:10px 0;"><span style="color:#333; font-weight:bold; font-size:0.85rem;"><i class="fas fa-language"></i> Traduction (${currentLang.toUpperCase()}) :</span> <br>${translated}`;
-        } catch(e) { 
-            alert("Erreur de traduction. Vérifiez votre connexion."); 
-        }
+        } catch(e) { alert("Erreur de traduction."); }
     }
     btnElement.innerHTML = originalBtnText;
     saveChat();
 }
 
 function setActiveBlock(blockId, action) {
+    if(isChatClosed) return; // Bloque si clôturé
     activeBlockForMedia = blockId;
     if (action === 'micro') startSpeech();
     if (action === 'camera') openCamera();
 }
 
 function startSpeech() {
+    if (isChatClosed) return;
     if (!('webkitSpeechRecognition' in window)) { alert("Micro non supporté."); return; }
     const recognition = new webkitSpeechRecognition();
     recognition.lang = currentLang === 'fr' ? 'fr-FR' : 'en-US';
@@ -482,6 +530,7 @@ function startSpeech() {
 }
 
 function openCamera() {
+    if (isChatClosed) return;
     const modal = document.getElementById('camera-modal');
     const video = document.getElementById('camera-preview');
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -538,6 +587,7 @@ function closeCamera() {
 }
 
 function handleFile(input) {
+    if (isChatClosed) return;
     const file = input.files[0];
     if (!file) return;
     const reader = new FileReader();
