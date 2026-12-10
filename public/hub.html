@@ -111,7 +111,10 @@ footer a { color: var(--gold); text-decoration: none; }
         </div>
         <a href="/chat" class="btn" data-key="nav_open">Ouvrir l'application</a>
     </div>
-</nav>
+<button class="btn-icon history-btn" onclick="openGlobalHistoryModal()" title="Historique des discussions">
+    <i class="fas fa-history"></i> <span data-key="history_btn">Historique</span>
+</button>
+
 
 <!-- HERO SECTION -->
 <section class="hero">
@@ -285,5 +288,77 @@ function setLang(lang, btn) {
     });
 }
 </script>
-</body>
+<!-- MODAL HISTORIQUE GLOBAL -->
+<div id="global-history-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:center;">
+    <div style="background:var(--bg); padding:30px; border-radius:12px; border:1px solid var(--gold); max-width:500px; width:90%; text-align:center; max-height:80vh; overflow-y:auto;">
+        <h2 style="color:var(--gold); margin-bottom:20px;"><i class="fas fa-history"></i> Historique des discussions</h2>
+        <ul id="global-history-list" style="list-style:none; margin:20px 0; text-align:left; padding:0;">
+            <li style="text-align:center; color:var(--muted);">Chargement...</li>
+        </ul>
+        <button class="btn-send" style="width:100%; margin-top:10px;" onclick="closeGlobalHistoryModal()">Fermer</button>
+    </div>
+</div>
+<script>
+// =========================================================
+// HISTORIQUE GLOBAL (toutes les pages)
+// =========================================================
+function openGlobalHistoryModal() {
+    const list = document.getElementById('global-history-list');
+    if (!list) return;
+    list.innerHTML = '';
+    
+    // Récupérer l'historique du chat depuis localStorage
+    const chatHTML = localStorage.getItem('scholarsChatHistory') || '';
+    if (!chatHTML) {
+        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune discussion enregistrée.</li>';
+    } else {
+        // Créer un DOM temporaire pour parser les blocs
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = chatHTML;
+        const blocks = tempDiv.querySelectorAll('.question-block');
+        
+        if (blocks.length === 0) {
+            list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique.</li>';
+        } else {
+            blocks.forEach((block, index) => {
+                const userMsg = block.querySelector('.msg-user');
+                if (userMsg) {
+                    let text = userMsg.innerText.replace('Vous :', '').trim();
+                    if (text.length > 60) text = text.substring(0, 60) + '...';
+                    const li = document.createElement('li');
+                    // Récupérer l'ID du bloc (s'il existe)
+                    const blockId = block.id || 'hist-block-' + index;
+                    li.innerHTML = \<a href="/chat?block=\" style="color:var(--text); text-decoration:none; display:flex; align-items:center; gap:10px; padding:12px; background:rgba(255,255,255,0.05); border-radius:6px; border:1px solid var(--border); transition:0.2s;" onmouseover="this.style.background='rgba(213,185,117,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                                    <i class="fas fa-question-circle" style="color:var(--gold);"></i> \
+                                </a>\;
+                    list.appendChild(li);
+                }
+            });
+        }
+    }
+    document.getElementById('global-history-modal').style.display = 'flex';
+}
+
+function closeGlobalHistoryModal() {
+    document.getElementById('global-history-modal').style.display = 'none';
+}
+
+// Si on est sur le chat et qu'un paramètre ?block=... est présent, défiler vers le bloc
+if (window.location.pathname === '/chat' || window.location.pathname === '/titanium') {
+    const urlParams = new URLSearchParams(window.location.search);
+    const blockId = urlParams.get('block');
+    if (blockId) {
+        setTimeout(() => {
+            const target = document.getElementById(blockId);
+            if (target) {
+                target.classList.add('highlight');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => target.classList.remove('highlight'), 2000);
+            }
+        }, 1000); // Attendre que le chat soit chargé
+    }
+}
+</script>
+
 </html>
+
