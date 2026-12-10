@@ -1,6 +1,15 @@
 ﻿<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
+<script>
+    // DÉVERROUILLAGE DÉFINITIF : Crée la session si elle n'existe pas
+    // pour empêcher la redirection vers /auth.
+    if (localStorage.getItem('sc_auth') !== 'true') {
+        localStorage.setItem('sc_auth', 'true');
+        localStorage.setItem('sc_user_name', 'Visiteur');
+        localStorage.setItem('sc_user_email', 'visiteur@scholars-connect.app');
+    }
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Scholars Connect | Chat & Outils</title>
@@ -673,6 +682,7 @@ function addMediaToChat(url, type, description) {
 
 
 </html>
+
 
 
 
