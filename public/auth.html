@@ -72,5 +72,51 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             window.location.href = '/hub';
         }
     </script>
-</body>
+<!-- PAVE DIRECTIONNEL UNIVERSEL (INJECTÉ) -->
+<style>
+    .universal-dpad {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        display: grid;
+        grid-template-columns: 40px 40px 40px;
+        grid-template-rows: 40px 40px;
+        gap: 5px;
+        z-index: 999999;
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+    .universal-dpad:hover { opacity: 1; }
+    .universal-dpad button {
+        background: var(--gold, #d5b975);
+        color: var(--bg, #153b2e);
+        border: 2px solid #fff;
+        border-radius: 8px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        padding: 0;
+    }
+    .universal-dpad button:hover {
+        background: #c4a75c;
+        transform: scale(1.1);
+    }
+    .universal-dpad .up { grid-column: 2; grid-row: 1; }
+    .universal-dpad .left { grid-column: 1; grid-row: 2; }
+    .universal-dpad .down { grid-column: 2; grid-row: 2; }
+    .universal-dpad .right { grid-column: 3; grid-row: 2; }
+</style>
+<div class="universal-dpad">
+    <button class="up" title="Haut" onclick="window.scrollBy({top: -250, behavior: 'smooth'})"><i class="fas fa-chevron-up"></i></button>
+    <button class="left" title="Gauche" onclick="window.scrollBy({left: -250, behavior: 'smooth'})"><i class="fas fa-chevron-left"></i></button>
+    <button class="down" title="Bas" onclick="window.scrollBy({top: 250, behavior: 'smooth'})"><i class="fas fa-chevron-down"></i></button>
+    <button class="right" title="Droite" onclick="window.scrollBy({left: 250, behavior: 'smooth'})"><i class="fas fa-chevron-right"></i></button>
+</div>
+<!-- FIN PAVE DIRECTIONNEL -->
+
 </html>
+
