@@ -72,7 +72,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             window.location.href = '/hub';
         }
     </script>
-<!-- PAVE DIRECTIONNEL UNIVERSEL (INJECTÉ) -->
+<!-- PAVE DIRECTIONNEL UNIVERSEL (CORRIGÉ) -->
 <style>
     .universal-dpad {
         position: fixed;
@@ -111,12 +111,25 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     .universal-dpad .right { grid-column: 3; grid-row: 2; }
 </style>
 <div class="universal-dpad">
-    <button class="up" title="Haut" onclick="window.scrollBy({top: -250, behavior: 'smooth'})"><i class="fas fa-chevron-up"></i></button>
-    <button class="left" title="Gauche" onclick="window.scrollBy({left: -250, behavior: 'smooth'})"><i class="fas fa-chevron-left"></i></button>
-    <button class="down" title="Bas" onclick="window.scrollBy({top: 250, behavior: 'smooth'})"><i class="fas fa-chevron-down"></i></button>
-    <button class="right" title="Droite" onclick="window.scrollBy({left: 250, behavior: 'smooth'})"><i class="fas fa-chevron-right"></i></button>
+    <button class="up" title="Haut" onclick="universalScroll(0, -250)"><i class="fas fa-chevron-up"></i></button>
+    <button class="left" title="Gauche" onclick="universalScroll(-250, 0)"><i class="fas fa-chevron-left"></i></button>
+    <button class="down" title="Bas" onclick="universalScroll(0, 250)"><i class="fas fa-chevron-down"></i></button>
+    <button class="right" title="Droite" onclick="universalScroll(250, 0)"><i class="fas fa-chevron-right"></i></button>
 </div>
+<script>
+    function universalScroll(dx, dy) {
+        // Chercher le conteneur de chat spécifique d'abord
+        const chatWindow = document.getElementById('chat-window');
+        if (chatWindow) {
+            chatWindow.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
+        } else {
+            // Sinon, faire défiler la fenêtre globale
+            window.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
+        }
+    }
+</script>
 <!-- FIN PAVE DIRECTIONNEL -->
 
 </html>
+
 
