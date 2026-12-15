@@ -18,7 +18,6 @@
 :root { --bg: #153b2e; --bg-dark: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); --danger: #ff4d4d; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-
 header { background: var(--bg); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
 .header-left { display: flex; align-items: center; gap: 12px; }
 .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
@@ -28,11 +27,8 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .lang-selector { display: flex; background: rgba(0,0,0,0.25); border-radius: 20px; padding: 3px; font-size: 0.8rem; }
 .lang-btn { padding: 4px 10px; border-radius: 15px; cursor: pointer; color: var(--muted); border: none; background: transparent; font-weight: 600; }
 .lang-btn.active { background: var(--bg-dark); color: var(--gold); }
-
 .page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
 .active-page { display: flex; }
-
-/* SETUP */
 .setup-container { max-width: 1050px; margin: 0 auto; padding: 25px 20px; width: 100%; overflow-y: auto; flex: 1; }
 .setup-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); text-align: center; margin-bottom: 10px; }
 .setup-desc { text-align: center; color: var(--muted); margin-bottom: 25px; }
@@ -40,22 +36,18 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .form-group label { display: block; font-size: 0.85rem; color: var(--gold); margin-bottom: 6px; font-weight: 600; }
 .form-group input, .form-group select { width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: white; font-family: inherit; outline: none; }
 .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
-
 .levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0 30px; }
 .level-card { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; transition: 0.3s; }
 .level-card:hover, .level-card.selected { border-color: var(--gold); background: rgba(213,185,117,0.12); transform: translateY(-3px); }
 .level-card i { font-size: 1.8rem; color: var(--gold); margin-bottom: 8px; display: block; }
 .level-card strong { display: block; margin-bottom: 4px; }
 .level-card span { font-size: 0.78rem; color: var(--muted); }
-
 .scholar-preview { background: rgba(0,0,0,0.35); border: 1px solid var(--gold); border-radius: 12px; padding: 20px; margin-bottom: 20px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
 .scholar-preview i { font-size: 2.3rem; color: var(--gold); }
 .scholar-preview h3 { color: var(--gold); margin-bottom: 4px; }
 .scholar-preview a { color: #00A8E8; text-decoration: none; font-weight: 600; }
 .btn-gold { background: var(--gold); color: var(--bg-dark); border: none; padding: 14px 28px; border-radius: 25px; font-weight: 700; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
 .btn-gold:hover { background: #c4a75c; }
-
-/* CHAT */
 .container-chat { max-width: 950px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 #chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 20px; border-radius: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
 .question-block { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; border-bottom: 1px dashed var(--border); }
@@ -67,22 +59,17 @@ header { background: var(--bg); padding: 12px 20px; display: flex; justify-conte
 .msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; }
 .msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; }
 .msg img, .msg video { max-width: 100%; max-height: 280px; border-radius: 6px; margin-top: 8px; display: block; }
-
 .block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 8px; }
 .btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; }
 .btn-block-tool:hover { background: var(--gold); color: var(--bg-dark); }
-
 .math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.45); border-radius: 8px; margin-bottom: 8px; }
 .math-btn { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 4px 9px; border-radius: 4px; cursor: pointer; font-family: monospace; }
-
 .input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
 textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; padding: 8px; min-width: 140px; font-family: inherit; }
 .btn-media { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; }
 .btn-send { background: var(--gold); color: var(--bg-dark); border: none; padding: 0 18px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-
 .scroll-buttons { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 50; }
 .btn-float { background: var(--gold); color: var(--bg-dark); border: 2px solid white; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
-
 #camera-modal, #history-modal, #share-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; }
 #camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; background: #000; }
 .modal-box { background: var(--bg); padding: 25px; border-radius: 12px; border: 1px solid var(--gold); max-width: 520px; width: 90%; max-height: 80vh; overflow-y: auto; text-align: center; }
@@ -90,7 +77,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 #history-list a { color: var(--text); text-decoration: none; display: flex; gap: 8px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 8px; }
 .share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
 .share-opt-btn { padding: 12px; border-radius: 8px; border: none; color: white; font-weight: bold; cursor: pointer; }
-
 @media (max-width: 768px) {
     .scroll-buttons { right: 8px; }
     .msg { max-width: 96%; }
@@ -98,7 +84,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 </style>
 </head>
 <body>
-
 <header>
     <div class="header-left">
         <a href="/hub" class="btn-icon"><i class="fas fa-arrow-left"></i> Hub</a>
@@ -120,13 +105,10 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="btn-icon" onclick="resumeDiscussion()" id="resume-chat-btn" style="display:none;"><i class="fas fa-unlock"></i> Reprendre</button>
     </div>
 </header>
-
-<!-- ÉCRAN DE CONFIGURATION (NIVEAU / AGE / MATIERE / SCHOLAR REEL) -->
 <div id="p-setup" class="page active-page">
     <div class="setup-container">
         <h1 class="setup-title" id="setup-title">Évaluation Titanium</h1>
         <p class="setup-desc" id="setup-desc">Définissez le niveau, l'âge, la matière et le Scholar réel affecté disposant d'un site public.</p>
-
         <div class="form-row">
             <div class="form-group">
                 <label id="lbl-age">Âge de l'apprenant</label>
@@ -146,7 +128,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
                 </select>
             </div>
         </div>
-
         <div class="levels-grid" id="levels-grid">
             <div class="level-card" data-level="primaire" onclick="selectLevel('primaire')">
                 <i class="fas fa-child"></i><strong>Primaire</strong><span>6 – 11 ans</span>
@@ -164,7 +145,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
                 <i class="fas fa-briefcase"></i><strong>Professionnel</strong><span>40 ans et +</span>
             </div>
         </div>
-
         <div class="scholar-preview" id="scholar-preview">
             <i class="fas fa-user-graduate"></i>
             <div>
@@ -176,28 +156,23 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
                 </p>
             </div>
         </div>
-
         <div style="text-align:center;">
             <button class="btn-gold" onclick="startSession()"><i class="fas fa-play"></i> <span id="btn-start-label">Ouvrir la session avec ce Scholar</span></button>
         </div>
     </div>
 </div>
-
-<!-- ÉCRAN DE CHAT -->
 <div id="p-chat" class="page">
     <div class="container-chat">
         <div class="scroll-buttons">
             <button class="btn-float" onclick="scrollChat(-220)"><i class="fas fa-chevron-up"></i></button>
             <button class="btn-float" onclick="scrollChat(220)"><i class="fas fa-chevron-down"></i></button>
         </div>
-
         <div id="chat-window">
             <div class="msg msg-ai">
                 <strong><i class="fas fa-robot"></i> Titanium :</strong>
                 <span id="welcome-msg">Bienvenue. Posez votre question : l'IA répond avec le référentiel du Scholar réel affecté.</span>
             </div>
         </div>
-
         <div class="math-toolbar">
             <button class="math-btn" onclick="insertSymbol('&pi;')">&pi;</button>
             <button class="math-btn" onclick="insertSymbol('&sum;')">&sum;</button>
@@ -210,7 +185,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
             <button class="math-btn" onclick="insertSymbol('&ge;')">&ge;</button>
             <button class="math-btn" onclick="insertSymbol('&infin;')">&infin;</button>
         </div>
-
         <div class="input-area">
             <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
             <button class="btn-media" title="Fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
@@ -221,8 +195,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         </div>
     </div>
 </div>
-
-<!-- MODALS -->
 <div id="camera-modal">
     <video id="camera-preview" autoplay playsinline></video>
     <div style="margin-top:15px; display:flex; gap:12px;">
@@ -231,7 +203,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="btn-icon" onclick="closeCamera()">Annuler</button>
     </div>
 </div>
-
 <div id="history-modal">
     <div class="modal-box">
         <h2 style="color:var(--gold);"><i class="fas fa-history"></i> Historique</h2>
@@ -239,7 +210,6 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="btn-send" style="width:100%;" onclick="document.getElementById('history-modal').style.display='none'">Fermer</button>
     </div>
 </div>
-
 <div id="share-modal">
     <div class="modal-box">
         <h2 style="color:var(--gold);"><i class="fas fa-share-alt"></i> Partager</h2>
@@ -252,11 +222,7 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
         <button class="btn-send" style="width:100%; margin-top:15px;" onclick="document.getElementById('share-modal').style.display='none'">Fermer</button>
     </div>
 </div>
-
 <script>
-// =========================================================
-// BASE DES SCHOLARS RÉELS AVEC SITES PUBLICS
-// =========================================================
 const REAL_SCHOLARS = {
     "Sciences islamiques": {
         primaire: { name: "Sheikh Ibn Uthaymeen (Pédagogie)", site: "https://binothaimeen.net" },
@@ -315,7 +281,6 @@ const REAL_SCHOLARS = {
         professionnel: { name: "Ibn Rushd (Averroès) - Expert", site: "https://www.mba-consult.tn" }
     }
 };
-
 let currentLevel = 'universitaire';
 let currentSubject = 'Sciences islamiques';
 let currentScholar = REAL_SCHOLARS[currentSubject][currentLevel];
@@ -326,16 +291,18 @@ let conversationContext = [];
 let activeBlockForMedia = null;
 let currentBlockToShare = null;
 let videoStream = null, mediaRecorder = null, recordedChunks = [], isRecording = false;
-const chatWindow = document.getElementById('chat-window');
 
-window.onload = () => {
+document.addEventListener('DOMContentLoaded', function() {
     autoDetectLevel();
     updateAssignedScholar();
     loadTitaniumHistory();
-};
+    if (window.MathJax) MathJax.typesetPromise([document.getElementById('chat-window')]);
+});
 
 function autoDetectLevel() {
-    const age = parseInt(document.getElementById('user-age').value || '20', 10);
+    const ageEl = document.getElementById('user-age');
+    if (!ageEl) return;
+    const age = parseInt(ageEl.value || '20', 10);
     let detected = 'universitaire';
     if (age <= 11) detected = 'primaire';
     else if (age <= 17) detected = 'secondaire';
@@ -347,31 +314,40 @@ function autoDetectLevel() {
 
 function selectLevel(lvl) {
     currentLevel = lvl;
-    document.querySelectorAll('.level-card').forEach(c => {
+    document.querySelectorAll('.level-card').forEach(function(c) {
         c.classList.toggle('selected', c.dataset.level === lvl);
     });
     updateAssignedScholar();
 }
 
 function updateAssignedScholar() {
-    currentSubject = document.getElementById('user-subject').value;
+    const subjectEl = document.getElementById('user-subject');
+    const ageEl = document.getElementById('user-age');
+    if (!subjectEl) return;
+    currentSubject = subjectEl.value;
     const entry = (REAL_SCHOLARS[currentSubject] && REAL_SCHOLARS[currentSubject][currentLevel]) || {
-        name: "Scholar Généraliste",
-        site: "https://scholar.google.com"
+        name: "Scholar Généraliste", site: "https://scholar.google.com"
     };
     currentScholar = entry;
-    document.getElementById('preview-scholar-name').innerText = `Scholar assigné : ${entry.name}`;
-    document.getElementById('preview-scholar-domain').innerText = `Niveau : ${currentLevel} | Matière : ${currentSubject} | Âge : ${document.getElementById('user-age').value} ans`;
-    const siteLink = document.getElementById('preview-scholar-site');
-    siteLink.href = entry.site;
-    siteLink.innerText = entry.site;
-    document.getElementById('header-scholar-label').innerText = `${entry.name} (${currentLevel})`;
+    const nameEl = document.getElementById('preview-scholar-name');
+    const domainEl = document.getElementById('preview-scholar-domain');
+    const siteEl = document.getElementById('preview-scholar-site');
+    const headerEl = document.getElementById('header-scholar-label');
+    if (nameEl) nameEl.innerText = 'Scholar assigné : ' + entry.name;
+    if (domainEl) domainEl.innerText = 'Niveau : ' + currentLevel + ' | Matière : ' + currentSubject + ' | Âge : ' + (ageEl ? ageEl.value : '?') + ' ans';
+    if (siteEl) { siteEl.href = entry.site; siteEl.innerText = entry.site; }
+    if (headerEl) headerEl.innerText = entry.name + ' (' + currentLevel + ')';
 }
 
 function startSession() {
     document.getElementById('p-setup').classList.remove('active-page');
     document.getElementById('p-chat').classList.add('active-page');
-    document.getElementById('welcome-msg').innerText = `Bienvenue. Scholar réel affecté : ${currentScholar.name} (${currentSubject} — ${currentLevel}). Site public : ${currentScholar.site}. Posez votre question.`;
+    const welcomeMsg = document.getElementById('welcome-msg');
+    if (welcomeMsg) {
+        welcomeMsg.innerText = 'Bienvenue. Scholar réel affecté : ' + currentScholar.name + ' (' + currentSubject + ' — ' + currentLevel + '). Site public : ' + currentScholar.site + '. Posez votre question.';
+    }
+    const chatWindow = document.getElementById('chat-window');
+    if (chatWindow) chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
 function goToSetup() {
@@ -379,20 +355,24 @@ function goToSetup() {
     document.getElementById('p-setup').classList.add('active-page');
 }
 
-// HISTORIQUE & SAUVEGARDE
 function saveTitaniumHistory() {
-    localStorage.setItem('titaniumChatHistory', chatWindow.innerHTML);
+    const chatWindow = document.getElementById('chat-window');
+    if (chatWindow) localStorage.setItem('titaniumChatHistory', chatWindow.innerHTML);
 }
+
 function loadTitaniumHistory() {
+    const chatWindow = document.getElementById('chat-window');
+    if (!chatWindow) return;
     const saved = localStorage.getItem('titaniumChatHistory');
     if (saved) {
         chatWindow.innerHTML = saved;
         chatWindow.scrollTop = chatWindow.scrollHeight;
-        if(window.MathJax) MathJax.typesetPromise([chatWindow]);
+        if (window.MathJax) MathJax.typesetPromise([chatWindow]);
     }
 }
 
 function scrollChat(amount) {
+    const chatWindow = document.getElementById('chat-window');
     if (chatWindow) chatWindow.scrollBy({ top: amount, behavior: 'smooth' });
 }
 
@@ -401,6 +381,7 @@ function closeDiscussion() {
     document.getElementById('close-chat-btn').style.display = 'none';
     document.getElementById('resume-chat-btn').style.display = 'flex';
 }
+
 function resumeDiscussion() {
     isChatClosed = false;
     document.getElementById('close-chat-btn').style.display = 'flex';
@@ -409,8 +390,8 @@ function resumeDiscussion() {
 
 function setLang(lang, btn) {
     currentLang = lang;
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
     document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
     const titles = {
@@ -423,12 +404,12 @@ function setLang(lang, btn) {
     document.getElementById('btn-start-label').innerText = titles[lang].b;
 }
 
-// TTS
 function toggleTTS() {
     autoRead = !autoRead;
     document.getElementById('tts-btn').innerHTML = autoRead ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-    if(!autoRead) window.speechSynthesis.cancel();
+    if (!autoRead) window.speechSynthesis.cancel();
 }
+
 function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -438,33 +419,66 @@ function speakText(text) {
     window.speechSynthesis.speak(utter);
 }
 
-// ENVOI & API POLLINATIONS CORRIGÉE (POST /openai + openai-fast)
-// =========================================================
-// FONCTION callAI : Essaie plusieurs endpoints gratuits
-// =========================================================
-// =========================================================
-// FONCTION callAI : Appel Pollinations avec Referer
-// =========================================================
-async function callAI(messages) {
-    const url = 'https://text.pollinations.ai/openai';
-    const body = {
-        model: 'openai-fast',
-        messages: messages
-    };
-    const resp = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Referer': 'https://scholars-connect-app.onrender.com'
-        },
-        body: JSON.stringify(body)
-    });
-    if (!resp.ok) {
-        const errText = await resp.text();
-        throw new Error(`HTTP ${resp.status}: ${errText}`);
-    }
-    const data = await resp.json();
-    return data?.choices?.[0]?.message?.content || data?.error?.message || "Réponse indisponible.";
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function callAI(prompt) {
+    const scholarContext = 'Tu es le Scholar réel ' + currentScholar.name + ' (site public : ' + currentScholar.site + ') spécialisé en ' + currentSubject + ', pour un apprenant de niveau ' + currentLevel + '. Réponds de manière rigoureuse, pédagogique et adaptée au niveau ' + currentLevel + ', en citant le référentiel du Scholar. Utilise le format LaTeX pour les formules mathématiques.';
+
+    // Attempt 1 : GET Classic
+    try {
+        const fullPrompt = scholarContext + '\n\nQuestion : ' + prompt;
+        const url = 'https://text.pollinations.ai/' + encodeURIComponent(fullPrompt);
+        const resp = await fetch(url, {
+            method: 'GET',
+            headers: { 'Referer': 'https://scholars-connect-app.onrender.com/' }
+        });
+        if (resp.ok) {
+            const text = await resp.text();
+            if (text && text.length > 5 && !text.trim().startsWith('{"success":false')) {
+                return text;
+            }
+        }
+    } catch (e) { console.warn('GET Classic failed:', e.message); }
+
+    // Attempt 2 : POST /openai avec openai-fast
+    try {
+        const messages = [{ role: 'system', content: scholarContext }];
+        conversationContext.forEach(function(m) { messages.push(m); });
+        messages.push({ role: 'user', content: prompt });
+        const resp = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Referer': 'https://scholars-connect-app.onrender.com/' },
+            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            if (content) return content;
+        }
+    } catch (e) { console.warn('POST /openai failed:', e.message); }
+
+    // Attempt 3 : gen.pollinations
+    try {
+        const messages = [{ role: 'system', content: scholarContext }];
+        conversationContext.forEach(function(m) { messages.push(m); });
+        messages.push({ role: 'user', content: prompt });
+        const resp = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Referer': 'https://scholars-connect-app.onrender.com/' },
+            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            if (content) return content;
+        }
+    } catch (e) { console.warn('gen.pollinations failed:', e.message); }
+
+    throw new Error('Le service IA est temporairement indisponible.');
 }
 
 async function sendMessage() {
@@ -474,22 +488,21 @@ async function sendMessage() {
     if (!text) return;
     input.value = '';
 
+    const chatWindow = document.getElementById('chat-window');
     conversationContext.push({ role: 'user', content: text });
     if (conversationContext.length > 10) conversationContext.shift();
 
     const blockId = 'block-' + Date.now();
-    const blockHTML = `
-        <div class="question-block" id="${blockId}">
-            <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
-            <div class="block-tools">
-                <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                <button class="btn-block-tool" onclick="translateBlock('${blockId}', this)"><i class="fas fa-language"></i> Traduire</button>
-                <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
-                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
-                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
-            </div>
-        </div>
-    `;
+    const blockHTML = '<div class="question-block" id="' + blockId + '">' +
+        '<div class="msg msg-user"><strong>Vous :</strong> ' + escapeHtml(text) + '</div>' +
+        '<div class="block-tools">' +
+        '<button class="btn-block-tool" onclick="downloadBlockPDF(\'' + blockId + '\')"><i class="fas fa-file-pdf"></i> PDF</button>' +
+        '<button class="btn-block-tool" onclick="translateBlock(\'' + blockId + '\', this)"><i class="fas fa-language"></i> Traduire</button>' +
+        '<button class="btn-block-tool" onclick="openShareModal(\'' + blockId + '\')"><i class="fas fa-share-alt"></i> Partager</button>' +
+        '<button class="btn-block-tool" onclick="setActiveBlock(\'' + blockId + '\', \'micro\')"><i class="fas fa-microphone"></i> Micro</button>' +
+        '<button class="btn-block-tool" onclick="setActiveBlock(\'' + blockId + '\', \'camera\')"><i class="fas fa-camera"></i> Caméra</button>' +
+        '</div>' +
+        '</div>';
     chatWindow.insertAdjacentHTML('beforeend', blockHTML);
     chatWindow.scrollTop = chatWindow.scrollHeight;
     saveTitaniumHistory();
@@ -501,87 +514,80 @@ async function sendMessage() {
     block.insertBefore(sysMsg, block.querySelector('.block-tools'));
 
     try {
-        const systemPrompt = `Tu es le Scholar réel ${currentScholar.name} (site public : ${currentScholar.site}) spécialisé en ${currentSubject}, pour un apprenant de niveau ${currentLevel}. Réponds de manière rigoureuse, pédagogique et adaptée au niveau ${currentLevel}, en citant le référentiel du Scholar. Utilise le format LaTeX pour les formules mathématiques.`;
-        const messages = [{ role: 'system', content: systemPrompt }];
-        conversationContext.forEach(m => messages.push(m));
-
-        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`)
-        });
-
-        if (!response.ok) {
-            const errTxt = await response.text();
-            throw new Error(`HTTP ${response.status}: ${errTxt}`);
-        }
-
-        const data = await response.json();
-        const realAnswer = data?.choices?.[0]?.message?.content || data?.error?.message || "Réponse indisponible.";
-
+        const realAnswer = await callAI(text);
         conversationContext.push({ role: 'assistant', content: realAnswer });
         if (conversationContext.length > 10) conversationContext.shift();
 
         sysMsg.remove();
         const aiMsg = document.createElement('div');
         aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">${realAnswer}</div>`;
+        aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + escapeHtml(realAnswer) + '</div>';
         block.insertBefore(aiMsg, block.querySelector('.block-tools'));
         if (window.MathJax) MathJax.typesetPromise([aiMsg]);
         speakText(realAnswer);
 
-        // Validation / Réponse du Scholar réel
-        setTimeout(() => {
+        setTimeout(function() {
             const schMsg = document.createElement('div');
             schMsg.className = 'msg msg-scholar';
-            schMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar.name} :</strong> Réponse validée selon les référentiels publics (<a href="${currentScholar.site}" target="_blank" style="color:#a7f3d0;">${currentScholar.site}</a>).`;
+            schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + currentScholar.name + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + currentScholar.site + '" target="_blank" style="color:#a7f3d0;">' + currentScholar.site + '</a>).';
             block.insertBefore(schMsg, block.querySelector('.block-tools'));
             saveTitaniumHistory();
         }, 2500);
 
         saveTitaniumHistory();
+        chatWindow.scrollTop = chatWindow.scrollHeight;
     } catch (err) {
         console.error(err);
         sysMsg.remove();
         const errMsg = document.createElement('div');
         errMsg.className = 'msg msg-ai';
-        errMsg.innerHTML = `<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> Le service IA est temporairement indisponible (${err.message}).`;
+        errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> Le service IA est temporairement indisponible. Veuillez réessayer dans quelques instants.';
         block.insertBefore(errMsg, block.querySelector('.block-tools'));
     }
 }
 
-// OUTILS PAR BLOC
 function downloadBlockPDF(blockId) {
     const block = document.getElementById(blockId).cloneNode(true);
-    block.querySelector('.block-tools')?.remove();
+    const tools = block.querySelector('.block-tools');
+    if (tools) tools.remove();
     block.style.background = '#fff'; block.style.color = '#000'; block.style.padding = '20px';
-    block.querySelectorAll('.msg').forEach(m => { m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd'; });
-    html2pdf().set({ margin: 10, filename: `Titanium_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
+    block.querySelectorAll('.msg').forEach(function(m) {
+        m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd';
+    });
+    html2pdf().set({ margin: 10, filename: 'Titanium_' + blockId + '.pdf', html2canvas: { scale: 2, useCORS: true } }).from(block).save();
 }
 
 async function translateBlock(blockId, btn) {
     if (btn.classList.contains('disabled')) return;
     btn.classList.add('disabled');
     const block = document.getElementById(blockId);
-    for (let el of block.querySelectorAll('.msg-text')) {
+    for (const el of block.querySelectorAll('.msg-text')) {
         const orig = el.innerText;
         try {
-            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(orig)}`);
+            const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + currentLang + '&dt=t&q=' + encodeURIComponent(orig));
             const data = await res.json();
-            const tr = data[0].map(i => i[0]).join('');
-            el.innerHTML += `<hr style="border-color:#ccc;margin:8px 0;"><strong>Traduction (${currentLang.toUpperCase()}) :</strong><br>${tr}`;
+            const tr = data[0].map(function(i) { return i[0]; }).join('');
+            el.innerHTML += '<hr style="border-color:#ccc;margin:8px 0;"><strong>Traduction (' + currentLang.toUpperCase() + ') :</strong><br>' + escapeHtml(tr);
         } catch(e) {}
     }
 }
 
-function openShareModal(blockId) { currentBlockToShare = blockId; document.getElementById('share-modal').style.display = 'flex'; }
+function openShareModal(blockId) {
+    currentBlockToShare = blockId;
+    document.getElementById('share-modal').style.display = 'flex';
+}
+
 function shareTo(platform) {
     if (!currentBlockToShare) return;
     const block = document.getElementById(currentBlockToShare);
-    let text = ''; block.querySelectorAll('.msg').forEach(m => text += m.innerText + '\n\n');
+    let text = '';
+    block.querySelectorAll('.msg').forEach(function(m) { text += m.innerText + '\n\n'; });
     const enc = encodeURIComponent(text);
     let url = '';
-    if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${enc}`;
-    if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Titanium Discussion&body=${enc}`;
-    if (platform === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://scholars-connect-app.onrender.com/titanium')}&quote=${enc}`;
-    if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${enc}`;
+    if (platform === 'whatsapp') url = 'https://api.whatsapp.com/send?text=' + enc;
+    if (platform === 'email') url = 'mailto:ramsis0710@gmail.com?subject=Titanium Discussion&body=' + enc;
+    if (platform === 'facebook') url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://scholars-connect-app.onrender.com/titanium') + '&quote=' + enc;
+    if (platform === 'twitter') url = 'https://twitter.com/intent/tweet?text=' + enc;
     if (url) window.open(url, '_blank');
     document.getElementById('share-modal').style.display = 'none';
 }
@@ -592,21 +598,22 @@ function setActiveBlock(blockId, action) {
     if (action === 'camera') openCamera();
 }
 
-// MEDIA
 function startSpeech() {
     if (!('webkitSpeechRecognition' in window)) { alert('Micro non supporté.'); return; }
     const rec = new webkitSpeechRecognition();
     rec.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
-    rec.onresult = e => { document.getElementById('chat-input').value += e.results[0][0].transcript + ' '; };
+    rec.onresult = function(e) { document.getElementById('chat-input').value += e.results[0][0].transcript + ' '; };
     rec.start();
 }
+
 function openCamera() {
     const modal = document.getElementById('camera-modal');
     const video = document.getElementById('camera-preview');
-    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function(stream) {
         videoStream = stream; video.srcObject = stream; modal.style.display = 'flex';
-    }).catch(() => alert('Caméra refusée.'));
+    }).catch(function() { alert('Caméra refusée.'); });
 }
+
 function capturePhoto() {
     const video = document.getElementById('camera-preview');
     const canvas = document.createElement('canvas');
@@ -615,71 +622,110 @@ function capturePhoto() {
     closeCamera();
     addMediaToChat(canvas.toDataURL('image/jpeg'), 'image/jpeg', 'Photo capturée');
 }
+
 function toggleVideoRecord() {
     const btn = document.getElementById('record-btn');
     if (!isRecording) {
         recordedChunks = [];
         mediaRecorder = new MediaRecorder(videoStream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = () => { addMediaToChat(URL.createObjectURL(new Blob(recordedChunks, {type:'video/webm'})), 'video/webm', 'Vidéo capturée'); closeCamera(); };
+        mediaRecorder.ondataavailable = function(e) { if (e.data.size) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = function() {
+            addMediaToChat(URL.createObjectURL(new Blob(recordedChunks, {type:'video/webm'})), 'video/webm', 'Vidéo capturée');
+            closeCamera();
+        };
         mediaRecorder.start(); isRecording = true; btn.innerText = 'Arrêter';
-    } else { mediaRecorder.stop(); isRecording = false; btn.innerText = 'Vidéo'; }
+    } else {
+        mediaRecorder.stop(); isRecording = false; btn.innerText = 'Vidéo';
+    }
 }
+
 function closeCamera() {
-    if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+    if (videoStream) { videoStream.getTracks().forEach(function(t) { t.stop(); }); videoStream = null; }
     document.getElementById('camera-modal').style.display = 'none';
 }
+
 function handleFile(input) {
     const f = input.files[0]; if (!f) return;
     const reader = new FileReader();
-    reader.onload = e => addMediaToChat(e.target.result, f.type, `Fichier : ${f.name}`);
+    reader.onload = function(e) { addMediaToChat(e.target.result, f.type, 'Fichier : ' + f.name); };
     reader.readAsDataURL(f);
 }
+
 function addMediaToChat(url, type, desc) {
+    const chatWindow = document.getElementById('chat-window');
     let block = activeBlockForMedia ? document.getElementById(activeBlockForMedia) : null;
     if (!block) {
         const id = 'block-' + Date.now();
-        chatWindow.insertAdjacentHTML('beforeend', `<div class="question-block" id="${id}"><div class="block-tools"><button class="btn-block-tool" onclick="downloadBlockPDF('${id}')">PDF</button></div></div>`);
+        chatWindow.insertAdjacentHTML('beforeend', '<div class="question-block" id="' + id + '"><div class="block-tools"><button class="btn-block-tool" onclick="downloadBlockPDF(\'' + id + '\')">PDF</button></div></div>');
         block = document.getElementById(id);
     }
     const msg = document.createElement('div');
     msg.className = 'msg msg-user';
-    let html = `<strong>Vous :</strong> [${desc}]<br>`;
-    if (type.startsWith('image')) html += `<img src="${url}">`;
-    else if (type.startsWith('video')) html += `<video src="${url}" controls></video>`;
-    else html += `Document joint`;
+    let html = '<strong>Vous :</strong> [' + desc + ']<br>';
+    if (type.startsWith('image')) html += '<img src="' + url + '">';
+    else if (type.startsWith('video')) html += '<video src="' + url + '" controls></video>';
+    else html += 'Document joint';
     msg.innerHTML = html;
     block.insertBefore(msg, block.querySelector('.block-tools'));
     activeBlockForMedia = null;
     saveTitaniumHistory();
+    chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
 function openHistoryModal() {
     const list = document.getElementById('history-list');
     list.innerHTML = '';
-    document.querySelectorAll('.question-block').forEach((b, i) => {
+    document.querySelectorAll('.question-block').forEach(function(b, i) {
         const u = b.querySelector('.msg-user');
         if (u) {
             const li = document.createElement('li');
-            li.innerHTML = `<a href="#" onclick="scrollToBlock('${b.id || (b.id='hb-'+i)}');return false;"><i class="fas fa-question-circle"></i> ${u.innerText.replace('Vous :','').slice(0,55)}...</a>`;
+            const id = b.id || (b.id = 'hb-' + i);
+            li.innerHTML = '<a href="#" onclick="scrollToBlock(\'' + id + '\');return false;"><i class="fas fa-question-circle"></i> ' + u.innerText.replace('Vous :','').slice(0,55) + '...</a>';
             list.appendChild(li);
         }
     });
     document.getElementById('history-modal').style.display = 'flex';
 }
+
 function scrollToBlock(id) {
     document.getElementById('history-modal').style.display = 'none';
     const b = document.getElementById(id);
-    if (b) { b.classList.add('highlight'); b.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(()=>b.classList.remove('highlight'),2000); }
+    if (b) {
+        b.classList.add('highlight');
+        b.scrollIntoView({behavior:'smooth', block:'center'});
+        setTimeout(function() { b.classList.remove('highlight'); }, 2000);
+    }
 }
+
 function insertSymbol(s) {
     const t = document.createElement('textarea'); t.innerHTML = s;
     document.getElementById('chat-input').value += t.value;
 }
+
+window.autoDetectLevel = autoDetectLevel;
+window.selectLevel = selectLevel;
+window.updateAssignedScholar = updateAssignedScholar;
+window.startSession = startSession;
+window.goToSetup = goToSetup;
+window.scrollChat = scrollChat;
+window.closeDiscussion = closeDiscussion;
+window.resumeDiscussion = resumeDiscussion;
+window.setLang = setLang;
+window.toggleTTS = toggleTTS;
+window.sendMessage = sendMessage;
+window.downloadBlockPDF = downloadBlockPDF;
+window.translateBlock = translateBlock;
+window.openShareModal = openShareModal;
+window.shareTo = shareTo;
+window.setActiveBlock = setActiveBlock;
+window.openCamera = openCamera;
+window.capturePhoto = capturePhoto;
+window.toggleVideoRecord = toggleVideoRecord;
+window.closeCamera = closeCamera;
+window.handleFile = handleFile;
+window.openHistoryModal = openHistoryModal;
+window.scrollToBlock = scrollToBlock;
+window.insertSymbol = insertSymbol;
 </script>
 </body>
 </html>
-
-
-
-
