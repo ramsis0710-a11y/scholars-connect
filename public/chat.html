@@ -313,64 +313,29 @@ function speakText(text) {
 // =========================================================
 // FONCTION callAI : Essaie plusieurs endpoints gratuits
 // =========================================================
+// =========================================================
+// FONCTION callAI : Appel Pollinations avec Referer
+// =========================================================
 async function callAI(messages) {
-    const endpoints = [
-        // 1) Nouvel endpoint Pollinations (anonyme, openai-fast)
-        {
-            url: 'https://gen.pollinations.ai/v1/chat/completions',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+    const url = 'https://text.pollinations.ai/openai';
+    const body = {
+        model: 'openai-fast',
+        messages: messages
+    };
+    const resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Referer': 'https://scholars-connect-app.onrender.com'
         },
-        // 2) Fallback Hack Club AI (gratuit, sans clé)
-        {
-            url: 'https://ai.hackclub.com/chat/completions',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: messages })
-        },
-        // 3) Dernier recours : ancien GET Classic (si encore disponible)
-        {
-            url: `https://text.pollinations.ai/${encodeURIComponent(messages[messages.length - 1].content)}`,
-            method: 'GET'
-        }
-    ];
-
-    for (const ep of endpoints) {
-        try {
-        const messages = [{ role: 'system', content: 'Tu es un expert académique. Réponds de manière précise et pédagogique.' }];
-        conversationContext.forEach(m => messages.push(m));
-        messages.push({ role: 'user', content: prompt });
-
-        const realAnswer = await callAI(messages);
-
-        conversationContext.push({ role: 'assistant', content: realAnswer });
-        if (conversationContext.length > 10) conversationContext.shift();
-
-        sysMsg.remove();
-        const aiMsg = document.createElement('div');
-        aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = \<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">\</div>\;
-        block.insertBefore(aiMsg, block.querySelector('.block-tools'));
-
-        if (window.MathJax) MathJax.typesetPromise([aiMsg]);
-        speakText(realAnswer);
-        saveChat();
-
-        setTimeout(() => {
-            const schMsg = document.createElement('div');
-            schMsg.className = 'msg msg-scholar';
-            schMsg.innerHTML = \<strong><i class="fas fa-user-graduate"></i> \ :</strong> J'ai vérifié la réponse.\;
-            block.insertBefore(schMsg, block.querySelector('.block-tools'));
-            saveChat();
-        }, 3000);
-    } catch (error) {
-        sysMsg.remove();
-        const errMsg = document.createElement('div');
-        errMsg.className = 'msg msg-ai';
-        errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> Le service IA est temporairement indisponible. Veuillez réessayer.';
-        block.insertBefore(errMsg, block.querySelector('.block-tools'));
+        body: JSON.stringify(body)
+    });
+    if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errText}`);
     }
+    const data = await resp.json();
+    return data?.choices?.[0]?.message?.content || data?.error?.message || "Réponse indisponible.";
 }
 
 // OUTILS BLOCS
@@ -611,6 +576,7 @@ function insertSymbol(sym) {
 </script>
 </body>
 </html>
+
 
 
 
