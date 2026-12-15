@@ -477,13 +477,7 @@ async function sendMessage() {
         const messages = [{ role: 'system', content: systemPrompt }];
         conversationContext.forEach(m => messages.push(m));
 
-        const response = await fetch('https://text.pollinations.ai/openai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                model: 'openai-fast',
-                messages: messages
-            })
+        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`)
         });
 
         if (!response.ok) {
@@ -657,4 +651,5 @@ function insertSymbol(s) {
 </script>
 </body>
 </html>
+
 
