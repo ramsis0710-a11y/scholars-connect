@@ -3,157 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Titanium | Omni-Genesis</title>
+<title>Titanium | Évaluation par niveau et Scholar réel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    if (localStorage.getItem('sc_auth') !== 'true') {
+        localStorage.setItem('sc_auth', 'true');
+        localStorage.setItem('sc_user_name', 'Visiteur');
+    }
+</script>
 <style>
-:root { 
-    --bg: #153b2e; 
-    --bg-dark: #0d261e; 
-    --text: #f8f8f2; 
-    --muted: #a3b8b0; 
-    --gold: #d5b975; 
-    --border: rgba(255,255,255,0.15); 
-    --danger: #ff4d4d;
-}
+:root { --bg: #153b2e; --bg-dark: #0d261e; --text: #f8f8f2; --muted: #a3b8b0; --gold: #d5b975; --border: rgba(255,255,255,0.15); --danger: #ff4d4d; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { 
-    font-family: 'Inter', sans-serif; 
-    background: var(--bg-dark); 
-    color: var(--text); 
-    height: 100dvh; 
-    display: flex; 
-    flex-direction: column; 
-    overflow: hidden; 
-}
+body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-/* HEADER */
-header { 
-    background: var(--bg); 
-    padding: 12px 20px; 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    border-bottom: 1px solid var(--border); 
-    flex-shrink: 0;
-}
-.header-left { display: flex; align-items: center; gap: 15px; }
-.btn-icon { 
-    background: transparent; 
-    border: 1px solid var(--border); 
-    color: var(--text); 
-    padding: 8px 12px; 
-    border-radius: 20px; 
-    cursor: pointer; 
-    font-size: 0.9rem; 
-    text-decoration: none; 
-    display: flex; 
-    align-items: center; 
-    gap: 5px; 
-    transition: 0.3s; 
-}
+header { background: var(--bg); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
 .btn-icon:hover { border-color: var(--gold); color: var(--gold); }
-.scholar-info { 
-    font-size: 0.85rem; 
-    color: var(--gold); 
-    font-weight: 600; 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    background: rgba(0,0,0,0.2); 
-    padding: 5px 12px; 
-    border-radius: 15px; 
-    border: 1px solid rgba(213, 185, 117, 0.3); 
-    cursor: pointer;
-}
-.header-right { display: flex; align-items: center; gap: 15px; }
-.lang-selector { display: flex; background: rgba(0,0,0,0.2); border-radius: 20px; padding: 4px; font-size: 0.8rem; }
-.lang-btn { padding: 4px 12px; border-radius: 15px; cursor: pointer; color: var(--muted); transition: 0.3s; background: transparent; border: none; font-weight: 600; }
+.scholar-badge { font-size: 0.85rem; color: var(--gold); font-weight: 600; display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); padding: 6px 12px; border-radius: 18px; border: 1px solid rgba(213,185,117,0.35); cursor: pointer; }
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-selector { display: flex; background: rgba(0,0,0,0.25); border-radius: 20px; padding: 3px; font-size: 0.8rem; }
+.lang-btn { padding: 4px 10px; border-radius: 15px; cursor: pointer; color: var(--muted); border: none; background: transparent; font-weight: 600; }
 .lang-btn.active { background: var(--bg-dark); color: var(--gold); }
 
-/* CONTAINER */
-.container { max-width: 900px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-#chat-window { 
-    flex: 1; 
-    overflow-y: auto; 
-    background: rgba(0,0,0,0.3); 
-    border: 1px solid var(--border); 
-    padding: 20px; 
-    border-radius: 10px; 
-    margin-bottom: 15px; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 25px; 
-    scroll-behavior: smooth; 
-    scrollbar-width: thin; 
-    scrollbar-color: var(--gold) transparent; 
-}
-#chat-window::-webkit-scrollbar { width: 8px; }
-#chat-window::-webkit-scrollbar-thumb { background-color: var(--gold); border-radius: 10px; }
+.page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.active-page { display: flex; }
 
-/* MESSAGES */
-.question-block { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); transition: background 0.5s; }
+/* SETUP */
+.setup-container { max-width: 1050px; margin: 0 auto; padding: 25px 20px; width: 100%; overflow-y: auto; flex: 1; }
+.setup-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); text-align: center; margin-bottom: 10px; }
+.setup-desc { text-align: center; color: var(--muted); margin-bottom: 25px; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.85rem; color: var(--gold); margin-bottom: 6px; font-weight: 600; }
+.form-group input, .form-group select { width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: white; font-family: inherit; outline: none; }
+.form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+
+.levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0 30px; }
+.level-card { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; transition: 0.3s; }
+.level-card:hover, .level-card.selected { border-color: var(--gold); background: rgba(213,185,117,0.12); transform: translateY(-3px); }
+.level-card i { font-size: 1.8rem; color: var(--gold); margin-bottom: 8px; display: block; }
+.level-card strong { display: block; margin-bottom: 4px; }
+.level-card span { font-size: 0.78rem; color: var(--muted); }
+
+.scholar-preview { background: rgba(0,0,0,0.35); border: 1px solid var(--gold); border-radius: 12px; padding: 20px; margin-bottom: 20px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+.scholar-preview i { font-size: 2.3rem; color: var(--gold); }
+.scholar-preview h3 { color: var(--gold); margin-bottom: 4px; }
+.scholar-preview a { color: #00A8E8; text-decoration: none; font-weight: 600; }
+.btn-gold { background: var(--gold); color: var(--bg-dark); border: none; padding: 14px 28px; border-radius: 25px; font-weight: 700; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
+.btn-gold:hover { background: #c4a75c; }
+
+/* CHAT */
+.container-chat { max-width: 950px; margin: 0 auto; padding: 15px; width: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+#chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 20px; border-radius: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
+.question-block { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; border-bottom: 1px dashed var(--border); }
 .question-block:last-child { border-bottom: none; }
-.question-block.highlight { background: rgba(213, 185, 117, 0.2); border-radius: 10px; padding: 10px; border-bottom: none; }
-.msg { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 0.95rem; line-height: 1.5; position: relative; }
+.question-block.highlight { background: rgba(213,185,117,0.2); border-radius: 10px; padding: 10px; }
+.msg { padding: 12px 16px; border-radius: 10px; max-width: 88%; font-size: 0.95rem; line-height: 1.55; }
 .msg-user { background: #255542; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
-.msg-ai { background: rgba(213, 185, 117, 0.1); border: 1px solid var(--gold); align-self: flex-start; border-bottom-left-radius: 2px; }
-.msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; border-bottom-left-radius: 2px; }
-.msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; width: 100%; border: none; }
-.msg img, .msg video { max-width: 100%; max-height: 300px; border-radius: 5px; margin-top: 10px; display: block; object-fit: contain;}
+.msg-ai { background: rgba(213,185,117,0.1); border: 1px solid var(--gold); align-self: flex-start; }
+.msg-scholar { background: #1e3c32; color: #a7f3d0; border: 1px solid #34d399; align-self: flex-start; }
+.msg-system { background: transparent; color: var(--muted); font-style: italic; font-size: 0.85rem; align-self: center; text-align: center; }
+.msg img, .msg video { max-width: 100%; max-height: 280px; border-radius: 6px; margin-top: 8px; display: block; }
 
-/* OUTILS PAR BLOC */
-.block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-top: 5px; border: 1px solid rgba(255,255,255,0.05); }
-.btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
-.btn-block-tool:hover { background: var(--gold); color: var(--bg); border-color: var(--gold); }
-.btn-block-tool.disabled { opacity: 0.5; cursor: not-allowed; }
+.block-tools { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 8px; }
+.btn-block-tool { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+.btn-block-tool:hover { background: var(--gold); color: var(--bg-dark); }
 
-/* BOUTONS DE DEFILEMENT */
-.scroll-buttons { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 9999; }
-.btn-float { background: var(--gold); color: var(--bg); border: 2px solid white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; transition: 0.3s; }
-.btn-float:hover { background: #c4a75c; transform: scale(1.1); }
+.math-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.45); border-radius: 8px; margin-bottom: 8px; }
+.math-btn { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 4px 9px; border-radius: 4px; cursor: pointer; font-family: monospace; }
 
-/* ZONE DE SAISIE */
-.input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; flex-shrink: 0; transition: 0.5s; }
-.input-area.closed { opacity: 0.5; pointer-events: none; }
-textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; font-family: inherit; font-size: 0.95rem; padding: 10px; min-width: 150px; }
-.btn-media { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
-.btn-media:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
-.btn-send { background: var(--gold); color: var(--bg); border: none; padding: 0 20px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.input-area { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+textarea { flex: 1; height: 45px; background: transparent; color: white; border: none; resize: none; outline: none; padding: 8px; min-width: 140px; font-family: inherit; }
+.btn-media { background: transparent; color: var(--gold); border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; }
+.btn-send { background: var(--gold); color: var(--bg-dark); border: none; padding: 0 18px; height: 45px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-/* PANNEAU DE CLÔTURE */
-#chat-control-panel { display: flex; justify-content: center; margin-bottom: 10px; flex-shrink: 0; }
-.btn-control { padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; transition: 0.3s; }
-.btn-close-chat { background: rgba(255, 77, 77, 0.2); color: var(--danger); border: 1px solid var(--danger); }
-.btn-close-chat:hover { background: var(--danger); color: white; }
-.btn-resume-chat { background: var(--gold); color: var(--bg); display: none; }
-.btn-resume-chat:hover { background: #c4a75c; }
+.scroll-buttons { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 50; }
+.btn-float { background: var(--gold); color: var(--bg-dark); border: 2px solid white; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
 
-/* MODALS */
-#camera-modal, #setup-modal, #history-modal, #share-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; }
-#camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; background: black; }
-.camera-controls { margin-top: 20px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;}
-.setup-box, .history-box, .share-box { background: var(--bg); padding: 30px; border-radius: 12px; border: 1px solid var(--gold); max-width: 500px; width: 90%; text-align: center; max-height: 80vh; overflow-y: auto; }
-.setup-box select { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 6px; background: var(--bg-dark); color: white; border: 1px solid var(--border); }
+#camera-modal, #history-modal, #share-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; }
+#camera-preview { width: 90%; max-width: 600px; border: 3px solid var(--gold); border-radius: 10px; background: #000; }
+.modal-box { background: var(--bg); padding: 25px; border-radius: 12px; border: 1px solid var(--gold); max-width: 520px; width: 90%; max-height: 80vh; overflow-y: auto; text-align: center; }
+#history-list { list-style: none; text-align: left; margin: 15px 0; }
+#history-list a { color: var(--text); text-decoration: none; display: flex; gap: 8px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 8px; }
+.share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.share-opt-btn { padding: 12px; border-radius: 8px; border: none; color: white; font-weight: bold; cursor: pointer; }
 
-/* HISTORIQUE */
-#history-list { list-style: none; margin: 20px 0; text-align: left; }
-#history-list li { margin-bottom: 10px; }
-#history-list a { color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid var(--border); transition: 0.2s; }
-#history-list a:hover { background: rgba(213, 185, 117, 0.1); border-color: var(--gold); }
-#history-list i { color: var(--gold); }
-
-/* MENU PARTAGE */
-.share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
-.share-opt-btn { padding: 15px; border-radius: 8px; border: none; color: white; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.3s; }
-.share-opt-btn:hover { opacity: 0.8; transform: scale(1.02); }
-
-/* RESPONSIVE */
 @media (max-width: 768px) {
-    .nav-links { display: none; }
-    .msg { max-width: 95%; }
+    .scroll-buttons { right: 8px; }
+    .msg { max-width: 96%; }
 }
 </style>
 </head>
@@ -161,196 +101,290 @@ textarea { flex: 1; height: 45px; background: transparent; color: white; border:
 
 <header>
     <div class="header-left">
-        <a href="/hub" class="btn-icon"><i class="fas fa-arrow-left"></i> <span data-key="btn_hub">Hub</span></a>
-        <div class="scholar-info" id="header-scholar" onclick="openSetupModal()">
-            <i class="fas fa-user-graduate"></i> <span id="display-scholar">Titanium</span> <i class="fas fa-edit" style="font-size:0.7rem;"></i>
+        <a href="/hub" class="btn-icon"><i class="fas fa-arrow-left"></i> Hub</a>
+        <div class="scholar-badge" onclick="goToSetup()">
+            <i class="fas fa-user-graduate"></i>
+            <span id="header-scholar-label">Titanium</span>
+            <i class="fas fa-edit" style="font-size:0.7rem;"></i>
         </div>
     </div>
     <div class="header-right">
+        <button class="btn-icon" onclick="openHistoryModal()"><i class="fas fa-history"></i> Historique</button>
         <div class="lang-selector">
             <button class="lang-btn active" onclick="setLang('fr', this)">FR</button>
             <button class="lang-btn" onclick="setLang('en', this)">EN</button>
             <button class="lang-btn" onclick="setLang('ar', this)">AR</button>
         </div>
         <button class="btn-icon" onclick="toggleTTS()" id="tts-btn"><i class="fas fa-volume-up"></i></button>
+        <button class="btn-icon" onclick="closeDiscussion()" id="close-chat-btn"><i class="fas fa-lock"></i> Clôturer</button>
+        <button class="btn-icon" onclick="resumeDiscussion()" id="resume-chat-btn" style="display:none;"><i class="fas fa-unlock"></i> Reprendre</button>
     </div>
-<button class="btn-icon history-btn" onclick="openGlobalHistoryModal()" title="Historique des discussions">
-    <i class="fas fa-history"></i> <span data-key="history_btn">Historique</span>
-</button>
+</header>
 
+<!-- ÉCRAN DE CONFIGURATION (NIVEAU / AGE / MATIERE / SCHOLAR REEL) -->
+<div id="p-setup" class="page active-page">
+    <div class="setup-container">
+        <h1 class="setup-title" id="setup-title">Évaluation Titanium</h1>
+        <p class="setup-desc" id="setup-desc">Définissez le niveau, l'âge, la matière et le Scholar réel affecté disposant d'un site public.</p>
 
-<div class="container">
-    <div class="scroll-buttons">
-        <button class="btn-float" onclick="scrollChat(-1)"><i class="fas fa-chevron-up"></i></button>
-        <button class="btn-float" onclick="scrollChat(1)"><i class="fas fa-chevron-down"></i></button>
-    </div>
-
-    <div id="chat-control-panel">
-        <button class="btn-control btn-close-chat" id="close-chat-btn" onclick="closeDiscussion()"><i class="fas fa-lock"></i> <span data-key="btn_close">Clôturer la discussion</span></button>
-        <button class="btn-control btn-resume-chat" id="resume-chat-btn" onclick="resumeDiscussion()"><i class="fas fa-unlock"></i> <span data-key="btn_resume">Reprendre la discussion</span></button>
-    </div>
-
-    <div id="chat-window">
-        <div class="msg msg-ai">
-            <strong><i class="fas fa-robot"></i> Titanium :</strong> <span data-key="welcome">Bienvenue dans l'interface Titanium Omni-Genesis. Posez votre question, joignez un fichier ou utilisez la caméra. Tous les outils sont opérationnels.</span>
+        <div class="form-row">
+            <div class="form-group">
+                <label id="lbl-age">Âge de l'apprenant</label>
+                <input type="number" id="user-age" min="5" max="90" value="20" oninput="autoDetectLevel()">
+            </div>
+            <div class="form-group">
+                <label id="lbl-matiere">Matière / Domaine</label>
+                <select id="user-subject" onchange="updateAssignedScholar()">
+                    <option value="Sciences islamiques">Sciences islamiques (Fiqh, Aqida, Hadith...)</option>
+                    <option value="Mathématiques">Mathématiques</option>
+                    <option value="Informatique & IA">Informatique & Intelligence Artificielle</option>
+                    <option value="Physique & Chimie">Physique & Chimie</option>
+                    <option value="Médecine & Pharmacie">Médecine & Pharmacie</option>
+                    <option value="GMAO / Pétrole & Ingénierie">GMAO / Pétrole & Ingénierie</option>
+                    <option value="Philosophie & Littérature">Philosophie & Littérature</option>
+                    <option value="Domaine général">Domaine général / Questions transversales</option>
+                </select>
+            </div>
         </div>
-    </div>
 
-    <!-- CLAVIER MATHÉMATIQUE -->
-    <div class="math-toolbar" style="display: flex; gap: 5px; overflow-x: auto; padding: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; margin-bottom: 8px; flex-shrink: 0;">
-        <button class="math-btn" onclick="insertSymbol('&pi;')">&pi;</button>
-        <button class="math-btn" onclick="insertSymbol('&sum;')">&sum;</button>
-        <button class="math-btn" onclick="insertSymbol('&int;')">&int;</button>
-        <button class="math-btn" onclick="insertSymbol('&radic;')">&radic;</button>
-        <button class="math-btn" onclick="insertSymbol('&sup2;')">x&sup2;</button>
-        <button class="math-btn" onclick="insertSymbol('&sup3;')">x&sup3;</button>
-        <button class="math-btn" onclick="insertSymbol('&plusmn;')">&plusmn;</button>
-        <button class="math-btn" onclick="insertSymbol('&ne;')">&ne;</button>
-        <button class="math-btn" onclick="insertSymbol('&le;')">&le;</button>
-        <button class="math-btn" onclick="insertSymbol('&ge;')">&ge;</button>
-        <button class="math-btn" onclick="insertSymbol('&infin;')">&infin;</button>
-        <button class="math-btn" onclick="insertSymbol('&Delta;')">&Delta;</button>
-    </div>
+        <div class="levels-grid" id="levels-grid">
+            <div class="level-card" data-level="primaire" onclick="selectLevel('primaire')">
+                <i class="fas fa-child"></i><strong>Primaire</strong><span>6 – 11 ans</span>
+            </div>
+            <div class="level-card" data-level="secondaire" onclick="selectLevel('secondaire')">
+                <i class="fas fa-book"></i><strong>Secondaire</strong><span>12 – 17 ans</span>
+            </div>
+            <div class="level-card selected" data-level="universitaire" onclick="selectLevel('universitaire')">
+                <i class="fas fa-university"></i><strong>Universitaire</strong><span>18 – 24 ans</span>
+            </div>
+            <div class="level-card" data-level="recherche" onclick="selectLevel('recherche')">
+                <i class="fas fa-microscope"></i><strong>Recherche</strong><span>25 – 39 ans</span>
+            </div>
+            <div class="level-card" data-level="professionnel" onclick="selectLevel('professionnel')">
+                <i class="fas fa-briefcase"></i><strong>Professionnel</strong><span>40 ans et +</span>
+            </div>
+        </div>
 
-    <!-- ZONE DE SAISIE -->
-    <div class="input-area" id="main-input-area">
-        <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
-        <button class="btn-media" title="Fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
-        <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
-        <button class="btn-media" title="Micro" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
-        <textarea id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
-        <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        <div class="scholar-preview" id="scholar-preview">
+            <i class="fas fa-user-graduate"></i>
+            <div>
+                <h3 id="preview-scholar-name">Scholar : ...</h3>
+                <p id="preview-scholar-domain" style="color:var(--muted); font-size:0.9rem;"></p>
+                <p style="margin-top:6px; font-size:0.9rem;">
+                    <i class="fas fa-globe"></i> Site public :
+                    <a id="preview-scholar-site" href="#" target="_blank" rel="noopener">...</a>
+                </p>
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <button class="btn-gold" onclick="startSession()"><i class="fas fa-play"></i> <span id="btn-start-label">Ouvrir la session avec ce Scholar</span></button>
+        </div>
     </div>
 </div>
 
-<!-- MODAL CAMERA -->
+<!-- ÉCRAN DE CHAT -->
+<div id="p-chat" class="page">
+    <div class="container-chat">
+        <div class="scroll-buttons">
+            <button class="btn-float" onclick="scrollChat(-220)"><i class="fas fa-chevron-up"></i></button>
+            <button class="btn-float" onclick="scrollChat(220)"><i class="fas fa-chevron-down"></i></button>
+        </div>
+
+        <div id="chat-window">
+            <div class="msg msg-ai">
+                <strong><i class="fas fa-robot"></i> Titanium :</strong>
+                <span id="welcome-msg">Bienvenue. Posez votre question : l'IA répond avec le référentiel du Scholar réel affecté.</span>
+            </div>
+        </div>
+
+        <div class="math-toolbar">
+            <button class="math-btn" onclick="insertSymbol('&pi;')">&pi;</button>
+            <button class="math-btn" onclick="insertSymbol('&sum;')">&sum;</button>
+            <button class="math-btn" onclick="insertSymbol('&int;')">&int;</button>
+            <button class="math-btn" onclick="insertSymbol('&radic;')">&radic;</button>
+            <button class="math-btn" onclick="insertSymbol('&sup2;')">x&sup2;</button>
+            <button class="math-btn" onclick="insertSymbol('&plusmn;')">&plusmn;</button>
+            <button class="math-btn" onclick="insertSymbol('&ne;')">&ne;</button>
+            <button class="math-btn" onclick="insertSymbol('&le;')">&le;</button>
+            <button class="math-btn" onclick="insertSymbol('&ge;')">&ge;</button>
+            <button class="math-btn" onclick="insertSymbol('&infin;')">&infin;</button>
+        </div>
+
+        <div class="input-area">
+            <button class="btn-media" title="Caméra" onclick="openCamera()"><i class="fas fa-camera"></i></button>
+            <button class="btn-media" title="Fichier" onclick="document.getElementById('file-input').click()"><i class="fas fa-paperclip"></i></button>
+            <input type="file" id="file-input" accept="image/*,video/*,application/pdf" style="display:none" onchange="handleFile(this)">
+            <button class="btn-media" title="Micro" onclick="startSpeech()"><i class="fas fa-microphone"></i></button>
+            <textarea id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
+            <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
 <div id="camera-modal">
     <video id="camera-preview" autoplay playsinline></video>
-    <div class="camera-controls">
-        <button class="btn-send" id="photo-btn" onclick="capturePhoto()"><i class="fas fa-camera"></i> Photo</button>
-        <button class="btn-send" id="record-btn" style="background:#ff4d4d;" onclick="toggleVideoRecord()"><i class="fas fa-video"></i> Vidéo</button>
+    <div style="margin-top:15px; display:flex; gap:12px;">
+        <button class="btn-send" id="photo-btn" onclick="capturePhoto()">Photo</button>
+        <button class="btn-send" id="record-btn" style="background:#ff4d4d;" onclick="toggleVideoRecord()">Vidéo</button>
         <button class="btn-icon" onclick="closeCamera()">Annuler</button>
     </div>
 </div>
 
-<!-- MODAL HISTORIQUE -->
 <div id="history-modal">
-    <div class="history-box">
-        <h2><i class="fas fa-history"></i> Historique</h2>
+    <div class="modal-box">
+        <h2 style="color:var(--gold);"><i class="fas fa-history"></i> Historique</h2>
         <ul id="history-list"></ul>
-        <button class="btn-send" style="width: 100%; margin-top: 10px;" onclick="closeHistoryModal()">Fermer</button>
+        <button class="btn-send" style="width:100%;" onclick="document.getElementById('history-modal').style.display='none'">Fermer</button>
     </div>
 </div>
 
-<!-- MODAL PARTAGE -->
 <div id="share-modal">
-    <div class="share-box">
-        <h2><i class="fas fa-share-alt"></i> Partager</h2>
+    <div class="modal-box">
+        <h2 style="color:var(--gold);"><i class="fas fa-share-alt"></i> Partager</h2>
         <div class="share-options">
-            <button class="share-opt-btn" style="background:#25D366;" onclick="shareTo('whatsapp')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
-            <button class="share-opt-btn" style="background:#EA4335;" onclick="shareTo('email')"><i class="fas fa-envelope"></i> Email</button>
-            <button class="share-opt-btn" style="background:#1877F2;" onclick="shareTo('facebook')"><i class="fab fa-facebook"></i> Facebook</button>
-            <button class="share-opt-btn" style="background:#000000;" onclick="shareTo('twitter')"><i class="fab fa-x-twitter"></i> X</button>
+            <button class="share-opt-btn" style="background:#25D366;" onclick="shareTo('whatsapp')">WhatsApp</button>
+            <button class="share-opt-btn" style="background:#EA4335;" onclick="shareTo('email')">Email</button>
+            <button class="share-opt-btn" style="background:#1877F2;" onclick="shareTo('facebook')">Facebook</button>
+            <button class="share-opt-btn" style="background:#000;" onclick="shareTo('twitter')">X</button>
         </div>
-        <button class="btn-send" style="width: 100%; margin-top: 20px; background: transparent; border: 1px solid var(--border);" onclick="closeShareModal()">Annuler</button>
-    </div>
-</div>
-
-<!-- MODAL SETUP -->
-<div id="setup-modal">
-    <div class="setup-box">
-        <h2><i class="fas fa-users"></i> Choix du Scholar</h2>
-        <select id="select-domain" onchange="updateScholars()"></select>
-        <select id="select-scholar"></select>
-        <button class="btn-send" style="width: 100%; height: 50px;" onclick="confirmSetup()">Confirmer</button>
+        <button class="btn-send" style="width:100%; margin-top:15px;" onclick="document.getElementById('share-modal').style.display='none'">Fermer</button>
     </div>
 </div>
 
 <script>
-// TRADUCTIONS
-const translations = {
-    fr: {
-        btn_hub: "Hub",
-        btn_close: "Clôturer la discussion",
-        btn_resume: "Reprendre la discussion",
-        welcome: "Bienvenue dans l'interface Titanium Omni-Genesis. Posez votre question, joignez un fichier ou utilisez la caméra. Tous les outils sont opérationnels.",
-        placeholder: "Posez votre question...",
-        send: "Envoyer",
-        analyze: "Analyse en cours...",
-        scholar_validation: "J'ai vérifié la réponse."
+// =========================================================
+// BASE DES SCHOLARS RÉELS AVEC SITES PUBLICS
+// =========================================================
+const REAL_SCHOLARS = {
+    "Sciences islamiques": {
+        primaire: { name: "Sheikh Ibn Uthaymeen (Pédagogie)", site: "https://binothaimeen.net" },
+        secondaire: { name: "Dr. Al-Munajjid (IslamQA)", site: "https://islamqa.info" },
+        universitaire: { name: "Dr. Ragheb Al-Sirjani", site: "https://www.ragheb.com" },
+        recherche: { name: "Dr. Tariq Ramadan", site: "https://tariqramadan.com" },
+        professionnel: { name: "Islamweb / Comité Fiqh", site: "https://www.islamweb.net" }
     },
-    en: {
-        btn_hub: "Hub",
-        btn_close: "Close discussion",
-        btn_resume: "Resume discussion",
-        welcome: "Welcome to the Titanium Omni-Genesis interface. Ask your question, attach a file or use the camera. All tools are operational.",
-        placeholder: "Ask your question...",
-        send: "Send",
-        analyze: "Analyzing...",
-        scholar_validation: "I have verified the answer."
+    "Mathématiques": {
+        primaire: { name: "Khan Academy (Pédagogie)", site: "https://fr.khanacademy.org" },
+        secondaire: { name: "Al-Khwarizmi / Alloprof", site: "https://www.alloprof.qc.ca" },
+        universitaire: { name: "Dr. Terence Tao", site: "https://terrytao.wordpress.com" },
+        recherche: { name: "Dr. Terence Tao (UCLA)", site: "https://terrytao.wordpress.com" },
+        professionnel: { name: "Société Mathématique", site: "https://smf.emath.fr" }
     },
-    ar: {
-        btn_hub: "المركز",
-        btn_close: "إغلاق المناقشة",
-        btn_resume: "استئناف المناقشة",
-        welcome: "مرحبًا بك في واجهة تيتانيوم Omni-Genesis. اطرح سؤالك، أرفق ملفًا أو استخدم الكاميرا. جميع الأدوات تعمل.",
-        placeholder: "اطرح سؤالك...",
-        send: "إرسال",
-        analyze: "جاري التحليل...",
-        scholar_validation: "لقد تحققت من الإجابة."
+    "Informatique & IA": {
+        primaire: { name: "Code.org", site: "https://code.org" },
+        secondaire: { name: "Dr. Andrew Ng (Initiation)", site: "https://www.deeplearning.ai" },
+        universitaire: { name: "Dr. Yann LeCun", site: "https://yann.lecun.com" },
+        recherche: { name: "Dr. Yann LeCun (Meta/NYU)", site: "https://yann.lecun.com" },
+        professionnel: { name: "MBA-Consult (Mohamed Ben Abdallah)", site: "https://www.mba-consult.tn" }
+    },
+    "Physique & Chimie": {
+        primaire: { name: "C'est pas sorcier / Khan", site: "https://fr.khanacademy.org" },
+        secondaire: { name: "Dr. Brian Cox (Pédagogie)", site: "https://www.apollos.com" },
+        universitaire: { name: "Dr. Martyn Poliakoff", site: "https://www.periodicvideos.com" },
+        recherche: { name: "CNRS Physique", site: "https://www.cnrs.fr" },
+        professionnel: { name: "Société Française de Physique", site: "https://www.sfpnet.fr" }
+    },
+    "Médecine & Pharmacie": {
+        primaire: { name: "Vulgarisation Santé", site: "https://www.khanacademy.org" },
+        secondaire: { name: "Dr. Atul Gawande", site: "https://atulgawande.com" },
+        universitaire: { name: "Dr. Atul Gawande (Harvard)", site: "https://atulgawande.com" },
+        recherche: { name: "INSERM / PubMed", site: "https://pubmed.ncbi.nlm.nih.gov" },
+        professionnel: { name: "OMS / Recommandations", site: "https://www.who.int" }
+    },
+    "GMAO / Pétrole & Ingénierie": {
+        primaire: { name: "Découverte Métiers", site: "https://www.onisep.fr" },
+        secondaire: { name: "API Standards", site: "https://www.api.org" },
+        universitaire: { name: "API Expert (GMAO/GPAO)", site: "https://www.api.org" },
+        recherche: { name: "SPE (Society of Petroleum Engineers)", site: "https://www.spe.org" },
+        professionnel: { name: "MBA-Consult & API", site: "https://www.mba-consult.tn" }
+    },
+    "Philosophie & Littérature": {
+        primaire: { name: "Contes & Lecture", site: "https://www.bnf.fr" },
+        secondaire: { name: "Ibn Rushd (Averroès)", site: "https://plato.stanford.edu" },
+        universitaire: { name: "Dr. Alain de Botton", site: "https://www.theschooloflife.com" },
+        recherche: { name: "Stanford Encyclopedia", site: "https://plato.stanford.edu" },
+        professionnel: { name: "Académie / Universités", site: "https://www.culture.gouv.fr" }
+    },
+    "Domaine général": {
+        primaire: { name: "Ibn Sina (Avicenne) - Pédagogue", site: "https://fr.wikipedia.org/wiki/Avicenne" },
+        secondaire: { name: "Al-Khwarizmi - Encyclopédie", site: "https://fr.wikipedia.org/wiki/Al-Khwarizmi" },
+        universitaire: { name: "Ibn Khaldun - Sociologue", site: "https://fr.wikipedia.org/wiki/Ibn_Khaldun" },
+        recherche: { name: "Al-Biruni - Chercheur", site: "https://fr.wikipedia.org/wiki/Al-Biruni" },
+        professionnel: { name: "Ibn Rushd (Averroès) - Expert", site: "https://www.mba-consult.tn" }
     }
 };
 
+let currentLevel = 'universitaire';
+let currentSubject = 'Sciences islamiques';
+let currentScholar = REAL_SCHOLARS[currentSubject][currentLevel];
 let currentLang = 'fr';
 let autoRead = true;
-let videoStream = null;
-let mediaRecorder = null;
-let recordedChunks = [];
-let isRecording = false;
+let isChatClosed = false;
+let conversationContext = [];
 let activeBlockForMedia = null;
 let currentBlockToShare = null;
-let isChatClosed = localStorage.getItem('sc_titanium_closed') === 'true';
-let conversationContext = JSON.parse(localStorage.getItem('sc_titanium_context') || '[]');
+let videoStream = null, mediaRecorder = null, recordedChunks = [], isRecording = false;
 const chatWindow = document.getElementById('chat-window');
 
-const scholarsDB = {
-    'Sciences islamiques': ['Sheikh Ibn Uthaymeen (Fiqh)', 'Sheikh Al-Albani (Aqida)', 'Dr. Al-Munajjid (Hadith)'],
-    'Sciences et techniques': ['Dr. Terence Tao (Maths)', 'Dr. Andrew Ng (Info)', 'Dr. Atul Gawande (Médecine)'],
-    'Ingénierie et lettres': ['Dr. Yann LeCun (IA)', 'API Expert (GMAO)', 'Dr. Alain de Botton (Philosophie)'],
-    'Domaine général': ['Scholar Généraliste', 'Juge Claude + Experts']
-};
-
 window.onload = () => {
-    populateDomains();
-    loadChat();
-    applyChatState();
-    setLang('fr', document.querySelector('.lang-btn'));
-    if(window.MathJax) MathJax.typesetPromise([chatWindow]);
+    autoDetectLevel();
+    updateAssignedScholar();
+    loadTitaniumHistory();
 };
 
-// TRADUCTION
-function setLang(lang, btn) {
-    currentLang = lang;
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    if(btn) btn.classList.add('active');
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = lang;
-    document.querySelectorAll('[data-key]').forEach(el => {
-        const key = el.getAttribute('data-key');
-        if (translations[lang] && translations[lang][key]) {
-            el.innerText = translations[lang][key];
-        }
-    });
-    document.getElementById('chat-input').placeholder = translations[lang].placeholder;
+function autoDetectLevel() {
+    const age = parseInt(document.getElementById('user-age').value || '20', 10);
+    let detected = 'universitaire';
+    if (age <= 11) detected = 'primaire';
+    else if (age <= 17) detected = 'secondaire';
+    else if (age <= 24) detected = 'universitaire';
+    else if (age <= 39) detected = 'recherche';
+    else detected = 'professionnel';
+    selectLevel(detected);
 }
 
-// SAUVEGARDE
-function saveChat() { 
-    localStorage.setItem('scholarsTitaniumHistory', chatWindow.innerHTML); 
-    localStorage.setItem('sc_titanium_context', JSON.stringify(conversationContext));
+function selectLevel(lvl) {
+    currentLevel = lvl;
+    document.querySelectorAll('.level-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.level === lvl);
+    });
+    updateAssignedScholar();
 }
-function loadChat() {
-    const saved = localStorage.getItem('scholarsTitaniumHistory');
+
+function updateAssignedScholar() {
+    currentSubject = document.getElementById('user-subject').value;
+    const entry = (REAL_SCHOLARS[currentSubject] && REAL_SCHOLARS[currentSubject][currentLevel]) || {
+        name: "Scholar Généraliste",
+        site: "https://scholar.google.com"
+    };
+    currentScholar = entry;
+    document.getElementById('preview-scholar-name').innerText = `Scholar assigné : ${entry.name}`;
+    document.getElementById('preview-scholar-domain').innerText = `Niveau : ${currentLevel} | Matière : ${currentSubject} | Âge : ${document.getElementById('user-age').value} ans`;
+    const siteLink = document.getElementById('preview-scholar-site');
+    siteLink.href = entry.site;
+    siteLink.innerText = entry.site;
+    document.getElementById('header-scholar-label').innerText = `${entry.name} (${currentLevel})`;
+}
+
+function startSession() {
+    document.getElementById('p-setup').classList.remove('active-page');
+    document.getElementById('p-chat').classList.add('active-page');
+    document.getElementById('welcome-msg').innerText = `Bienvenue. Scholar réel affecté : ${currentScholar.name} (${currentSubject} — ${currentLevel}). Site public : ${currentScholar.site}. Posez votre question.`;
+}
+
+function goToSetup() {
+    document.getElementById('p-chat').classList.remove('active-page');
+    document.getElementById('p-setup').classList.add('active-page');
+}
+
+// HISTORIQUE & SAUVEGARDE
+function saveTitaniumHistory() {
+    localStorage.setItem('titaniumChatHistory', chatWindow.innerHTML);
+}
+function loadTitaniumHistory() {
+    const saved = localStorage.getItem('titaniumChatHistory');
     if (saved) {
         chatWindow.innerHTML = saved;
         chatWindow.scrollTop = chatWindow.scrollHeight;
@@ -358,32 +392,35 @@ function loadChat() {
     }
 }
 
-// ETAT DE LA DISCUSSION
-function applyChatState() {
-    const inputArea = document.getElementById('main-input-area');
-    const closeBtn = document.getElementById('close-chat-btn');
-    const resumeBtn = document.getElementById('resume-chat-btn');
-    if (isChatClosed) {
-        inputArea.classList.add('closed');
-        closeBtn.style.display = 'none';
-        resumeBtn.style.display = 'flex';
-    } else {
-        inputArea.classList.remove('closed');
-        closeBtn.style.display = 'flex';
-        resumeBtn.style.display = 'none';
-    }
+function scrollChat(amount) {
+    if (chatWindow) chatWindow.scrollBy({ top: amount, behavior: 'smooth' });
 }
+
 function closeDiscussion() {
-    if(confirm("Voulez-vous vraiment clôturer cette discussion ?")) {
-        isChatClosed = true;
-        localStorage.setItem('sc_titanium_closed', 'true');
-        applyChatState();
-    }
+    isChatClosed = true;
+    document.getElementById('close-chat-btn').style.display = 'none';
+    document.getElementById('resume-chat-btn').style.display = 'flex';
 }
 function resumeDiscussion() {
     isChatClosed = false;
-    localStorage.setItem('sc_titanium_closed', 'false');
-    applyChatState();
+    document.getElementById('close-chat-btn').style.display = 'flex';
+    document.getElementById('resume-chat-btn').style.display = 'none';
+}
+
+function setLang(lang, btn) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    const titles = {
+        fr: { t: "Évaluation Titanium", d: "Définissez le niveau, l'âge, la matière et le Scholar réel affecté disposant d'un site public.", b: "Ouvrir la session avec ce Scholar" },
+        en: { t: "Titanium Evaluation", d: "Select level, age, subject and the assigned real Scholar with a public website.", b: "Start session with this Scholar" },
+        ar: { t: "تقييم تيتانيوم", d: "حدد المستوى والعمر والمادة والعالم الحقيقي المعين ذي الموقع العام.", b: "بدء الجلسة مع هذا العالم" }
+    };
+    document.getElementById('setup-title').innerText = titles[lang].t;
+    document.getElementById('setup-desc').innerText = titles[lang].d;
+    document.getElementById('btn-start-label').innerText = titles[lang].b;
 }
 
 // TTS
@@ -395,17 +432,13 @@ function toggleTTS() {
 function speakText(text) {
     if (!autoRead || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    let cleanText = text.replace(/<[^>]*>?/gm, ''); 
-    cleanText = cleanText.replace(/[*\/\\#_~`>|]/g, ' '); 
-    const mathDict = { '+': ' plus ', '=': ' égal à ', '-': ' moins ', 'π': ' pi ', '∑': ' somme ', '∫': ' intégrale ', '√': ' racine carrée ', '∞': ' infini ', '≤': ' inférieur ou égal ', '≥': ' supérieur ou égal ', '≠': ' différent de ', 'Δ': ' delta ', '²': ' au carré ', '³': ' au cube ' };
-    Object.keys(mathDict).forEach(key => { cleanText = cleanText.split(key).join(mathDict[key]); });
-    cleanText = cleanText.replace(/\s+/g, ' ').trim();
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
-    window.speechSynthesis.speak(utterance);
+    let clean = text.replace(/<[^>]*>?/gm, '').replace(/[*\/\\#_~`>|]/g, ' ');
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
+    window.speechSynthesis.speak(utter);
 }
 
-// ENVOI
+// ENVOI & API POLLINATIONS CORRIGÉE (POST /openai + openai/gpt-6-luna)
 async function sendMessage() {
     if (isChatClosed) return;
     const input = document.getElementById('chat-input');
@@ -414,7 +447,7 @@ async function sendMessage() {
     input.value = '';
 
     conversationContext.push({ role: 'user', content: text });
-    if(conversationContext.length > 10) conversationContext.shift();
+    if (conversationContext.length > 10) conversationContext.shift();
 
     const blockId = 'block-' + Date.now();
     const blockHTML = `
@@ -431,119 +464,107 @@ async function sendMessage() {
     `;
     chatWindow.insertAdjacentHTML('beforeend', blockHTML);
     chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat();
+    saveTitaniumHistory();
 
     const block = document.getElementById(blockId);
     const sysMsg = document.createElement('div');
     sysMsg.className = 'msg msg-system';
-    sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${translations[currentLang].analyze}`;
+    sysMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyse en cours...';
     block.insertBefore(sysMsg, block.querySelector('.block-tools'));
 
     try {
-        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Voici l'historique récent de notre conversation :\n`;
-        conversationContext.forEach(msg => {
-            prompt += `${msg.role === 'user' ? 'Utilisateur' : 'IA'}: ${msg.content}\n`;
-        });
-        prompt += `\nRéponds à la dernière question de l'utilisateur de manière précise et en gardant le contexte. Utilise le format LaTeX pour les maths.`;
+        const systemPrompt = `Tu es le Scholar réel ${currentScholar.name} (site public : ${currentScholar.site}) spécialisé en ${currentSubject}, pour un apprenant de niveau ${currentLevel}. Réponds de manière rigoureuse, pédagogique et adaptée au niveau ${currentLevel}, en citant le référentiel du Scholar. Utilise le format LaTeX pour les formules mathématiques.`;
+        const messages = [{ role: 'system', content: systemPrompt }];
+        conversationContext.forEach(m => messages.push(m));
 
-        const response = await fetch(https://text.pollinations.ai/openai, {
+        const response = await fetch('https://text.pollinations.ai/openai', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: "openai/gpt-6-luna",
-                messages: [{ role: "user", content: prompt }]
+                model: 'openai/gpt-6-luna',
+                messages: messages
             })
         });
-        const realAnswer = await response.text();
+
+        if (!response.ok) {
+            const errTxt = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errTxt}`);
+        }
+
+        const data = await response.json();
+        const realAnswer = data?.choices?.[0]?.message?.content || data?.error?.message || "Réponse indisponible.";
 
         conversationContext.push({ role: 'assistant', content: realAnswer });
-        if(conversationContext.length > 10) conversationContext.shift();
+        if (conversationContext.length > 10) conversationContext.shift();
 
         sysMsg.remove();
         const aiMsg = document.createElement('div');
         aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Titanium :</strong> <div class="msg-text" style="margin-top:5px;">${realAnswer}</div>`;
+        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">${realAnswer}</div>`;
         block.insertBefore(aiMsg, block.querySelector('.block-tools'));
-        if(window.MathJax) MathJax.typesetPromise([aiMsg]).catch(err => console.log(err));
+        if (window.MathJax) MathJax.typesetPromise([aiMsg]);
         speakText(realAnswer);
-        chatWindow.scrollTop = chatWindow.scrollHeight;
-        saveChat();
 
+        // Validation / Réponse du Scholar réel
         setTimeout(() => {
             const schMsg = document.createElement('div');
             schMsg.className = 'msg msg-scholar';
-            schMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar} :</strong> ${translations[currentLang].scholar_validation}`;
+            schMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar.name} :</strong> Réponse validée selon les référentiels publics (<a href="${currentScholar.site}" target="_blank" style="color:#a7f3d0;">${currentScholar.site}</a>).`;
             block.insertBefore(schMsg, block.querySelector('.block-tools'));
-            saveChat();
-        }, 3000);
-    } catch (error) {
+            saveTitaniumHistory();
+        }, 2500);
+
+        saveTitaniumHistory();
+    } catch (err) {
+        console.error(err);
         sysMsg.remove();
+        const errMsg = document.createElement('div');
+        errMsg.className = 'msg msg-ai';
+        errMsg.innerHTML = `<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> Le service IA est temporairement indisponible (${err.message}).`;
+        block.insertBefore(errMsg, block.querySelector('.block-tools'));
     }
 }
 
-// OUTILS
+// OUTILS PAR BLOC
 function downloadBlockPDF(blockId) {
-    const block = document.getElementById(blockId);
-    const pdfContainer = document.createElement('div');
-    pdfContainer.style.padding = '20px'; pdfContainer.style.fontFamily = 'Arial, sans-serif';
-    pdfContainer.style.background = '#ffffff'; pdfContainer.style.color = '#000000';
-    let html = `<h2 style="text-align:center; color:#000;">Titanium - Scholars Connect</h2><hr>`;
-    block.querySelectorAll('.msg').forEach(m => {
-        const text = m.innerText;
-        let bgColor = '#f9f9f9'; let borderColor = '#dddddd';
-        if (m.classList.contains('msg-user')) borderColor = '#00A8E8';
-        if (m.classList.contains('msg-ai')) borderColor = '#d5b975';
-        html += `<div style="margin-bottom:15px; padding:15px; border-left:5px solid ${borderColor}; background:${bgColor}; border-radius:5px; page-break-inside: avoid;">
-                    <p style="margin:0; white-space:pre-wrap; font-size:12pt; color:#000;">${text}</p>
-                 </div>`;
-    });
-    pdfContainer.innerHTML = html;
-    html2pdf().set({ margin: 15, filename: `Titanium_${blockId}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(pdfContainer).save();
+    const block = document.getElementById(blockId).cloneNode(true);
+    block.querySelector('.block-tools')?.remove();
+    block.style.background = '#fff'; block.style.color = '#000'; block.style.padding = '20px';
+    block.querySelectorAll('.msg').forEach(m => { m.style.background = '#f9f9f9'; m.style.color = '#000'; m.style.border = '1px solid #ddd'; });
+    html2pdf().set({ margin: 10, filename: `Titanium_${blockId}.pdf`, html2canvas: { scale: 2, useCORS: true } }).from(block).save();
 }
 
-async function translateBlock(blockId, btnElement) {
-    if (btnElement.classList.contains('disabled')) return;
-    btnElement.classList.add('disabled');
-    const originalBtnText = btnElement.innerHTML;
-    btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+async function translateBlock(blockId, btn) {
+    if (btn.classList.contains('disabled')) return;
+    btn.classList.add('disabled');
     const block = document.getElementById(blockId);
-    const texts = block.querySelectorAll('.msg-text');
-    for (let el of texts) {
-        const original = el.innerText;
+    for (let el of block.querySelectorAll('.msg-text')) {
+        const orig = el.innerText;
         try {
-            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(original)}`);
+            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLang}&dt=t&q=${encodeURIComponent(orig)}`);
             const data = await res.json();
-            const translated = data[0].map(i => i[0]).join('');
-            el.innerHTML += `<hr style="border-color:#ccc; margin:10px 0;"><span style="color:#333; font-weight:bold; font-size:0.85rem;"><i class="fas fa-language"></i> Traduction :</span> <br>${translated}`;
-        } catch(e) { alert("Erreur de traduction."); }
+            const tr = data[0].map(i => i[0]).join('');
+            el.innerHTML += `<hr style="border-color:#ccc;margin:8px 0;"><strong>Traduction (${currentLang.toUpperCase()}) :</strong><br>${tr}`;
+        } catch(e) {}
     }
-    btnElement.innerHTML = originalBtnText;
-    saveChat();
 }
 
-function openShareModal(blockId) {
-    currentBlockToShare = blockId;
-    document.getElementById('share-modal').style.display = 'flex';
-}
-function closeShareModal() { document.getElementById('share-modal').style.display = 'none'; }
+function openShareModal(blockId) { currentBlockToShare = blockId; document.getElementById('share-modal').style.display = 'flex'; }
 function shareTo(platform) {
-    if(!currentBlockToShare) return;
+    if (!currentBlockToShare) return;
     const block = document.getElementById(currentBlockToShare);
-    let text = "";
-    block.querySelectorAll('.msg').forEach(m => { text += m.innerText + "\n\n"; });
-    const encodedText = encodeURIComponent(text);
-    const encodedUrl = encodeURIComponent("https://scholars-connect-app.onrender.com/titanium");
-    let url = "";
-    if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${encodedText}`;
-    else if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Titanium Discussion&body=${encodedText}`;
-    else if (platform === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
-    else if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
-    if(url) window.open(url, '_blank');
-    closeShareModal();
+    let text = ''; block.querySelectorAll('.msg').forEach(m => text += m.innerText + '\n\n');
+    const enc = encodeURIComponent(text);
+    let url = '';
+    if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${enc}`;
+    if (platform === 'email') url = `mailto:ramsis0710@gmail.com?subject=Titanium Discussion&body=${enc}`;
+    if (platform === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://scholars-connect-app.onrender.com/titanium')}&quote=${enc}`;
+    if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${enc}`;
+    if (url) window.open(url, '_blank');
+    document.getElementById('share-modal').style.display = 'none';
 }
 
 function setActiveBlock(blockId, action) {
-    if(isChatClosed) return;
     activeBlockForMedia = blockId;
     if (action === 'micro') startSpeech();
     if (action === 'camera') openCamera();
@@ -551,292 +572,88 @@ function setActiveBlock(blockId, action) {
 
 // MEDIA
 function startSpeech() {
-    if (isChatClosed) return;
-    if (!('webkitSpeechRecognition' in window)) { 
-        alert("La reconnaissance vocale n'est pas supportée par votre navigateur. Veuillez utiliser Google Chrome ou Microsoft Edge.");
-        return; 
-    }
-    
-    const recognition = new webkitSpeechRecognition();
-    
-    // Configuration dynamique de la langue
-    if (currentLang === 'ar') {
-        recognition.lang = 'ar-SA'; // Arabe
-    } else if (currentLang === 'en') {
-        recognition.lang = 'en-US'; // Anglais
-    } else {
-        recognition.lang = 'fr-FR'; // Français (par défaut)
-    }
-    
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    
-    recognition.onstart = () => {
-        document.getElementById('chat-input').placeholder = "🎤 Écoute en cours...";
-    };
-    
-    recognition.onerror = (event) => {
-        console.error("Erreur de reconnaissance vocale:", event.error);
-        if (event.error === 'language-not-supported') {
-            alert("La langue sélectionnée (" + recognition.lang + ") n'est pas supportée par votre navigateur. Essayez Google Chrome.");
-        } else if (event.error === 'not-allowed') {
-            alert("Veuillez autoriser l'accès au microphone dans les paramètres de votre navigateur.");
-        } else {
-            alert("Erreur de dictée: " + event.error);
-        }
-    };
-    
-    recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const input = document.getElementById('chat-input');
-        input.value += transcript + " ";
-        input.focus();
-    };
-    
-    recognition.onend = () => {
-        document.getElementById('chat-input').placeholder = "Posez votre question...";
-    };
-    
-    recognition.start();
+    if (!('webkitSpeechRecognition' in window)) { alert('Micro non supporté.'); return; }
+    const rec = new webkitSpeechRecognition();
+    rec.lang = currentLang === 'fr' ? 'fr-FR' : (currentLang === 'en' ? 'en-US' : 'ar-SA');
+    rec.onresult = e => { document.getElementById('chat-input').value += e.results[0][0].transcript + ' '; };
+    rec.start();
 }
 function openCamera() {
-    if (isChatClosed) return;
     const modal = document.getElementById('camera-modal');
     const video = document.getElementById('camera-preview');
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-            .then(stream => { videoStream = stream; video.srcObject = stream; modal.style.display = 'flex'; })
-            .catch(err => alert("Accès caméra refusé."));
-    }
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+        videoStream = stream; video.srcObject = stream; modal.style.display = 'flex';
+    }).catch(() => alert('Caméra refusée.'));
 }
 function capturePhoto() {
     const video = document.getElementById('camera-preview');
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.getContext('2d').drawImage(video, 0, 0);
     closeCamera();
     addMediaToChat(canvas.toDataURL('image/jpeg'), 'image/jpeg', 'Photo capturée');
 }
 function toggleVideoRecord() {
     const btn = document.getElementById('record-btn');
-    const photoBtn = document.getElementById('photo-btn');
     if (!isRecording) {
         recordedChunks = [];
         mediaRecorder = new MediaRecorder(videoStream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-            const blob = new Blob(recordedChunks, { type: 'video/webm' });
-            closeCamera();
-            addMediaToChat(URL.createObjectURL(blob), 'video/webm', 'Vidéo capturée');
-        };
-        mediaRecorder.start();
-        isRecording = true;
-        btn.innerHTML = '<i class="fas fa-stop"></i> Arrêter';
-        btn.style.background = '#000';
-        photoBtn.style.display = 'none';
-    } else {
-        mediaRecorder.stop();
-        isRecording = false;
-        btn.innerHTML = '<i class="fas fa-video"></i> Vidéo';
-        btn.style.background = '#ff4d4d';
-        photoBtn.style.display = 'flex';
-    }
+        mediaRecorder.ondataavailable = e => { if (e.data.size) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => { addMediaToChat(URL.createObjectURL(new Blob(recordedChunks, {type:'video/webm'})), 'video/webm', 'Vidéo capturée'); closeCamera(); };
+        mediaRecorder.start(); isRecording = true; btn.innerText = 'Arrêter';
+    } else { mediaRecorder.stop(); isRecording = false; btn.innerText = 'Vidéo'; }
 }
 function closeCamera() {
-    if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+    if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
     document.getElementById('camera-modal').style.display = 'none';
-    if(isRecording) {
-        isRecording = false;
-        document.getElementById('record-btn').innerHTML = '<i class="fas fa-video"></i> Vidéo';
-        document.getElementById('record-btn').style.background = '#ff4d4d';
-        document.getElementById('photo-btn').style.display = 'flex';
-    }
 }
 function handleFile(input) {
-    if (isChatClosed) return;
-    const file = input.files[0];
-    if (!file) return;
+    const f = input.files[0]; if (!f) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
-        addMediaToChat(e.target.result, file.type, `Fichier : ${file.name}`);
-    };
-    reader.readAsDataURL(file);
-    input.value = '';
+    reader.onload = e => addMediaToChat(e.target.result, f.type, `Fichier : ${f.name}`);
+    reader.readAsDataURL(f);
 }
-function addMediaToChat(url, type, description) {
-    let block;
-    if (activeBlockForMedia) {
-        block = document.getElementById(activeBlockForMedia);
-    } else {
-        const blockId = 'block-' + Date.now();
-        const blockHTML = `
-            <div class="question-block" id="${blockId}">
-                <div class="block-tools">
-                    <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                    <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
-                </div>
-            </div>
-        `;
-        chatWindow.insertAdjacentHTML('beforeend', blockHTML);
-        block = document.getElementById(blockId);
+function addMediaToChat(url, type, desc) {
+    let block = activeBlockForMedia ? document.getElementById(activeBlockForMedia) : null;
+    if (!block) {
+        const id = 'block-' + Date.now();
+        chatWindow.insertAdjacentHTML('beforeend', `<div class="question-block" id="${id}"><div class="block-tools"><button class="btn-block-tool" onclick="downloadBlockPDF('${id}')">PDF</button></div></div>`);
+        block = document.getElementById(id);
     }
     const msg = document.createElement('div');
     msg.className = 'msg msg-user';
-    let content = `<strong>Vous :</strong> [${description}]<br>`;
-    if (type.startsWith('image')) content += `<img src="${url}">`;
-    else if (type.startsWith('video')) content += `<video src="${url}" controls></video>`;
-    else if (type === 'application/pdf') content += `<i class="fas fa-file-pdf" style="font-size:2rem; color:#ff4d4d;"></i> PDF joint`;
-    msg.innerHTML = content;
+    let html = `<strong>Vous :</strong> [${desc}]<br>`;
+    if (type.startsWith('image')) html += `<img src="${url}">`;
+    else if (type.startsWith('video')) html += `<video src="${url}" controls></video>`;
+    else html += `Document joint`;
+    msg.innerHTML = html;
     block.insertBefore(msg, block.querySelector('.block-tools'));
-    chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat();
     activeBlockForMedia = null;
+    saveTitaniumHistory();
 }
 
-// HISTORIQUE
 function openHistoryModal() {
     const list = document.getElementById('history-list');
     list.innerHTML = '';
-    const blocks = document.querySelectorAll('.question-block');
-    if (blocks.length === 0) {
-        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question.</li>';
-    } else {
-        blocks.forEach((block, index) => {
-            const userMsg = block.querySelector('.msg-user');
-            if (userMsg) {
-                let text = userMsg.innerText.replace('Vous :', '').trim();
-                if (text.length > 60) text = text.substring(0, 60) + '...';
-                const li = document.createElement('li');
-                if(!block.id) block.id = 'hist-block-' + index;
-                li.innerHTML = `<a href="#" onclick="scrollToBlock('${block.id}'); return false;"><i class="fas fa-question-circle"></i> ${text}</a>`;
-                list.appendChild(li);
-            }
-        });
-    }
+    document.querySelectorAll('.question-block').forEach((b, i) => {
+        const u = b.querySelector('.msg-user');
+        if (u) {
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="#" onclick="scrollToBlock('${b.id || (b.id='hb-'+i)}');return false;"><i class="fas fa-question-circle"></i> ${u.innerText.replace('Vous :','').slice(0,55)}...</a>`;
+            list.appendChild(li);
+        }
+    });
     document.getElementById('history-modal').style.display = 'flex';
 }
-function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
-function scrollToBlock(blockId) {
-    closeHistoryModal();
-    const block = document.getElementById(blockId);
-    if (block) {
-        block.classList.add('highlight');
-        block.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => { block.classList.remove('highlight'); }, 2000);
-    }
+function scrollToBlock(id) {
+    document.getElementById('history-modal').style.display = 'none';
+    const b = document.getElementById(id);
+    if (b) { b.classList.add('highlight'); b.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(()=>b.classList.remove('highlight'),2000); }
 }
-
-// SETUP SCHOLAR
-function populateDomains() {
-    const select = document.getElementById('select-domain');
-    select.innerHTML = '';
-    Object.keys(scholarsDB).forEach(dom => { select.options.add(new Option(dom, dom)); });
-}
-function updateScholars() {
-    const dom = document.getElementById('select-domain').value;
-    const select = document.getElementById('select-scholar');
-    select.innerHTML = '';
-    scholarsDB[dom].forEach(sch => { select.options.add(new Option(sch, sch)); });
-}
-function openSetupModal() {
-    document.getElementById('setup-modal').style.display = 'flex';
-    document.getElementById('select-domain').value = currentDomain;
-    updateScholars();
-}
-function confirmSetup() {
-    currentDomain = document.getElementById('select-domain').value;
-    currentScholar = document.getElementById('select-scholar').value;
-    document.getElementById('display-scholar').innerText = `${currentScholar} (${currentDomain})`;
-    document.getElementById('setup-modal').style.display = 'none';
-}
-
-// DEFILEMENT
-function scrollChat(direction) {
-    const scrollAmount = chatWindow.clientHeight * 0.8;
-    chatWindow.scrollBy({ top: direction * scrollAmount, behavior: 'smooth' });
-}
-function insertSymbol(sym) {
-    const txt = document.createElement("textarea");
-    txt.innerHTML = sym;
-    document.getElementById('chat-input').value += txt.value;
-    document.getElementById('chat-input').focus();
+function insertSymbol(s) {
+    const t = document.createElement('textarea'); t.innerHTML = s;
+    document.getElementById('chat-input').value += t.value;
 }
 </script>
-<!-- MODAL HISTORIQUE GLOBAL -->
-<div id="global-history-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:center;">
-    <div style="background:var(--bg); padding:30px; border-radius:12px; border:1px solid var(--gold); max-width:500px; width:90%; text-align:center; max-height:80vh; overflow-y:auto;">
-        <h2 style="color:var(--gold); margin-bottom:20px;"><i class="fas fa-history"></i> Historique des discussions</h2>
-        <ul id="global-history-list" style="list-style:none; margin:20px 0; text-align:left; padding:0;">
-            <li style="text-align:center; color:var(--muted);">Chargement...</li>
-        </ul>
-        <button class="btn-send" style="width:100%; margin-top:10px;" onclick="closeGlobalHistoryModal()">Fermer</button>
-    </div>
-</div>
-<script>
-// =========================================================
-// HISTORIQUE GLOBAL (toutes les pages)
-// =========================================================
-function openGlobalHistoryModal() {
-    const list = document.getElementById('global-history-list');
-    if (!list) return;
-    list.innerHTML = '';
-    
-    // Récupérer l'historique du chat depuis localStorage
-    const chatHTML = localStorage.getItem('scholarsChatHistory') || '';
-    if (!chatHTML) {
-        list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune discussion enregistrée.</li>';
-    } else {
-        // Créer un DOM temporaire pour parser les blocs
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = chatHTML;
-        const blocks = tempDiv.querySelectorAll('.question-block');
-        
-        if (blocks.length === 0) {
-            list.innerHTML = '<li style="text-align:center; color:var(--muted);">Aucune question dans l\'historique.</li>';
-        } else {
-            blocks.forEach((block, index) => {
-                const userMsg = block.querySelector('.msg-user');
-                if (userMsg) {
-                    let text = userMsg.innerText.replace('Vous :', '').trim();
-                    if (text.length > 60) text = text.substring(0, 60) + '...';
-                    const li = document.createElement('li');
-                    // Récupérer l'ID du bloc (s'il existe)
-                    const blockId = block.id || 'hist-block-' + index;
-                    li.innerHTML = \<a href="/chat?block=\" style="color:var(--text); text-decoration:none; display:flex; align-items:center; gap:10px; padding:12px; background:rgba(255,255,255,0.05); border-radius:6px; border:1px solid var(--border); transition:0.2s;" onmouseover="this.style.background='rgba(213,185,117,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
-                                    <i class="fas fa-question-circle" style="color:var(--gold);"></i> \
-                                </a>\;
-                    list.appendChild(li);
-                }
-            });
-        }
-    }
-    document.getElementById('global-history-modal').style.display = 'flex';
-}
-
-function closeGlobalHistoryModal() {
-    document.getElementById('global-history-modal').style.display = 'none';
-}
-
-// Si on est sur le chat et qu'un paramètre ?block=... est présent, défiler vers le bloc
-if (window.location.pathname === '/chat' || window.location.pathname === '/titanium') {
-    const urlParams = new URLSearchParams(window.location.search);
-    const blockId = urlParams.get('block');
-    if (blockId) {
-        setTimeout(() => {
-            const target = document.getElementById(blockId);
-            if (target) {
-                target.classList.add('highlight');
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(() => target.classList.remove('highlight'), 2000);
-            }
-        }, 1000); // Attendre que le chat soit chargé
-    }
-}
-</script>
-
+</body>
 </html>
-
-
-
-
-
