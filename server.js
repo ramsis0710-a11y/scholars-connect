@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 const express  = require("express");
 const cors     = require("cors");
 const mongoose = require("mongoose");
@@ -18,13 +18,6 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
 
 // === AJOUT : GESTIONNAIRE D'ERREURS GLOBAL (Pour voir les vrais crashs) ===
-
-// --- ROUTE TITANIUM (PLACÉE AVANT LE 404) ---
-app.get('/titanium', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'titanium.html'));
-});
-// --------------------------------------------
-
 app.use((err, req, res, next) => {
     console.error("\n=== ERREUR 500 DETECTEE ===");
     console.error(err.stack || err);
@@ -102,7 +95,7 @@ app.get(Object.keys(BRAND_PAGES), (req, res, next) => {
     });
 });
 // === FIN BRAND v1.2 ===
-app.use(express.static('public', { extensions: ['html'] }));
+app.use(express.static("public"));
 app.use("/uploads", express.static("uploads"));
 
 let mongoReady = false;
@@ -240,7 +233,7 @@ STYLE ET TON : Sois CHALEUREUX et encourageant. Phrases courtes et naturelles. T
     let finalPrompt = prompt;
     const ragMatch = prompt.match(/\[EXTRAITS\]([\s\S]*?)\[FIN EXTRAITS\]/);
     if (ragMatch) {
-        system += `\n\nINSTRUCTION CRITIQUE : Tu dois rÃƒÂ©pondre en te basant EXCLUSIVEMENT sur les extraits de documents fournis ci-dessous.\n\nCONTEXTE :\n${ragMatch[1]}`;
+        system += `\n\nINSTRUCTION CRITIQUE : Tu dois rÃ©pondre en te basant EXCLUSIVEMENT sur les extraits de documents fournis ci-dessous.\n\nCONTEXTE :\n${ragMatch[1]}`;
         finalPrompt = prompt.replace(/\[EXTRAITS\][\s\S]*?\[FIN EXTRAITS\]/, '').trim();
     }
 
@@ -254,7 +247,7 @@ STYLE ET TON : Sois CHALEUREUX et encourageant. Phrases courtes et naturelles. T
     }
     messages.push({ role: "user", content: finalPrompt });
 
-    // --- CASCADE 1 : OpenRouter (si crÃƒÂ©dits suffisants) ---
+    // --- CASCADE 1 : OpenRouter (si crÃ©dits suffisants) ---
     if (OPENROUTER_API_KEY) {
         try {
             const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -286,7 +279,7 @@ STYLE ET TON : Sois CHALEUREUX et encourageant. Phrases courtes et naturelles. T
     } catch (e) { console.warn('[askAI] Gemini KO :', e.message); }
 
     // --- CASCADE 4 : Fallback Final ---
-    return "[Service temporairement indisponible] Tous les fournisseurs IA sont en panne. Veuillez vÃƒÂ©rifier vos clÃƒÂ©s API sur Render.";
+    return "[Service temporairement indisponible] Tous les fournisseurs IA sont en panne. Veuillez vÃ©rifier vos clÃ©s API sur Render.";
 }
 
 app.get("/api/health", (req, res) => res.json({ ok: true, mongo: mongoReady, ai: !!OPENROUTER_API_KEY }));
@@ -355,7 +348,7 @@ app.get("/api/history", requireAuth, async (req, res) => {
 // ============================================================
 function requireAdmin(req, res, next) {
     if (req.user && req.user.role === 'admin') return next();
-    return res.status(403).json({ error: "AccÃƒÂ¨s rÃƒÂ©servÃƒÂ© ÃƒÂ  l'administrateur." });
+    return res.status(403).json({ error: "AccÃ¨s rÃ©servÃ© Ã  l'administrateur." });
 }
 app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
     try {
@@ -405,25 +398,9 @@ app.use((err, req, res, next) => {
 });
 // ==============================================
 
-require('./routes/media')(app);
-
-
-
-// --- ROUTE HUB (AJOUTÉE AUTOMATIQUEMENT) ---
-// --- REDIRECTION DE LA RACINE VERS /hub ---
-app.get('/', (req, res) => { res.redirect('/hub'); });
-// ------------------------------------------
-
-app.get('/hub', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'hub.html'));
-});
-// --------------------------------------------
-
 app.listen(PORT, HOST, () => {
         console.log(`Scholars Connect V2 - PORT ${PORT}`);
     });
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
-
-
