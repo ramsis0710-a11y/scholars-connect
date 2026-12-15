@@ -350,7 +350,14 @@ async function sendMessage() {
         });
         prompt += `\nRéponds à la dernière question de l'utilisateur de manière précise et en gardant le contexte. Utilise le format LaTeX pour les maths.`;
 
-        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+        const response = await fetch(https://text.pollinations.ai/openai, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: "openai/gpt-6-luna",
+                messages: [{ role: "user", content: prompt }]
+            })
+        });
         const realAnswer = await response.text();
 
         conversationContext.push({ role: 'assistant', content: realAnswer });
@@ -617,3 +624,4 @@ function insertSymbol(sym) {
 </script>
 </body>
 </html>
+
