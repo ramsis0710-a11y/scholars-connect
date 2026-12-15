@@ -310,79 +310,66 @@ function speakText(text) {
 }
 
 // ENVOI ET BLOCS
-async function sendMessage() {
-    if (isChatClosed) return;
-    const input = document.getElementById('chat-input');
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-
-    conversationContext.push({ role: 'user', content: text });
-    if(conversationContext.length > 10) conversationContext.shift();
-
-    const blockId = 'block-' + Date.now();
-    const blockHTML = `
-        <div class="question-block" id="${blockId}">
-            <div class="msg msg-user"><strong>Vous :</strong> ${text}</div>
-            <div class="block-tools">
-                <button class="btn-block-tool" onclick="downloadBlockPDF('${blockId}')"><i class="fas fa-file-pdf"></i> PDF</button>
-                <button class="btn-block-tool" onclick="translateBlock('${blockId}', this)"><i class="fas fa-language"></i> Traduire</button>
-                <button class="btn-block-tool" onclick="openShareModal('${blockId}')"><i class="fas fa-share-alt"></i> Partager</button>
-                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'micro')"><i class="fas fa-microphone"></i> Micro</button>
-                <button class="btn-block-tool" onclick="setActiveBlock('${blockId}', 'camera')"><i class="fas fa-camera"></i> Caméra</button>
-            </div>
-        </div>
-    `;
-    chatWindow.insertAdjacentHTML('beforeend', blockHTML);
-    chatWindow.scrollTop = chatWindow.scrollHeight;
-    saveChat();
-
-    const block = document.getElementById(blockId);
-    const sysMsg = document.createElement('div');
-    sysMsg.className = 'msg msg-system';
-    sysMsg.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Analyse en cours...`;
-    block.insertBefore(sysMsg, block.querySelector('.block-tools'));
-
-    try {
-        let prompt = `Tu es un expert dans le domaine "${currentDomain}". Voici l'historique récent de notre conversation :\n`;
-        conversationContext.forEach(msg => {
-            prompt += `${msg.role === 'user' ? 'Utilisateur' : 'IA'}: ${msg.content}\n`;
-        });
-        prompt += `\nRéponds à la dernière question de l'utilisateur de manière précise et en gardant le contexte. Utilise le format LaTeX pour les maths.`;
-
-        const response = await fetch(https://text.pollinations.ai/openai, {
+// =========================================================
+// FONCTION callAI : Essaie plusieurs endpoints gratuits
+// =========================================================
+async function callAI(messages) {
+    const endpoints = [
+        // 1) Nouvel endpoint Pollinations (anonyme, openai-fast)
+        {
+            url: 'https://gen.pollinations.ai/v1/chat/completions',
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                model: "openai-fast",
-                messages: [{ role: "user", content: prompt }]
-            })
-        });
-        const realAnswer = await response.text();
+            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+        },
+        // 2) Fallback Hack Club AI (gratuit, sans clé)
+        {
+            url: 'https://ai.hackclub.com/chat/completions',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: messages })
+        },
+        // 3) Dernier recours : ancien GET Classic (si encore disponible)
+        {
+            url: `https://text.pollinations.ai/${encodeURIComponent(messages[messages.length - 1].content)}`,
+            method: 'GET'
+        }
+    ];
+
+    for (const ep of endpoints) {
+        try {
+        const messages = [{ role: 'system', content: 'Tu es un expert académique. Réponds de manière précise et pédagogique.' }];
+        conversationContext.forEach(m => messages.push(m));
+        messages.push({ role: 'user', content: prompt });
+
+        const realAnswer = await callAI(messages);
 
         conversationContext.push({ role: 'assistant', content: realAnswer });
-        if(conversationContext.length > 10) conversationContext.shift();
+        if (conversationContext.length > 10) conversationContext.shift();
 
         sysMsg.remove();
         const aiMsg = document.createElement('div');
         aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = `<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong> <div class="msg-text" style="margin-top:5px;">${realAnswer}</div>`;
+        aiMsg.innerHTML = \<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">\</div>\;
         block.insertBefore(aiMsg, block.querySelector('.block-tools'));
-        
-        if(window.MathJax) MathJax.typesetPromise([aiMsg]).catch(err => console.log(err));
+
+        if (window.MathJax) MathJax.typesetPromise([aiMsg]);
         speakText(realAnswer);
-        chatWindow.scrollTop = chatWindow.scrollHeight;
         saveChat();
 
         setTimeout(() => {
             const schMsg = document.createElement('div');
             schMsg.className = 'msg msg-scholar';
-            schMsg.innerHTML = `<strong><i class="fas fa-user-graduate"></i> ${currentScholar} :</strong> J'ai vérifié la réponse.`;
+            schMsg.innerHTML = \<strong><i class="fas fa-user-graduate"></i> \ :</strong> J'ai vérifié la réponse.\;
             block.insertBefore(schMsg, block.querySelector('.block-tools'));
             saveChat();
         }, 3000);
     } catch (error) {
         sysMsg.remove();
+        const errMsg = document.createElement('div');
+        errMsg.className = 'msg msg-ai';
+        errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> Le service IA est temporairement indisponible. Veuillez réessayer.';
+        block.insertBefore(errMsg, block.querySelector('.block-tools'));
     }
 }
 
@@ -624,5 +611,6 @@ function insertSymbol(sym) {
 </script>
 </body>
 </html>
+
 
 

@@ -439,6 +439,50 @@ function speakText(text) {
 }
 
 // ENVOI & API POLLINATIONS CORRIGÉE (POST /openai + openai-fast)
+// =========================================================
+// FONCTION callAI : Essaie plusieurs endpoints gratuits
+// =========================================================
+async function callAI(messages) {
+    const endpoints = [
+        // 1) Nouvel endpoint Pollinations (anonyme, openai-fast)
+        {
+            url: 'https://gen.pollinations.ai/v1/chat/completions',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+        },
+        // 2) Fallback Hack Club AI (gratuit, sans clé)
+        {
+            url: 'https://ai.hackclub.com/chat/completions',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: messages })
+        },
+        // 3) Dernier recours : ancien GET Classic (si encore disponible)
+        {
+            url: `https://text.pollinations.ai/${encodeURIComponent(messages[messages.length - 1].content)}`,
+            method: 'GET'
+        }
+    ];
+
+    for (const ep of endpoints) {
+        try {
+            const resp = await fetch(ep.url, {
+                method: ep.method,
+                headers: ep.headers,
+                body: ep.body
+            });
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            const answer = data?.choices?.[0]?.message?.content || data?.error?.message || '';
+            if (answer && answer.trim()) return answer;
+        } catch (e) {
+            console.warn('Endpoint échoué:', ep.url, e);
+        }
+    }
+    throw new Error('Tous les endpoints IA ont échoué. Vérifiez votre connexion.');
+}
+
 async function sendMessage() {
     if (isChatClosed) return;
     const input = document.getElementById('chat-input');
@@ -651,5 +695,6 @@ function insertSymbol(s) {
 </script>
 </body>
 </html>
+
 
 
