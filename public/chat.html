@@ -354,7 +354,7 @@ async function sendMessage() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: "openai/gpt-6-luna",
+                model: "openai-fast",
                 messages: [{ role: "user", content: prompt }]
             })
         });
@@ -624,4 +624,5 @@ function insertSymbol(sym) {
 </script>
 </body>
 </html>
+
 

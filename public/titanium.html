@@ -438,7 +438,7 @@ function speakText(text) {
     window.speechSynthesis.speak(utter);
 }
 
-// ENVOI & API POLLINATIONS CORRIGÉE (POST /openai + openai/gpt-6-luna)
+// ENVOI & API POLLINATIONS CORRIGÉE (POST /openai + openai-fast)
 async function sendMessage() {
     if (isChatClosed) return;
     const input = document.getElementById('chat-input');
@@ -481,7 +481,7 @@ async function sendMessage() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: 'openai/gpt-6-luna',
+                model: 'openai-fast',
                 messages: messages
             })
         });
@@ -657,3 +657,4 @@ function insertSymbol(s) {
 </script>
 </body>
 </html>
+
