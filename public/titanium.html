@@ -292,6 +292,7 @@ let activeBlockForMedia = null;
 let currentBlockToShare = null;
 let videoStream = null, mediaRecorder = null, recordedChunks = [], isRecording = false;
 
+autoDetectLevel();
 document.addEventListener('DOMContentLoaded', function() {
     autoDetectLevel();
     updateAssignedScholar();
@@ -729,3 +730,4 @@ window.insertSymbol = insertSymbol;
 </script>
 </body>
 </html>
+

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -73,7 +73,7 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
     <link rel="apple-touch-icon" sizes="192x192" href="/logo-mba.png">
 </head>
 <body>
-<!-- SC_AUTH_GUARD : VÃ©rification de session et rÃ´le -->
+<!-- SC_AUTH_GUARD : Vérification de session et rôle -->
 <script>
 (function() {
     var token = localStorage.getItem('token');
@@ -85,7 +85,7 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
         .then(r => {
             if (r.status === 403) {
                 localStorage.removeItem('token');
-                alert('Votre compte a Ã©tÃ© bloquÃ© par l\'administrateur.');
+                alert('Votre compte a été bloqué par l\'administrateur.');
                 window.location.replace('/login');
             } else if (!r.ok) {
                 localStorage.removeItem('token');
@@ -103,7 +103,7 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
                         var a = document.createElement('a');
                         a.id = 'adminBtn';
                         a.href = '/admin';
-                        a.textContent = 'âš™ï¸ Admin';
+                        a.textContent = '⚙️ Admin';
                         a.style.cssText = 'background:#D4AF37;color:#0a2540;padding:8px 12px;border-radius:6px;font-weight:700;text-decoration:none;font-size:13px;margin-right:10px;';
                         topbar.insertBefore(a, topbar.firstChild);
                     }
@@ -122,8 +122,8 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
         </div>
     </div>
     <div class="user">
-        <span id="userLabel">Non connectÃ©</span>
-        <button id="btnLogout" onclick="logout()">DÃ©connexion</button>
+        <span id="userLabel">Non connecté</span>
+        <button id="btnLogout" onclick="logout()">Déconnexion</button>
     </div>
 </div>
 
@@ -134,13 +134,13 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
             <button class="tab active" data-tab="chat">Chat</button>
             <button class="tab" data-tab="analyze">Analyser un document</button>
             <button class="tab" data-tab="excel">Excel (liste de WO)</button>
-            <button class="tab" data-tab="qp">GÃ©nÃ©rer un Plan QualitÃ©</button>
+            <button class="tab" data-tab="qp">Générer un Plan Qualité</button>
         </div>
 
         <!-- Panneau Chat -->
         <div class="panel active" id="panel-chat">
             <div class="chat-messages" id="chatMessages">
-                <div class="msg bot">Bonjour ! Posez-moi n'importe quelle question technique, scientifique ou gÃ©nÃ©rale.</div>
+                <div class="msg bot">Bonjour ! Posez-moi n'importe quelle question technique, scientifique ou générale.</div>
             </div>
         </div>
 
@@ -154,23 +154,23 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
                     <button class="opt-btn" data-mode="file">PDF / DOCX</button>
                 </div>
                 <div id="mode-text">
-                    <label>Colle le contenu Ã  analyser (max 20 000 caractÃ¨res) :</label>
+                    <label>Colle le contenu à analyser (max 20 000 caractères) :</label>
                     <textarea id="analyzeText" placeholder="Colle ici le contenu du document..."></textarea>
                 </div>
                 <div id="mode-url" class="hidden">
-                    <label>URL du document Ã  analyser :</label>
+                    <label>URL du document à analyser :</label>
                     <input type="url" id="analyzeUrl" placeholder="https://exemple.com/document.pdf">
                 </div>
                 <div id="mode-file" class="hidden">
                     <label>Choisir un fichier PDF ou DOCX :</label>
                     <div class="zone" id="fileZone">
-                        <div style="font-size:24px;">ðŸ“Ž</div>
+                        <div style="font-size:24px;">📎</div>
                         <div>Cliquez ou glissez un fichier ici</div>
                         <input type="file" id="analyzeFile" accept=".pdf,.docx,.txt,.doc">
                     </div>
                 </div>
-                <label>Question spÃ©cifique (optionnel) :</label>
-                <input type="text" id="analyzeQuestion" placeholder="Ex: Quelles sont les tolÃ©rances du seal bore API 14L ?">
+                <label>Question spécifique (optionnel) :</label>
+                <input type="text" id="analyzeQuestion" placeholder="Ex: Quelles sont les tolérances du seal bore API 14L ?">
                 <button class="btn-primary" id="btnAnalyze" type="button">Analyser</button>
                 <div class="result" id="analyzeResult"></div>
             </div>
@@ -182,14 +182,14 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
                 <h3>Charger un fichier Excel (liste de Work Orders)</h3>
                 <label>Fichier Excel / CSV / TSV :</label>
                 <div class="zone" id="excelZone" style="padding:30px;">
-                    <div style="font-size:32px;">ðŸ“Š</div>
+                    <div style="font-size:32px;">📊</div>
                     <div style="margin-top:6px;">Cliquez ou glissez votre fichier Excel ici</div>
                     <div style="margin-top:4px;font-size:11px;color:#9ca3af;">.xlsx, .csv, .tsv, .tab</div>
                     <input type="file" id="excelFile" accept=".csv,.tsv,.txt,.tab,.xlsx,.xls">
                 </div>
                 <label>Ou coller directement depuis Excel (Ctrl+C / Ctrl+V) :</label>
                 <textarea id="excelText" placeholder="Collez ici votre tableau Excel..."></textarea>
-                <button class="btn-primary btn-green" id="btnExcel" type="button">GÃ©nÃ©rer les QP depuis Excel</button>
+                <button class="btn-primary btn-green" id="btnExcel" type="button">Générer les QP depuis Excel</button>
                 <div class="result" id="excelResult"></div>
             </div>
         </div>
@@ -197,20 +197,20 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
         <!-- Panneau QP -->
         <div class="panel" id="panel-qp">
             <div class="card">
-                <h3>GÃ©nÃ©rer un Plan QualitÃ©</h3>
+                <h3>Générer un Plan Qualité</h3>
                 <label>Fichier Excel / CSV / TSV :</label>
                 <div class="zone" id="qpExcelZone">
-                    <div style="font-size:24px;">ðŸ“Š</div>
+                    <div style="font-size:24px;">📊</div>
                     <div>Cliquez ou glissez un fichier Excel</div>
                     <input type="file" id="qpExcelFile" accept=".csv,.tsv,.txt,.tab">
                 </div>
                 <label>Ou fichier PDF (ARC) :</label>
                 <div class="zone" id="qpPdfZone">
-                    <div style="font-size:24px;">ðŸ“„</div>
+                    <div style="font-size:24px;">📄</div>
                     <div>Cliquez ou glissez un PDF</div>
                     <input type="file" id="qpPdfFile" accept=".pdf">
                 </div>
-                <button class="btn-primary" id="btnQP" type="button">GÃ©nÃ©rer le QP</button>
+                <button class="btn-primary" id="btnQP" type="button">Générer le QP</button>
                 <div class="result" id="qpResult"></div>
             </div>
         </div>
@@ -218,14 +218,14 @@ textarea { min-height: 100px; resize: vertical; font-family: monospace; }
         <!-- Barre de saisie (toujours visible) -->
         <div class="input-bar">
             <div class="options">
-                <span>Langue : <select id="langSelect"><option value="fr">FranÃ§ais</option><option value="ar">Arabe</option><option value="en">Anglais</option></select></span>
+                <span>Langue : <select id="langSelect"><option value="fr">Français</option><option value="ar">Arabe</option><option value="en">Anglais</option></select></span>
                 <span>Domaine : <select id="domainSelect"></select></span>
                 <label><input type="checkbox" id="voiceAuto"> Lecture vocale auto</label>
             </div>
             <div class="input-group">
-                <input type="text" id="chatInput" placeholder="Posez votre question... (dictÃ©e ou texte)">
-                <button class="mic-btn" id="micBtn" title="DictÃ©e vocale">ðŸŽ¤</button>
-                <button class="attach-btn" id="attachBtn" title="PiÃ¨ce jointe">ðŸ“„</button>
+                <input type="text" id="chatInput" placeholder="Posez votre question... (dictée ou texte)">
+                <button class="mic-btn" id="micBtn" title="Dictée vocale">🎤</button>
+                <button class="attach-btn" id="attachBtn" title="Pièce jointe">📄</button>
             </div>
             <button class="send-btn" id="btnSend" type="button">Envoyer</button>
         </div>
@@ -308,7 +308,7 @@ function loadDomains() {
 loadDomains();
 
 // ============================================================
-// GESTION DU MICRO (DICTÃ‰E VOCALE)
+// GESTION DU MICRO (DICTÉE VOCALE)
 // ============================================================
 let recognition = null;
 let isListening = false;
@@ -325,7 +325,7 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const micBtn = $('micBtn');
         if (micBtn) {
             micBtn.style.background = '#16a34a';
-            micBtn.innerHTML = 'â¹';
+            micBtn.innerHTML = '⏹';
         }
     };
 
@@ -338,7 +338,7 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     recognition.onerror = (event) => {
         console.warn('Erreur micro :', event.error);
         if (event.error === 'not-allowed') {
-            alert('Veuillez autoriser l\'accÃ¨s au microphone dans votre navigateur.');
+            alert('Veuillez autoriser l\'accès au microphone dans votre navigateur.');
         }
     };
 
@@ -347,7 +347,7 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const micBtn = $('micBtn');
         if (micBtn) {
             micBtn.style.background = '#dc2626';
-            micBtn.innerHTML = 'ðŸŽ¤';
+            micBtn.innerHTML = '🎤';
         }
     };
 
@@ -360,7 +360,7 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     });
 } else {
     $('micBtn').addEventListener('click', () => {
-        alert('La dictÃ©e vocale n\'est pas supportÃ©e par votre navigateur. Utilisez Chrome, Edge ou Safari.');
+        alert('La dictée vocale n\'est pas supportée par votre navigateur. Utilisez Chrome, Edge ou Safari.');
     });
 }
 
@@ -369,10 +369,10 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
 // ============================================================
 async function ensureAuth() {
     if (JWT_TOKEN) {
-        $('userLabel').textContent = 'ConnectÃ©';
+        $('userLabel').textContent = 'Connecté';
         return true;
     }
-    // Tentative de login automatique avec un compte de dÃ©mo
+    // Tentative de login automatique avec un compte de démo
     const email = 'demo_' + Date.now() + '@test.tn';
     const password = 'Test123!';
     try {
@@ -404,7 +404,7 @@ async function ensureAuth() {
 function logout() {
     localStorage.removeItem('token');
     JWT_TOKEN = '';
-    $('userLabel').textContent = 'Non connectÃ©';
+    $('userLabel').textContent = 'Non connecté';
     window.location.reload();
 }
 
@@ -417,7 +417,7 @@ async function sendChat() {
     if (!question) return;
 
     if (!await ensureAuth()) {
-        alert('Erreur de connexion. Veuillez rÃ©essayer.');
+        alert('Erreur de connexion. Veuillez réessayer.');
         return;
     }
 
@@ -442,12 +442,12 @@ async function sendChat() {
 
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
-        let answer = data.answer || data.error || 'Pas de rÃ©ponse';
+        let answer = data.answer || data.error || 'Pas de réponse';
 
         addMessage('bot', answer);
 
-        // Lecture vocale si cochÃ©e
-        // TTS gÃ©rÃ© par auto-read.js
+        // Lecture vocale si cochée
+        // TTS géré par auto-read.js
     } catch (e) {
         addMessage('bot', 'Erreur : ' + e.message);
     } finally {
@@ -459,7 +459,7 @@ function addMessage(role, text) {
     const container = $('chatMessages');
     const div = document.createElement('div');
     div.className = 'msg ' + role;
-    // Si la rÃ©ponse contient du HTML (iframe PDF), on l'affiche tel quel
+    // Si la réponse contient du HTML (iframe PDF), on l'affiche tel quel
     if (text.includes('<') && text.includes('>')) {
         div.innerHTML = text;
     } else {
@@ -485,7 +485,7 @@ $('btnAnalyze').addEventListener('click', async () => {
 
         if (mode === 'text') {
             const text = $('analyzeText').value.trim();
-            if (!text) throw new Error('Collez du texte Ã  analyser');
+            if (!text) throw new Error('Collez du texte à analyser');
             endpoint = '/api/analyze-content';
             body = JSON.stringify({ content: text, question, domain: 'General', language: 'fr' });
             contentType = 'application/json';
@@ -499,7 +499,7 @@ $('btnAnalyze').addEventListener('click', async () => {
             const file = $('analyzeFile').files[0];
             if (!file) throw new Error('Choisissez un fichier');
             const buf = await file.arrayBuffer();
-            endpoint = '/api/qp-generate-pdf'; // rÃ©utilise la route PDF
+            endpoint = '/api/qp-generate-pdf'; // réutilise la route PDF
             body = buf;
             contentType = 'application/pdf';
         }
@@ -515,11 +515,11 @@ $('btnAnalyze').addEventListener('click', async () => {
 
         let html = '';
         if (data.answer) {
-            html = '<div style="font-weight:700">RÃ©ponse :</div><div>' + data.answer.substring(0, 5000) + '</div>';
+            html = '<div style="font-weight:700">Réponse :</div><div>' + data.answer.substring(0, 5000) + '</div>';
         } else if (data.ok && data.wo !== undefined) {
-            html = '<div style="font-weight:700">' + data.wo + ' WO â†’ ' + data.qpDocs + ' QP</div>';
+            html = '<div style="font-weight:700">' + data.wo + ' WO → ' + data.qpDocs + ' QP</div>';
             if (data.links) {
-                html += '<div style="margin-top:8px">' + data.links.map(l => '<a href="' + API_BASE + l.url + '" target="_blank">PDF QP ' + l.from + ' Ã  ' + l.to + '</a>').join('') + '</div>';
+                html += '<div style="margin-top:8px">' + data.links.map(l => '<a href="' + API_BASE + l.url + '" target="_blank">PDF QP ' + l.from + ' à ' + l.to + '</a>').join('') + '</div>';
             }
         } else {
             html = '<pre>' + JSON.stringify(data, null, 2).substring(0, 2000) + '</pre>';
@@ -533,7 +533,7 @@ $('btnAnalyze').addEventListener('click', async () => {
 });
 
 // ============================================================
-// GÃ‰NÃ‰RATION QP DEPUIS EXCEL
+// GÉNÉRATION QP DEPUIS EXCEL
 // ============================================================
 $('btnExcel').addEventListener('click', async () => {
     if (!await ensureAuth()) { alert('Auth error'); return; }
@@ -559,13 +559,13 @@ $('btnExcel').addEventListener('click', async () => {
         const data = await resp.json();
         if (!data.ok) throw new Error(data.error || 'Erreur');
 
-        let html = '<div style="font-weight:700;font-size:15px;color:#0a2540;margin-bottom:10px">' + data.wo + ' WO â†’ ' + data.qpDocs + ' QP gÃ©nÃ©rÃ©s</div>';
+        let html = '<div style="font-weight:700;font-size:15px;color:#0a2540;margin-bottom:10px">' + data.wo + ' WO → ' + data.qpDocs + ' QP générés</div>';
         if (data.customer) html += '<div><strong>Client :</strong> ' + data.customer + '</div>';
         if (data.po) html += '<div><strong>PO :</strong> ' + data.po + '</div>';
         if (data.avgConfidence !== undefined) html += '<div><strong>Confiance :</strong> ' + data.avgConfidence + '%</div>';
         if (data.excelDiag) {
             const d = data.excelDiag;
-            html += '<div style="background:#f0f7ff;border-radius:6px;padding:8px;margin:8px 0;font-family:monospace;font-size:11px">SÃ©parateur : <b>' + d.detectedSeparator + '</b> | EntÃªte : <b>' + (d.headerDetected ? 'dÃ©tectÃ©e' : 'non') + '</b> | Lignes : <b>' + d.dataRows + '</b> | WO valides : <b>' + d.validWOs + '</b></div>';
+            html += '<div style="background:#f0f7ff;border-radius:6px;padding:8px;margin:8px 0;font-family:monospace;font-size:11px">Séparateur : <b>' + d.detectedSeparator + '</b> | Entête : <b>' + (d.headerDetected ? 'détectée' : 'non') + '</b> | Lignes : <b>' + d.dataRows + '</b> | WO valides : <b>' + d.validWOs + '</b></div>';
         }
         if (data.ids && data.ids.length) {
             html += '<div style="margin:8px 0"><strong>' + data.ids.length + ' WO :</strong><br>';
@@ -573,8 +573,8 @@ $('btnExcel').addEventListener('click', async () => {
             html += '</div>';
         }
         if (data.links && data.links.length) {
-            html += '<div style="margin-top:10px;font-weight:700">ðŸ“¥ TÃ©lÃ©charger :</div>';
-            data.links.forEach(l => { html += '<a href="' + API_BASE + l.url + '" target="_blank">ðŸ“„ QP ' + l.from + ' Ã  ' + l.to + '</a>'; });
+            html += '<div style="margin-top:10px;font-weight:700">📥 Télécharger :</div>';
+            data.links.forEach(l => { html += '<a href="' + API_BASE + l.url + '" target="_blank">📄 QP ' + l.from + ' à ' + l.to + '</a>'; });
         }
         showResult('excelResult', html, true);
     } catch (e) {
@@ -585,7 +585,7 @@ $('btnExcel').addEventListener('click', async () => {
 });
 
 // ============================================================
-// GÃ‰NÃ‰RATION QP MULTI (PDF ou Excel)
+// GÉNÉRATION QP MULTI (PDF ou Excel)
 // ============================================================
 $('btnQP').addEventListener('click', async () => {
     if (!await ensureAuth()) { alert('Auth error'); return; }
@@ -621,10 +621,10 @@ $('btnQP').addEventListener('click', async () => {
         const data = await resp.json();
         if (!data.ok) throw new Error(data.error || 'Erreur');
 
-        let html = '<div style="font-weight:700">' + data.wo + ' WO â†’ ' + data.qpDocs + ' QP</div>';
+        let html = '<div style="font-weight:700">' + data.wo + ' WO → ' + data.qpDocs + ' QP</div>';
         if (data.customer) html += '<div>Client : ' + data.customer + '</div>';
         if (data.po) html += '<div>PO : ' + data.po + '</div>';
-        if (data.links) html += '<div style="margin-top:10px">' + data.links.map(l => '<a href="' + API_BASE + l.url + '" target="_blank">ðŸ“„ QP ' + l.from + ' Ã  ' + l.to + '</a>').join('') + '</div>';
+        if (data.links) html += '<div style="margin-top:10px">' + data.links.map(l => '<a href="' + API_BASE + l.url + '" target="_blank">📄 QP ' + l.from + ' à ' + l.to + '</a>').join('') + '</div>';
 
         showResult('qpResult', html, true);
     } catch (e) {
@@ -635,12 +635,12 @@ $('btnQP').addEventListener('click', async () => {
 });
 
 // ============================================================
-// Ã‰VÃ‰NEMENTS UI
+// ÉVÉNEMENTS UI
 // ============================================================
 $('btnSend').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
 
-// Zones de dÃ©pÃ´t de fichiers
+// Zones de dépôt de fichiers
 function setupZone(zoneId, fileInputId) {
     const zone = $(zoneId);
     const input = $(fileInputId);
@@ -655,14 +655,14 @@ function setupZone(zoneId, fileInputId) {
             input.files = e.dataTransfer.files;
             const f = e.dataTransfer.files[0];
             zone.classList.add('has-file');
-            zone.innerHTML = '<div style="font-size:24px;">âœ“</div><div style="color:#16a34a;font-weight:700">' + f.name + ' (' + Math.round(f.size/1024) + ' Ko)</div>';
+            zone.innerHTML = '<div style="font-size:24px;">✓</div><div style="color:#16a34a;font-weight:700">' + f.name + ' (' + Math.round(f.size/1024) + ' Ko)</div>';
         }
     });
     input.addEventListener('change', () => {
         const f = input.files[0];
         if (f) {
             zone.classList.add('has-file');
-            zone.innerHTML = '<div style="font-size:24px;">âœ“</div><div style="color:#16a34a;font-weight:700">' + f.name + ' (' + Math.round(f.size/1024) + ' Ko)</div>';
+            zone.innerHTML = '<div style="font-size:24px;">✓</div><div style="color:#16a34a;font-weight:700">' + f.name + ' (' + Math.round(f.size/1024) + ' Ko)</div>';
         }
     });
 }
@@ -671,7 +671,7 @@ setupZone('excelZone', 'excelFile');
 setupZone('qpExcelZone', 'qpExcelFile');
 setupZone('qpPdfZone', 'qpPdfFile');
 
-// Bouton piÃ¨ce jointe (ouvre le fichier d'analyse)
+// Bouton pièce jointe (ouvre le fichier d'analyse)
 $('attachBtn').addEventListener('click', () => {
     document.querySelector('.tab[data-tab="analyze"]').click();
     setTimeout(() => $('analyzeFile').click(), 200);
@@ -681,7 +681,7 @@ $('attachBtn').addEventListener('click', () => {
 // INITIALISATION
 // ============================================================
 ensureAuth().then(ok => {
-    if (!ok) console.warn('Auth auto Ã©chouÃ©e');
+    if (!ok) console.warn('Auth auto échouée');
 });
 </script>
 
@@ -826,7 +826,7 @@ ensureAuth().then(ok => {
             rec.onstart = () => {
                 listening = true;
                 newMic.style.background = '#16a34a';
-                newMic.innerHTML = 'â¹';
+                newMic.innerHTML = '⏹';
                 console.log('[unified] Micro demarre');
             };
             
@@ -846,21 +846,21 @@ ensureAuth().then(ok => {
             rec.onerror = (ev) => {
                 console.warn('[unified] MIC ERROR:', ev.error);
                 if (ev.error === 'not-allowed') {
-                    alert('Autorisez le micro : cliquez sur ðŸ”’ dans la barre d\'URL.');
+                    alert('Autorisez le micro : cliquez sur 🔒 dans la barre d\'URL.');
                 }
                 listening = false;
                 newMic.style.background = '#dc2626';
-                newMic.innerHTML = 'ðŸŽ¤';
+                newMic.innerHTML = '🎤';
             };
             
             rec.onend = () => {
                 listening = false;
                 newMic.style.background = '#dc2626';
-                newMic.innerHTML = 'ðŸŽ¤';
+                newMic.innerHTML = '🎤';
                 const inp = document.getElementById('chatInput');
                 const txt = inp ? inp.value.trim() : '';
                 if (txt.length > 2) {
-                    if (confirm('ðŸ“ Dictee terminee :\n\n"' + txt + '"\n\nEnvoyer ?')) {
+                    if (confirm('📝 Dictee terminee :\n\n"' + txt + '"\n\nEnvoyer ?')) {
                         document.getElementById('btnSend').click();
                     }
                 }
@@ -872,7 +872,7 @@ ensureAuth().then(ok => {
         console.log('[unified] Micro pret (langue = langSelect)');
     }
 
-    // ============== 3. TTS (boutons â–¶ â¸ â¹) ==============
+    // ============== 3. TTS (boutons ▶ ⏸ ⏹) ==============
     function setupTTS() {
         // Trouver la case voiceAuto par ID, sinon par label
         let voiceAuto = document.getElementById('voiceAuto');
@@ -892,9 +892,9 @@ ensureAuth().then(ok => {
         const ctrl = document.createElement('div');
         ctrl.id = 'ttsBar';
         ctrl.style.cssText = 'display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle;';
-        ctrl.innerHTML = '<button id="ttsPlayBtn" title="Demarrer" style="background:#16a34a;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">â–¶</button>' +
-                         '<button id="ttsPauseBtn" title="Pause/Reprendre" style="background:#f59e0b;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">â¸</button>' +
-                         '<button id="ttsStopBtn" title="Arreter" style="background:#dc2626;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">â¹</button>';
+        ctrl.innerHTML = '<button id="ttsPlayBtn" title="Demarrer" style="background:#16a34a;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">▶</button>' +
+                         '<button id="ttsPauseBtn" title="Pause/Reprendre" style="background:#f59e0b;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">⏸</button>' +
+                         '<button id="ttsStopBtn" title="Arreter" style="background:#dc2626;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px;">⏹</button>';
         voiceAuto.parentNode.insertBefore(ctrl, voiceAuto.nextSibling);
         
         // Auto-lire les nouvelles reponses si la case est cochee
@@ -966,7 +966,7 @@ ensureAuth().then(ok => {
                         const a = document.createElement('a');
                         a.href = window._lastPdfLink;
                         a.target = '_blank';
-                        a.textContent = 'ðŸ“„ Telecharger le rapport PDF';
+                        a.textContent = '📄 Telecharger le rapport PDF';
                         a.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 14px;background:#0a2540;color:#fff;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;';
                         n.appendChild(a);
                         window._lastPdfLink = null;
@@ -1014,7 +1014,7 @@ ensureAuth().then(ok => {
         c = c.split(/\uD83D\uDCCB\s*Fiche technique/i)[0];
         c = c.split(/Fiche technique/i)[0];
         // Retirer prefixe "Reponse detaillee"
-        c = c.replace(/R[Ã©e]ponse\s+d[Ã©e]taill[Ã©e]e\s*/gi, '');
+        c = c.replace(/R[ée]ponse\s+d[ée]taill[ée]e\s*/gi, '');
         // Retirer emojis residuels en debut
         c = c.replace(/^[\uD83D\uDCCB\s]+/, '');
         return c.trim();
@@ -1034,7 +1034,7 @@ ensureAuth().then(ok => {
     
     // Test depuis la console : testTTSClean()
     window.testTTSClean = function(t) {
-        return cleanForTTS(t || 'Reponse detailleeBonjour.ðŸ“‹ Fiche techniqueDomaineGeneral');
+        return cleanForTTS(t || 'Reponse detailleeBonjour.📋 Fiche techniqueDomaineGeneral');
     };
     
     console.log('[tts-clean-v2] Pret.');
@@ -1048,9 +1048,9 @@ ensureAuth().then(ok => {
         var adminBtn = document.getElementById('adminBtn');
         if (!adminBtn) return;
         var lang = document.getElementById('langSelect') ? document.getElementById('langSelect').value : 'fr';
-        if (lang === 'ar') adminBtn.innerHTML = 'âš™ï¸ Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©';
-        else if (lang === 'en') adminBtn.innerHTML = 'âš™ï¸ Admin';
-        else adminBtn.innerHTML = 'âš™ï¸ Admin';
+        if (lang === 'ar') adminBtn.innerHTML = '⚙️ الإدارة';
+        else if (lang === 'en') adminBtn.innerHTML = '⚙️ Admin';
+        else adminBtn.innerHTML = '⚙️ Admin';
     }
     document.addEventListener('DOMContentLoaded', function() {
         setInterval(updateAdminBtn, 1000);
@@ -1058,30 +1058,5 @@ ensureAuth().then(ok => {
 </script>
     <script src="/brand.js"></script>
 <footer id='mba-legal-footer' style='text-align:center;font-size:0.85rem;padding:15px;border-top:1px solid #ddd;margin-top:30px;'>&copy; 2026 <a href='https://www.mba-consult.tn' target='_blank' rel='noopener'>MBA-CONSULT</a> (Mohamed Ben Abdallah - Sfax &amp; Tunis) | <a href='/confidentialite.html'>Confidentialit&eacute;</a> | <a href='/conditions.html'>Conditions</a> | <a href='mailto:contact@mba.consult.tn'>contact@mba.consult.tn</a></footer>
-
-<!-- HISTORIQUE MINIMAL INJECTÉ (RESTAURATION) -->
-<script>
-    // Sauvegarde automatique de l'historique du chat
-    function saveChatHistory() {
-        const cw = document.getElementById('chat-window');
-        if (cw) localStorage.setItem('scholarsChatHistory', cw.innerHTML);
-    }
-    window.addEventListener('load', function() {
-        const cw = document.getElementById('chat-window');
-        if (cw) {
-            const saved = localStorage.getItem('scholarsChatHistory');
-            if (saved) { cw.innerHTML = saved; cw.scrollTop = cw.scrollHeight; }
-        }
-    });
-    function openHistoryModal() {
-        const modal = document.getElementById('history-modal');
-        if (modal) modal.style.display = 'flex';
-    }
-    function closeHistoryModal() {
-        const modal = document.getElementById('history-modal');
-        if (modal) modal.style.display = 'none';
-    }
-</script>
 </body>
 </html>
-
