@@ -450,10 +450,7 @@ async function callAI(prompt) {
         const messages = [{ role: 'system', content: scholarContext }];
         conversationContext.forEach(function(m) { messages.push(m); });
         messages.push({ role: 'user', content: prompt });
-        const resp = await fetch('https://text.pollinations.ai/openai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Referer': 'https://scholars-connect-app.onrender.com/' },
-            body: JSON.stringify({ model: 'openai-fast', messages: messages })
+        const resp = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt))
         });
         if (resp.ok) {
             const data = await resp.json();
@@ -730,4 +727,5 @@ window.insertSymbol = insertSymbol;
 </script>
 </body>
 </html>
+
 
