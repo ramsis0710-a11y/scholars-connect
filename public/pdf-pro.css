@@ -1,0 +1,35 @@
+/* === PDF-PRO PRINT STYLES v1.0 === */
+@page { size: A4; margin: 15mm 14mm 18mm 14mm; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 10.5pt; line-height: 1.5; color: #0f172a; background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+h1 { font-size: 18pt; margin: 0 0 8pt; color: #0f766e; border-bottom: 2.5pt solid #0f766e; padding-bottom: 4pt; }
+h2 { font-size: 14pt; margin: 14pt 0 6pt; color: #0f766e; border-left: 4pt solid #b45309; background: #fffbeb; padding: 4pt 8pt; border-radius: 0 4pt 4pt 0; }
+h3 { font-size: 12pt; margin: 10pt 0 4pt; color: #0f766e; border-bottom: 1pt solid #e2e8f0; padding-bottom: 2pt; }
+p { margin: 4pt 0; text-align: justify; }
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt; }
+th, td { border: 0.5pt solid #cbd5e1; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+th { background: #f1f5f9; font-weight: 700; }
+ul, ol { margin: 4pt 0 6pt 18pt; padding: 0; }
+li { margin: 2pt 0; }
+pre, code { font-family: 'Courier New', monospace; font-size: 9pt; }
+pre { background: #f8fafc; border: 0.5pt solid #e2e8f0; padding: 6pt; border-radius: 3pt; white-space: pre-wrap; overflow-wrap: break-word; }
+img, svg { max-width: 100%; height: auto; }
+figure { margin: 6pt 0; text-align: center; }
+figcaption { font-size: 8.5pt; color: #475569; font-style: italic; margin-top: 2pt; }
+mjx-container { font-size: 1em !important; }
+blockquote { border-left: 3pt solid #94a3b8; background: #f8fafc; margin: 6pt 0; padding: 4pt 8pt; }
+a { color: #0f766e; text-decoration: none; }
+.page-break { page-break-before: always; break-before: page; }
+.avoid-break { page-break-inside: avoid; break-inside: avoid; }
+[dir="rtl"] { direction: rtl; text-align: right; }
+.pdf-footer {
+  position: fixed; bottom: 8mm; left: 14mm; right: 14mm;
+  font-size: 8pt; color: #64748b; border-top: 0.5pt solid #e2e8f0; padding-top: 2pt;
+  display: flex; justify-content: space-between;
+}
+@media print { .no-print { display: none !important; } }

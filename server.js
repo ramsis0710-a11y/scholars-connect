@@ -9,6 +9,57 @@ const path     = require("path");
 const crypto   = require("crypto");
 
 const app = express();
+
+// === PDF PRO AUTO-INJECT v1.0 (ADDITIVE - ne modifie rien) ===
+(function() {
+  try {
+    var fs = require('fs');
+    var path = require('path');
+    var publicDir = path.join(__dirname, 'public');
+    var pdfProFile = path.join(publicDir, 'pdf-pro.js');
+    var SCRIPT_TAG = '\n<script src="/pdf-pro.js" defer><\/script>\n';
+
+    if (!fs.existsSync(pdfProFile)) {
+      console.log('[PDF-PRO] pdf-pro.js introuvable, injection desactivee');
+      return;
+    }
+
+    app.use(function(req, res, next) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+      function inject(html) {
+        if (typeof html !== 'string') return html;
+        if (html.indexOf('pdf-pro.js') !== -1) return html;
+        if (!/<\/body\s*>/i.test(html)) return html;
+        return html.replace(/<\/body\s*>/i, SCRIPT_TAG + '</body>');
+      }
+
+      var origSend = res.send.bind(res);
+      res.send = function(body) { return origSend(inject(body)); };
+
+      var origSendFile = res.sendFile.bind(res);
+      res.sendFile = function(filePath, options, callback) {
+        if (typeof filePath === 'string' && /\.html$/i.test(filePath)) {
+          fs.readFile(filePath, 'utf8', function(err, data) {
+            if (err) return origSendFile(filePath, options, callback);
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
+            return res.send(inject(data));
+          });
+        } else {
+          return origSendFile(filePath, options, callback);
+        }
+      };
+      next();
+    });
+
+    console.log('[PDF-PRO] Middleware auto-inject actif');
+  } catch (e) {
+    console.log('[PDF-PRO] Middleware non charge:', e.message);
+  }
+})();
+// === END PDF PRO AUTO-INJECT ===
+
 require("./seo")(app);
 const PORT = Number(process.env.PORT || 10000);
 const HOST = process.env.HOST || "0.0.0.0";
