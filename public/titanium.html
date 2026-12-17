@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="UTF-8">
@@ -622,64 +622,99 @@ document.addEventListener('DOMContentLoaded', function() {
     updateAssignedScholar();
 });
 </script>
-<script id="titanium-backend-override-v2">
+
+<script id="titanium-backend-override-v3">
 (function() {
+    console.log('[TITANIUM V3] Override actif');
+
+    function esc(s) {
+        if (typeof escapeHtml === 'function') return escapeHtml(s);
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+        if (!timeoutMs || typeof timeoutMs !== 'number' || timeoutMs < 1000) {
+            timeoutMs = 30000;
+        }
+        var opts = options || {};
+        if (typeof AbortController !== 'undefined') {
+            var controller = new AbortController();
+            var timer = setTimeout(function() { try { controller.abort(); } catch(e) {} }, timeoutMs);
+            opts.signal = controller.signal;
+            try {
+                return await fetch(url, opts);
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+        return await Promise.race([
+            fetch(url, opts),
+            new Promise(function(_, reject) {
+                setTimeout(function() { reject(new Error('TIMEOUT')); }, timeoutMs);
+            })
+        ]);
+    }
+
     async function parseAIResponse(resp) {
-        const raw = await resp.text();
-        let ans = raw;
+        var raw = await resp.text();
+        var ans = raw;
         try {
-            const j = JSON.parse(raw);
+            var j = JSON.parse(raw);
             ans = j.answer || j.text || j.content || j.message || j.reply || j.response
                || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content)
-               || (j.data && j.data.answer) || raw;
+               || (j.data && j.data.answer)
+               || raw;
         } catch(e) {}
         return ans;
     }
 
-        async function fetchWithTimeout(url, options, timeoutMs) {
-        const controller = new AbortController();
-        const timer = setTimeout(function(){ controller.abort(); }, timeoutMs);
-        try {
-            return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
-        } finally {
-            clearTimeout(timer);
-        }
-    }
-
-async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang) {
-        const payload = {
+    async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang) {
+        var payload = {
             question: fullPrompt,
             prompt: fullPrompt,
             message: fullPrompt,
             text: fullPrompt,
             query: fullPrompt,
-            domain: subject,
-            level: level,
-            scholar: scholarName,
-            lang: lang
+            domain: subject || '',
+            level: level || '',
+            scholar: scholarName || '',
+            lang: lang || 'FR'
         };
-        const endpoints = ['/api/titanium-ask', '/api/auto-ingest/validated-answer', '/api/ask', '/ask', '/api/chat', '/chat-api'];
-        for (let i = 0; i < endpoints.length; i++) {
+        var endpoints = ['/api/titanium-ask', '/api/ask', '/ask', '/api/chat', '/chat-api'];
+        var lastError = null;
+        for (var i = 0; i < endpoints.length; i++) {
             try {
-                const r = await fetchWithTimeout(endpoints[i], {
+                console.log('[TITANIUM V3] Appel', endpoints[i]);
+                var r = await fetchWithTimeout(endpoints[i], {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
-                });
-                if (!r.ok) continue;
-                const ans = await parseAIResponse(r);
-                if (ans && ans.trim().length > 2) return ans;
-            } catch(e) {}
+                }, 30000);
+                console.log('[TITANIUM V3] Status', endpoints[i], r.status);
+                if (!r.ok) {
+                    lastError = 'HTTP ' + r.status;
+                    continue;
+                }
+                var ans = await parseAIResponse(r);
+                if (ans && String(ans).trim().length > 2) return ans;
+            } catch (e) {
+                console.warn('[TITANIUM V3] Echec', endpoints[i], e && e.message);
+                lastError = e && e.message;
+            }
         }
-        // Fallback Pollinations GET
         try {
-            const r2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt));
+            var r2 = await fetchWithTimeout('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt), {}, 30000);
             if (r2.ok) {
-                const a2 = await r2.text();
-                if (a2) return a2;
+                var a2 = await r2.text();
+                if (a2 && a2.trim().length > 2) return a2;
             }
         } catch(e) {}
-        throw new Error("Service IA indisponible");
+        throw new Error('Service IA indisponible (' + (lastError || 'aucun endpoint') + ')');
     }
 
     window.sendMessage = async function() {
@@ -691,14 +726,21 @@ async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang
         input.value = '';
 
         var chatWindow = document.getElementById('chat-window');
-        if (typeof conversationContext !== 'undefined') {
+        if (!chatWindow) return;
+
+        var scholarObj = (typeof currentScholar !== 'undefined' && currentScholar) ? currentScholar : { name: 'Scholar', site: '#' };
+        var subject = (typeof currentSubject !== 'undefined' && currentSubject) ? currentSubject : 'Général';
+        var level = (typeof currentLevel !== 'undefined' && currentLevel) ? currentLevel : 'secondaire';
+        var lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'FR';
+
+        if (typeof conversationContext !== 'undefined' && Array.isArray(conversationContext)) {
             conversationContext.push({ role: 'user', content: text });
             if (conversationContext.length > 10) conversationContext.shift();
         }
 
         var blockId = 'block-' + Date.now();
         var blockHTML = '<div class="question-block" id="' + blockId + '">' +
-            '<div class="msg msg-user"><strong>Vous :</strong> ' + escapeHtml(text) + '</div>' +
+            '<div class="msg msg-user"><strong>Vous :</strong> ' + esc(text) + '</div>' +
             '<div class="block-tools">' +
             '<button class="btn-block-tool" onclick="downloadBlockPDF(\'' + blockId + '\')"><i class="fas fa-file-pdf"></i> PDF</button>' +
             '<button class="btn-block-tool" onclick="translateBlock(\'' + blockId + '\', this)"><i class="fas fa-language"></i> Traduire</button>' +
@@ -711,46 +753,47 @@ async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang
         if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
 
         var block = document.getElementById(blockId);
+        var toolsEl = block ? block.querySelector('.block-tools') : null;
         var sysMsg = document.createElement('div');
         sysMsg.className = 'msg msg-system';
         sysMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyse en cours...';
-        block.insertBefore(sysMsg, block.querySelector('.block-tools'));
+        if (block && toolsEl) block.insertBefore(sysMsg, toolsEl);
 
         try {
-            var scholarContext = 'Tu es le Scholar réel ' + currentScholar.name + ' (site public : ' + currentScholar.site + ') spécialisé en ' + currentSubject + ', pour un apprenant de niveau ' + currentLevel + '. Réponds de manière rigoureuse et pédagogique. Utilise le format LaTeX pour les formules mathématiques.';
+            var scholarContext = 'Tu es le Scholar réel ' + scholarObj.name + ' (site public : ' + scholarObj.site + ') spécialisé en ' + subject + ', pour un apprenant de niveau ' + level + '. Réponds de manière rigoureuse et pédagogique. Utilise le format LaTeX pour les formules mathématiques.';
             var fullPrompt = scholarContext + '\n\nQuestion : ' + text;
 
-            var realAnswer = await callTitaniumBackend(fullPrompt, currentSubject, currentLevel, currentScholar.name, currentLang);
+            var realAnswer = await callTitaniumBackend(fullPrompt, subject, level, scholarObj.name, lang);
 
-            if (typeof conversationContext !== 'undefined') {
+            if (typeof conversationContext !== 'undefined' && Array.isArray(conversationContext)) {
                 conversationContext.push({ role: 'assistant', content: realAnswer });
                 if (conversationContext.length > 10) conversationContext.shift();
             }
 
-            sysMsg.remove();
+            if (sysMsg && sysMsg.parentNode) sysMsg.remove();
             var aiMsg = document.createElement('div');
             aiMsg.className = 'msg msg-ai';
-            aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + escapeHtml(realAnswer) + '</div>';
-            block.insertBefore(aiMsg, block.querySelector('.block-tools'));
-            if (window.MathJax) MathJax.typesetPromise([aiMsg]);
+            aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + esc(realAnswer) + '</div>';
+            if (block && toolsEl) block.insertBefore(aiMsg, toolsEl);
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([aiMsg]);
             if (typeof speakText === 'function') speakText(realAnswer);
 
             setTimeout(function() {
                 var schMsg = document.createElement('div');
                 schMsg.className = 'msg msg-scholar';
-                schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + currentScholar.name + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + currentScholar.site + '" target="_blank" style="color:#a7f3d0;">' + currentScholar.site + '</a>).';
-                block.insertBefore(schMsg, block.querySelector('.block-tools'));
+                schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + esc(scholarObj.name) + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + esc(scholarObj.site) + '" target="_blank" style="color:#a7f3d0;">' + esc(scholarObj.site) + '</a>).';
+                if (block && toolsEl) block.insertBefore(schMsg, toolsEl);
                 if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
             }, 2500);
 
             chatWindow.scrollTop = chatWindow.scrollHeight;
         } catch (err) {
-            console.error(err);
-            sysMsg.remove();
+            console.error('[TITANIUM V3] Erreur:', err);
+            if (sysMsg && sysMsg.parentNode) sysMsg.remove();
             var errMsg = document.createElement('div');
             errMsg.className = 'msg msg-ai';
-            errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> ' + escapeHtml(err.message || 'Le service IA est temporairement indisponible.');
-            block.insertBefore(errMsg, block.querySelector('.block-tools'));
+            errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> ' + esc(err.message || 'Le service IA est temporairement indisponible.');
+            if (block && toolsEl) block.insertBefore(errMsg, toolsEl);
         }
     };
 })();

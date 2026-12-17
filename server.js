@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 const express  = require("express");
 const cors     = require("cors");
 const mongoose = require("mongoose");
@@ -97,8 +97,10 @@ app.get(Object.keys(BRAND_PAGES), (req, res, next) => {
 // === FIN BRAND v1.2 ===
 // === CACHE CONTROL NO-STORE POUR CODE ===
 app.use((req, res, next) => {
-  if (req.path.match(/\.(html|js|css)$/)) {
-    res.setHeader('Cache-Control', 'no-store');
+  if (/\.(html|js|css)$/i.test(req.path) || /^\/(titanium|chat|hub)?$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
   }
   next();
 });
@@ -394,10 +396,20 @@ app.get('/hub', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'hub
 app.post('/api/titanium-ask', async (req, res) => {
   console.log('[TITANIUM ASK] Requete recue');
   try {
-    const prompt = req.body.question || req.body.prompt || req.body.message || req.body.text || req.body.query || '';
+    const prompt = (req.body && (req.body.question || req.body.prompt || req.body.message || req.body.text || req.body.query)) || '';
     if (!prompt) return res.status(400).json({ error: 'Prompt vide' });
-    console.log('[TITANIUM ASK] Prompt length:', prompt.length);
-    const apiKey = process.env.GROQ_API_KEY || process.env.GROQ_KEY || process.env.GROQ_API_TOKEN;
+    console.log('[TITANIUM ASK] Prompt length:', String(prompt).length);
+
+    let apiKey = process.env.GROQ_API_KEY || process.env.GROQ_KEY || process.env.GROQ_API_TOKEN || process.env.GROQ_API;
+    if (!apiKey) {
+      for (const k of Object.keys(process.env)) {
+        if (/groq/i.test(k) && process.env[k] && String(process.env[k]).length > 10) {
+          apiKey = process.env[k];
+          console.log('[TITANIUM ASK] Cle trouvee via', k);
+          break;
+        }
+      }
+    }
     if (!apiKey) return res.status(500).json({ error: 'Cle Groq manquante' });
 
     let models = [];
@@ -405,39 +417,37 @@ app.post('/api/titanium-ask', async (req, res) => {
       const mr = await fetch('https://api.groq.com/openai/v1/models', {
         headers: { 'Authorization': 'Bearer ' + apiKey }
       });
-      const md = await mr.json();
-      if (md.data && Array.isArray(md.data)) {
-        const all = md.data.map(function(m){ return m.id; });
-        const preferred = [
-          'openai/gpt-oss-120b',
-          'openai/gpt-oss-20b',
-          'qwen/qwen3.8-27b',
-          'llama-3.3-70b-versatile'
-        ];
-        models = preferred.filter(function(p){ return all.indexOf(p) !== -1; });
-        all.forEach(function(id){
-          if (models.indexOf(id) === -1 &&
-              id.indexOf('whisper') === -1 &&
-              id.indexOf('guard') === -1 &&
-              id.indexOf('tts') === -1 &&
-              id.indexOf('orpheus') === -1 &&
-              id.indexOf('allam') === -1) {
-            models.push(id);
-          }
-        });
-        console.log('[TITANIUM ASK] Modeles dynamiques:', models.length, models.slice(0,5).join(', '));
+      if (mr.ok) {
+        const md = await mr.json();
+        if (md.data && Array.isArray(md.data)) {
+          const all = md.data.map(m => m.id);
+          const preferred = [
+            'openai/gpt-oss-120b',
+            'openai/gpt-oss-20b',
+            'qwen/qwen3.8-27b',
+            'llama-3.3-70b-versatile',
+            'llama-3.1-70b-versatile',
+            'mixtral-8x7b-32768'
+          ];
+          models = preferred.filter(p => all.indexOf(p) !== -1);
+          all.forEach(id => {
+            if (models.indexOf(id) === -1 && !/whisper|guard|tts|orpheus|allam/i.test(id)) {
+              models.push(id);
+            }
+          });
+          console.log('[TITANIUM ASK] Modeles dynamiques:', models.length, models.slice(0,5).join(', '));
+        }
       }
     } catch (e) {
       console.log('[TITANIUM ASK] Decouverte dynamique echouee:', e.message);
     }
 
     if (!models.length) {
-      models = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
+      models = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile'];
     }
 
     let lastErr = null;
-    for (let i = 0; i < models.length; i++) {
-      const model = models[i];
+    for (const model of models) {
       try {
         const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
@@ -452,12 +462,12 @@ app.post('/api/titanium-ask', async (req, res) => {
             max_tokens: 2048
           })
         });
-        const data = await r.json();
-        if (r.ok && data.choices && data.choices[0] && data.choices[0].message) {
+        const data = await r.json().catch(() => ({}));
+        if (r.ok && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
           console.log('[TITANIUM ASK] Groq OK avec', model);
           return res.json({ answer: data.choices[0].message.content });
         }
-        lastErr = data;
+        lastErr = (data && data.error) || ('HTTP ' + r.status);
         console.log('[TITANIUM ASK] Echec', model, r.status);
       } catch (e) {
         lastErr = e.message;
@@ -470,6 +480,7 @@ app.post('/api/titanium-ask', async (req, res) => {
   }
 });
 // === END TITANIUM GROQ DIRECT ROUTE ===
+
 app.use((req, res) => res.status(404).json({ error: "Endpoint introuvable" }));
 
 require('./pdf-report-generator')(app, mongoose);
