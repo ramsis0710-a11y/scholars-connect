@@ -410,11 +410,9 @@ app.post('/api/titanium-ask', async (req, res) => {
         const all = md.data.map(function(m){ return m.id; });
         const preferred = [
           'openai/gpt-oss-120b',
-          'qwen/qwen3.8-27b',
           'openai/gpt-oss-20b',
-          'llama-3.3-70b-versatile',
-          'llama-3.1-70b-versatile',
-          'mixtral-8x7b-32768'
+          'qwen/qwen3.8-27b',
+          'llama-3.3-70b-versatile'
         ];
         models = preferred.filter(function(p){ return all.indexOf(p) !== -1; });
         all.forEach(function(id){
@@ -498,6 +496,7 @@ app.listen(PORT, HOST, () => {
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
+
 
 
 
