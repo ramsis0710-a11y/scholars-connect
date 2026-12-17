@@ -95,6 +95,15 @@ app.get(Object.keys(BRAND_PAGES), (req, res, next) => {
     });
 });
 // === FIN BRAND v1.2 ===
+// === CACHE CONTROL NO-STORE POUR CODE ===
+app.use((req, res, next) => {
+  if (req.path.match(/\.(html|js|css)$/)) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  next();
+});
+// === END CACHE CONTROL ===
+
 app.use(express.static("public"));
 app.use("/uploads", express.static("uploads"));
 
@@ -398,8 +407,25 @@ app.post('/api/titanium-ask', async (req, res) => {
       });
       const md = await mr.json();
       if (md.data && Array.isArray(md.data)) {
-        models = md.data.map(function(m){ return m.id; }).filter(function(id){
-          return id.indexOf('whisper') === -1 && id.indexOf('guard') === -1 && id.indexOf('tts') === -1;
+        const all = md.data.map(function(m){ return m.id; });
+        const preferred = [
+          'openai/gpt-oss-120b',
+          'qwen/qwen3.8-27b',
+          'openai/gpt-oss-20b',
+          'llama-3.3-70b-versatile',
+          'llama-3.1-70b-versatile',
+          'mixtral-8x7b-32768'
+        ];
+        models = preferred.filter(function(p){ return all.indexOf(p) !== -1; });
+        all.forEach(function(id){
+          if (models.indexOf(id) === -1 &&
+              id.indexOf('whisper') === -1 &&
+              id.indexOf('guard') === -1 &&
+              id.indexOf('tts') === -1 &&
+              id.indexOf('orpheus') === -1 &&
+              id.indexOf('allam') === -1) {
+            models.push(id);
+          }
         });
         console.log('[TITANIUM ASK] Modeles dynamiques:', models.length, models.slice(0,5).join(', '));
       }
@@ -408,7 +434,7 @@ app.post('/api/titanium-ask', async (req, res) => {
     }
 
     if (!models.length) {
-      models = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile'];
+      models = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
     }
 
     let lastErr = null;
@@ -472,5 +498,7 @@ app.listen(PORT, HOST, () => {
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
+
+
 
 

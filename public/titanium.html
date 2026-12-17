@@ -636,7 +636,17 @@ document.addEventListener('DOMContentLoaded', function() {
         return ans;
     }
 
-    async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang) {
+        async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function(){ controller.abort(); }, timeoutMs);
+        try {
+            return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang) {
         const payload = {
             question: fullPrompt,
             prompt: fullPrompt,
@@ -651,7 +661,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const endpoints = ['/api/titanium-ask', '/api/auto-ingest/validated-answer', '/api/ask', '/ask', '/api/chat', '/chat-api'];
         for (let i = 0; i < endpoints.length; i++) {
             try {
-                const r = await fetch(endpoints[i], {
+                const r = await fetchWithTimeout(endpoints[i], {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -747,4 +757,5 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
+
 
