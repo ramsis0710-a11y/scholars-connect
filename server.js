@@ -614,3 +614,19 @@ app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname,
 
 
 
+
+// === TITANIUM SYNC ROUTER HOOK v1 ===
+try {
+  var __titaniumSyncRouter = require('./titanium-sync-router.js');
+  if (typeof __titaniumSyncRouter === 'function') {
+    var __titaniumAppRef = (typeof app !== 'undefined') ? app : (global.app || null);
+    if (__titaniumAppRef) {
+      __titaniumSyncRouter(__titaniumAppRef);
+    } else {
+      console.error('[TITANIUM SYNC HOOK] app introuvable');
+    }
+  }
+} catch (__titaniumSyncErr) {
+  console.error('[TITANIUM SYNC HOOK]', __titaniumSyncErr && __titaniumSyncErr.message);
+}
+// === END TITANIUM SYNC ROUTER HOOK v1 ===
