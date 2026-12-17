@@ -381,43 +381,50 @@ app.get("/", (req, res) => res.sendFile(path.join(__dirname, "public", "index.ht
 app.get('/titanium', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'titanium.html')); });
 app.get('/hub', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'hub.html')); });
 
-// === TITANIUM ASK PROXY (AUTO) ===
-app.post('/api/titanium-ask', (req, res) => {
-    const http = require('http');
-    const candidates = ['/api/auto-ingest/validated-answer', '/api/ask', '/ask', '/api/chat', '/chat-api', '/query'];
-    const uniqueCandidates = candidates.filter((v, i, a) => a.indexOf(v) === i);
-    const bodyData = JSON.stringify(req.body || {});
-    function tryNext(idx) {
-        if (idx >= uniqueCandidates.length) {
-            return res.status(502).json({ error: 'Aucun backend IA disponible' });
-        }
-        const targetPath = uniqueCandidates[idx];
-        const options = {
-            hostname: '127.0.0.1',
-            port: process.env.PORT || 3000,
-            path: targetPath,
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Content-Length': Buffer.byteLength(bodyData)
-            }
-        };
-        const proxyReq = http.request(options, (proxyRes) => {
-            if (proxyRes.statusCode === 404 || proxyRes.statusCode === 405) {
-                proxyRes.resume();
-                return tryNext(idx + 1);
-            }
-            res.status(proxyRes.statusCode || 200);
-            proxyRes.pipe(res);
+// === TITANIUM GROQ DIRECT ROUTE ===
+app.post('/api/titanium-ask', async (req, res) => {
+  console.log('[TITANIUM ASK] Requete recue');
+  try {
+    const prompt = req.body.question || req.body.prompt || req.body.message || req.body.text || req.body.query || '';
+    if (!prompt) return res.status(400).json({ error: 'Prompt vide' });
+    console.log('[TITANIUM ASK] Prompt length:', prompt.length);
+    const apiKey = process.env.GROQ_API_KEY || process.env.GROQ_KEY || process.env.GROQ_API_TOKEN;
+    if (!apiKey) return res.status(500).json({ error: 'Cle Groq manquante' });
+    const models = ['llama-3.3-70b-versatile', 'llama-3.1-70b-versatile', 'mixtral-8x7b-32768'];
+    let lastErr = null;
+    for (const model of models) {
+      try {
+        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.3,
+            max_tokens: 2048
+          })
         });
-        proxyReq.on('error', () => tryNext(idx + 1));
-        proxyReq.write(bodyData);
-        proxyReq.end();
+        const data = await r.json();
+        if (r.ok && data.choices && data.choices[0] && data.choices[0].message) {
+          console.log('[TITANIUM ASK] Groq OK avec', model);
+          return res.json({ answer: data.choices[0].message.content });
+        }
+        lastErr = data;
+        console.log('[TITANIUM ASK] Echec', model, r.status);
+      } catch (e) {
+        lastErr = e.message;
+      }
     }
-    tryNext(0);
+    res.status(502).json({ error: 'Groq indisponible', details: lastErr });
+  } catch (e) {
+    console.error('[TITANIUM ASK] Erreur:', e);
+    res.status(500).json({ error: e.message });
+  }
 });
-// === END TITANIUM ASK PROXY ===
-
+// === END TITANIUM GROQ DIRECT ROUTE ===
 app.use((req, res) => res.status(404).json({ error: "Endpoint introuvable" }));
 
 require('./pdf-report-generator')(app, mongoose);
@@ -444,3 +451,4 @@ app.listen(PORT, HOST, () => {
 });
 
 app.get('/upload-qp', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'upload-qp.html')));
+
