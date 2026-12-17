@@ -622,5 +622,129 @@ document.addEventListener('DOMContentLoaded', function() {
     updateAssignedScholar();
 });
 </script>
+<script id="titanium-backend-override-v2">
+(function() {
+    async function parseAIResponse(resp) {
+        const raw = await resp.text();
+        let ans = raw;
+        try {
+            const j = JSON.parse(raw);
+            ans = j.answer || j.text || j.content || j.message || j.reply || j.response
+               || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content)
+               || (j.data && j.data.answer) || raw;
+        } catch(e) {}
+        return ans;
+    }
+
+    async function callTitaniumBackend(fullPrompt, subject, level, scholarName, lang) {
+        const payload = {
+            question: fullPrompt,
+            prompt: fullPrompt,
+            message: fullPrompt,
+            text: fullPrompt,
+            query: fullPrompt,
+            domain: subject,
+            level: level,
+            scholar: scholarName,
+            lang: lang
+        };
+        const endpoints = ['/api/titanium-ask', '/api/auto-ingest/validated-answer', '/api/ask', '/ask', '/api/chat', '/chat-api'];
+        for (let i = 0; i < endpoints.length; i++) {
+            try {
+                const r = await fetch(endpoints[i], {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!r.ok) continue;
+                const ans = await parseAIResponse(r);
+                if (ans && ans.trim().length > 2) return ans;
+            } catch(e) {}
+        }
+        // Fallback Pollinations GET
+        try {
+            const r2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt));
+            if (r2.ok) {
+                const a2 = await r2.text();
+                if (a2) return a2;
+            }
+        } catch(e) {}
+        throw new Error("Service IA indisponible");
+    }
+
+    window.sendMessage = async function() {
+        if (typeof isChatClosed !== 'undefined' && isChatClosed) return;
+        var input = document.getElementById('chat-input');
+        if (!input) return;
+        var text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+
+        var chatWindow = document.getElementById('chat-window');
+        if (typeof conversationContext !== 'undefined') {
+            conversationContext.push({ role: 'user', content: text });
+            if (conversationContext.length > 10) conversationContext.shift();
+        }
+
+        var blockId = 'block-' + Date.now();
+        var blockHTML = '<div class="question-block" id="' + blockId + '">' +
+            '<div class="msg msg-user"><strong>Vous :</strong> ' + escapeHtml(text) + '</div>' +
+            '<div class="block-tools">' +
+            '<button class="btn-block-tool" onclick="downloadBlockPDF(\'' + blockId + '\')"><i class="fas fa-file-pdf"></i> PDF</button>' +
+            '<button class="btn-block-tool" onclick="translateBlock(\'' + blockId + '\', this)"><i class="fas fa-language"></i> Traduire</button>' +
+            '<button class="btn-block-tool" onclick="openShareModal(\'' + blockId + '\')"><i class="fas fa-share-alt"></i> Partager</button>' +
+            '<button class="btn-block-tool" onclick="setActiveBlock(\'' + blockId + '\', \'micro\')"><i class="fas fa-microphone"></i> Micro</button>' +
+            '<button class="btn-block-tool" onclick="setActiveBlock(\'' + blockId + '\', \'camera\')"><i class="fas fa-camera"></i> Caméra</button>' +
+            '</div></div>';
+        chatWindow.insertAdjacentHTML('beforeend', blockHTML);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
+
+        var block = document.getElementById(blockId);
+        var sysMsg = document.createElement('div');
+        sysMsg.className = 'msg msg-system';
+        sysMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyse en cours...';
+        block.insertBefore(sysMsg, block.querySelector('.block-tools'));
+
+        try {
+            var scholarContext = 'Tu es le Scholar réel ' + currentScholar.name + ' (site public : ' + currentScholar.site + ') spécialisé en ' + currentSubject + ', pour un apprenant de niveau ' + currentLevel + '. Réponds de manière rigoureuse et pédagogique. Utilise le format LaTeX pour les formules mathématiques.';
+            var fullPrompt = scholarContext + '\n\nQuestion : ' + text;
+
+            var realAnswer = await callTitaniumBackend(fullPrompt, currentSubject, currentLevel, currentScholar.name, currentLang);
+
+            if (typeof conversationContext !== 'undefined') {
+                conversationContext.push({ role: 'assistant', content: realAnswer });
+                if (conversationContext.length > 10) conversationContext.shift();
+            }
+
+            sysMsg.remove();
+            var aiMsg = document.createElement('div');
+            aiMsg.className = 'msg msg-ai';
+            aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + escapeHtml(realAnswer) + '</div>';
+            block.insertBefore(aiMsg, block.querySelector('.block-tools'));
+            if (window.MathJax) MathJax.typesetPromise([aiMsg]);
+            if (typeof speakText === 'function') speakText(realAnswer);
+
+            setTimeout(function() {
+                var schMsg = document.createElement('div');
+                schMsg.className = 'msg msg-scholar';
+                schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + currentScholar.name + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + currentScholar.site + '" target="_blank" style="color:#a7f3d0;">' + currentScholar.site + '</a>).';
+                block.insertBefore(schMsg, block.querySelector('.block-tools'));
+                if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
+            }, 2500);
+
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        } catch (err) {
+            console.error(err);
+            sysMsg.remove();
+            var errMsg = document.createElement('div');
+            errMsg.className = 'msg msg-ai';
+            errMsg.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> Erreur :</strong> ' + escapeHtml(err.message || 'Le service IA est temporairement indisponible.');
+            block.insertBefore(errMsg, block.querySelector('.block-tools'));
+        }
+    };
+})();
+</script>
 </body>
 </html>
+

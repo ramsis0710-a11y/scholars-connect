@@ -381,6 +381,43 @@ app.get("/", (req, res) => res.sendFile(path.join(__dirname, "public", "index.ht
 app.get('/titanium', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'titanium.html')); });
 app.get('/hub', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'hub.html')); });
 
+// === TITANIUM ASK PROXY (AUTO) ===
+app.post('/api/titanium-ask', (req, res) => {
+    const http = require('http');
+    const candidates = ['/api/auto-ingest/validated-answer', '/api/ask', '/ask', '/api/chat', '/chat-api', '/query'];
+    const uniqueCandidates = candidates.filter((v, i, a) => a.indexOf(v) === i);
+    const bodyData = JSON.stringify(req.body || {});
+    function tryNext(idx) {
+        if (idx >= uniqueCandidates.length) {
+            return res.status(502).json({ error: 'Aucun backend IA disponible' });
+        }
+        const targetPath = uniqueCandidates[idx];
+        const options = {
+            hostname: '127.0.0.1',
+            port: process.env.PORT || 3000,
+            path: targetPath,
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(bodyData)
+            }
+        };
+        const proxyReq = http.request(options, (proxyRes) => {
+            if (proxyRes.statusCode === 404 || proxyRes.statusCode === 405) {
+                proxyRes.resume();
+                return tryNext(idx + 1);
+            }
+            res.status(proxyRes.statusCode || 200);
+            proxyRes.pipe(res);
+        });
+        proxyReq.on('error', () => tryNext(idx + 1));
+        proxyReq.write(bodyData);
+        proxyReq.end();
+    }
+    tryNext(0);
+});
+// === END TITANIUM ASK PROXY ===
+
 app.use((req, res) => res.status(404).json({ error: "Endpoint introuvable" }));
 
 require('./pdf-report-generator')(app, mongoose);
