@@ -48,7 +48,6 @@
     },
 
     waitForMathJax: function(iframe, timeoutMs) {
-      var self = this;
       return new Promise(function(resolve) {
         var start = Date.now();
         function check() {
@@ -107,15 +106,13 @@
               try { iframe.remove(); } catch(e) {}
               reject(err);
             });
-        } catch (err) {
-          reject(err);
-        }
+        } catch (err) { reject(err); }
       });
     },
 
     exportBlock: function(blockId, options) {
       var block = document.getElementById(blockId);
-      if (!block) { console.error('[PDF-PRO] block not found:', blockId); return Promise.reject(new Error('block not found')); }
+      if (!block) return Promise.reject(new Error('block not found'));
       var clone = block.cloneNode(true);
       var removables = clone.querySelectorAll('.block-tools, .btn-block-tool, button, .no-print');
       for (var i = 0; i < removables.length; i++) removables[i].remove();
@@ -133,36 +130,20 @@
 
     exportHtml: function(html, options) {
       return this.render(html, options || {});
-    },
-
-    exportPage: function(options) {
-      var content = document.querySelector('#chat-window, .chat-window, main, .container, .content');
-      if (!content) return Promise.reject(new Error('no content'));
-      var clone = content.cloneNode(true);
-      var removables = clone.querySelectorAll('.block-tools, .btn-block-tool, button, .no-print, .scroll-btn');
-      for (var i = 0; i < removables.length; i++) removables[i].remove();
-      return this.render(clone.innerHTML, Object.assign({
-        title: document.title || 'Document',
-        brand: 'Scholars Connect'
-      }, options || {}));
     }
   };
 
   window.PDFPro = PDFPro;
 
-  // --- OVERRIDE RUNTIME (sans modifier le code source) ---
   function installOverride() {
     if (window.__PDF_PRO_USE_ORIGINAL) return;
     if (!window.downloadBlockPDF || window.downloadBlockPDF.__pdfProOverridden) return;
 
     var orig = window.downloadBlockPDF;
     var wrapped = function(blockId) {
-      if (window.__PDF_PRO_USE_ORIGINAL) {
-        return orig && orig.apply(this, arguments);
-      }
-      try {
-        return PDFPro.exportBlock(blockId);
-      } catch (e) {
+      if (window.__PDF_PRO_USE_ORIGINAL) return orig && orig.apply(this, arguments);
+      try { return PDFPro.exportBlock(blockId); }
+      catch (e) {
         console.error('[PDF-PRO] fallback to original:', e);
         if (typeof orig === 'function') return orig.apply(this, arguments);
         throw e;
@@ -171,16 +152,11 @@
     wrapped.__pdfProOverridden = true;
     wrapped.__pdfProOriginal = orig;
     window.downloadBlockPDF = wrapped;
-    window.downloadBlockPDFPro = wrapped;
     console.log('[PDF-PRO] downloadBlockPDF override actif');
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', installOverride);
-  } else {
-    installOverride();
-  }
-  // Fallback si le script original se charge apres nous
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installOverride);
+  else installOverride();
   setTimeout(installOverride, 1500);
   window.addEventListener('load', installOverride);
 

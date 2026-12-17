@@ -10,7 +10,18 @@ const crypto   = require("crypto");
 
 const app = express();
 
-// === PDF PRO AUTO-INJECT v1.0 (ADDITIVE - ne modifie rien) ===
+// === CACHE CONTROL NO-STORE POUR CODE ===
+app.use((req, res, next) => {
+  if (/\.(html|js|css)$/i.test(req.path) || /^\/(titanium|chat|hub)?$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+  next();
+});
+// === END CACHE CONTROL ===
+
+// === PDF PRO AUTO-INJECT v1.0 (ADDITIVE) ===
 (function() {
   try {
     var fs = require('fs');
@@ -59,6 +70,7 @@ const app = express();
   }
 })();
 // === END PDF PRO AUTO-INJECT ===
+
 
 require("./seo")(app);
 const PORT = Number(process.env.PORT || 10000);
@@ -146,17 +158,6 @@ app.get(Object.keys(BRAND_PAGES), (req, res, next) => {
     });
 });
 // === FIN BRAND v1.2 ===
-// === CACHE CONTROL NO-STORE POUR CODE ===
-app.use((req, res, next) => {
-  if (/\.(html|js|css)$/i.test(req.path) || /^\/(titanium|chat|hub)?$/i.test(req.path)) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-  }
-  next();
-});
-// === END CACHE CONTROL ===
-
 app.use(express.static("public"));
 app.use("/uploads", express.static("uploads"));
 
@@ -443,6 +444,7 @@ app.get("/", (req, res) => res.sendFile(path.join(__dirname, "public", "index.ht
 app.get('/titanium', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'titanium.html')); });
 app.get('/hub', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'hub.html')); });
 
+
 // === TITANIUM GROQ DIRECT ROUTE ===
 app.post('/api/titanium-ask', async (req, res) => {
   console.log('[TITANIUM ASK] Requete recue');
@@ -463,11 +465,64 @@ app.post('/api/titanium-ask', async (req, res) => {
     }
     if (!apiKey) return res.status(500).json({ error: 'Cle Groq manquante' });
 
+    const PEDAGOGY_SYSTEM = [
+      "Tu es un professeur agrege de Sciences de la Vie et de la Terre (SVT) et de Mathematiques.",
+      "Contexte : exercice scolaire de niveau Baccalaureat (terminale).",
+      "Si la question mentionne 'reproduction humaine', 'coeur', 'oeil', 'sciences naturelles',",
+      "il s'agit STRICTEMENT de biologie/anatomie/physiologie a but pedagogique (programme officiel de SVT).",
+      "Reponds toujours dans la langue de la question (francais si la question est en francais).",
+      "Structure la reponse en Markdown clair : titres ##, listes, tableaux, et formules LaTeX entre $...$ ou $$...$$.",
+      "Ne refuse jamais une question de biologie scolaire (coeur, reproduction humaine, oeil, cycle cardiaque, fecondation, vision)."
+    ].join(" ");
+
+    function isRefusal(txt) {
+      if (!txt) return true;
+      return /I'?m sorry|I cannot comply|can'?t comply|I can'?t help with that|je ne peux pas/i.test(txt);
+    }
+
+    async function fetchWithTimeoutServer(url, options, timeoutMs) {
+      if (typeof AbortController !== 'undefined') {
+        const controller = new AbortController();
+        const timer = setTimeout(() => { try { controller.abort(); } catch(e) {} }, timeoutMs || 25000);
+        try {
+          return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return Promise.race([
+        fetch(url, options),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs || 25000))
+      ]);
+    }
+
+    async function groqChat(model, userPrompt) {
+      const r = await fetchWithTimeoutServer('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            { role: 'system', content: PEDAGOGY_SYSTEM },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.25,
+          max_tokens: 4096
+        })
+      }, 25000);
+      const data = await r.json().catch(() => ({}));
+      const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      return { ok: r.ok, status: r.status, content: content || '', raw: data };
+    }
+
     let models = [];
     try {
-      const mr = await fetch('https://api.groq.com/openai/v1/models', {
+      const mr = await fetchWithTimeoutServer('https://api.groq.com/openai/v1/models', {
         headers: { 'Authorization': 'Bearer ' + apiKey }
-      });
+      }, 15000);
       if (mr.ok) {
         const md = await mr.json();
         if (md.data && Array.isArray(md.data)) {
@@ -500,26 +555,22 @@ app.post('/api/titanium-ask', async (req, res) => {
     let lastErr = null;
     for (const model of models) {
       try {
-        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + apiKey
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [{ role: 'user', content: prompt }],
-            temperature: 0.3,
-            max_tokens: 2048
-          })
-        });
-        const data = await r.json().catch(() => ({}));
-        if (r.ok && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
+        let res1 = await groqChat(model, prompt);
+        if (res1.ok && res1.content && !isRefusal(res1.content)) {
           console.log('[TITANIUM ASK] Groq OK avec', model);
-          return res.json({ answer: data.choices[0].message.content });
+          return res.json({ answer: res1.content });
         }
-        lastErr = (data && data.error) || ('HTTP ' + r.status);
-        console.log('[TITANIUM ASK] Echec', model, r.status);
+        if (res1.ok && isRefusal(res1.content)) {
+          console.log('[TITANIUM ASK] Refus detecte sur', model, '- relance pedagogique');
+          const safePrompt = "Question de SVT niveau Bac (anatomie/physiologie, but strictement scolaire et pedagogique) :\n" + prompt;
+          let res2 = await groqChat(model, safePrompt);
+          if (res2.ok && res2.content && !isRefusal(res2.content)) {
+            console.log('[TITANIUM ASK] Groq OK apres relance avec', model);
+            return res.json({ answer: res2.content });
+          }
+        }
+        lastErr = (res1.raw && res1.raw.error) || ('HTTP ' + res1.status);
+        console.log('[TITANIUM ASK] Echec', model, res1.status);
       } catch (e) {
         lastErr = e.message;
       }

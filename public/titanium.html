@@ -623,9 +623,18 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
 <script id="titanium-backend-override-v3">
 (function() {
     console.log('[TITANIUM V3] Override actif');
+
+    // Charger PDF-PRO si absent
+    if (!document.querySelector('script[src="/pdf-pro.js"]')) {
+        var pdfScript = document.createElement('script');
+        pdfScript.src = '/pdf-pro.js';
+        pdfScript.defer = true;
+        document.head.appendChild(pdfScript);
+    }
 
     function esc(s) {
         if (typeof escapeHtml === 'function') return escapeHtml(s);
@@ -637,10 +646,49 @@ document.addEventListener('DOMContentLoaded', function() {
             .replace(/'/g, '&#39;');
     }
 
+    function renderMarkdownSafe(md) {
+        if (!md) return '';
+        var blocks = [];
+        var txt = String(md)
+            .replace(/\$\$([\s\S]*?)\$\$/g, function(_, f){ blocks.push('$$' + f + '$$'); return '@@MATH' + (blocks.length - 1) + '@@'; })
+            .replace(/\$([^\$\n]+)\$/g, function(_, f){ blocks.push('$' + f + '$'); return '@@MATH' + (blocks.length - 1) + '@@'; })
+            .replace(/\\\[([\s\S]*?)\\\]/g, function(_, f){ blocks.push('\\[' + f + '\\]'); return '@@MATH' + (blocks.length - 1) + '@@'; })
+            .replace(/\\\(([\s\S]*?)\\\)/g, function(_, f){ blocks.push('\\(' + f + '\\)'); return '@@MATH' + (blocks.length - 1) + '@@'; });
+
+        txt = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        txt = txt
+            .replace(/^###\s+(.*)$/gm, '<h3>$1</h3>')
+            .replace(/^##\s+(.*)$/gm,  '<h2>$1</h2>')
+            .replace(/^#\s+(.*)$/gm,   '<h1>$1</h1>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g,     '<em>$1</em>')
+            .replace(/`([^`]+)`/g,     '<code>$1</code>')
+            .replace(/^>\s?(.*)$/gm,   '<blockquote>$1</blockquote>')
+            .replace(/^- (.*)$/gm,     '<li>$1</li>')
+            .replace(/\n{2,}/g,        '</p><p>');
+
+        // Tableaux Markdown
+        txt = txt.replace(/((?:\|.*\|\n?)+)/g, function(tbl){
+            var rows = tbl.trim().split('\n').filter(Boolean);
+            if (rows.length < 2) return tbl;
+            var html = '<table>';
+            rows.forEach(function(r, i){
+                if (/^\|[\s\-:|]+\|?$/.test(r)) return;
+                var cells = r.replace(/^\||\|$/g, '').split('|').map(function(c){ return c.trim(); });
+                html += '<tr>' + cells.map(function(c){
+                    return (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>');
+                }).join('') + '</tr>';
+            });
+            return html + '</table>';
+        });
+
+        txt = txt.replace(/@@MATH(\d+)@@/g, function(_, i){ return blocks[+i]; });
+        return '<p>' + txt + '</p>';
+    }
+
     async function fetchWithTimeout(url, options, timeoutMs) {
-        if (!timeoutMs || typeof timeoutMs !== 'number' || timeoutMs < 1000) {
-            timeoutMs = 30000;
-        }
+        if (!timeoutMs || typeof timeoutMs !== 'number' || timeoutMs < 1000) timeoutMs = 30000;
         var opts = options || {};
         if (typeof AbortController !== 'undefined') {
             var controller = new AbortController();
@@ -689,21 +737,15 @@ document.addEventListener('DOMContentLoaded', function() {
         var lastError = null;
         for (var i = 0; i < endpoints.length; i++) {
             try {
-                console.log('[TITANIUM V3] Appel', endpoints[i]);
                 var r = await fetchWithTimeout(endpoints[i], {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 }, 30000);
-                console.log('[TITANIUM V3] Status', endpoints[i], r.status);
-                if (!r.ok) {
-                    lastError = 'HTTP ' + r.status;
-                    continue;
-                }
+                if (!r.ok) { lastError = 'HTTP ' + r.status; continue; }
                 var ans = await parseAIResponse(r);
                 if (ans && String(ans).trim().length > 2) return ans;
             } catch (e) {
-                console.warn('[TITANIUM V3] Echec', endpoints[i], e && e.message);
                 lastError = e && e.message;
             }
         }
@@ -773,18 +815,21 @@ document.addEventListener('DOMContentLoaded', function() {
             if (sysMsg && sysMsg.parentNode) sysMsg.remove();
             var aiMsg = document.createElement('div');
             aiMsg.className = 'msg msg-ai';
-            aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + esc(realAnswer) + '</div>';
+            aiMsg.innerHTML = '<strong><i class="fas fa-robot"></i> Juge Claude (IA) :</strong><div class="msg-text" style="margin-top:5px;">' + renderMarkdownSafe(realAnswer) + '</div>';
             if (block && toolsEl) block.insertBefore(aiMsg, toolsEl);
             if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([aiMsg]);
             if (typeof speakText === 'function') speakText(realAnswer);
 
-            setTimeout(function() {
-                var schMsg = document.createElement('div');
-                schMsg.className = 'msg msg-scholar';
-                schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + esc(scholarObj.name) + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + esc(scholarObj.site) + '" target="_blank" style="color:#a7f3d0;">' + esc(scholarObj.site) + '</a>).';
-                if (block && toolsEl) block.insertBefore(schMsg, toolsEl);
-                if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
-            }, 2500);
+            var isRefusalAnswer = /I'?m sorry|I cannot comply|can'?t comply|indisponible/i.test(String(realAnswer));
+            if (!isRefusalAnswer) {
+                setTimeout(function() {
+                    var schMsg = document.createElement('div');
+                    schMsg.className = 'msg msg-scholar';
+                    schMsg.innerHTML = '<strong><i class="fas fa-user-graduate"></i> ' + esc(scholarObj.name) + ' :</strong> Réponse validée selon les référentiels publics (<a href="' + esc(scholarObj.site) + '" target="_blank" style="color:#a7f3d0;">' + esc(scholarObj.site) + '</a>).';
+                    if (block && toolsEl) block.insertBefore(schMsg, toolsEl);
+                    if (typeof saveTitaniumHistory === 'function') saveTitaniumHistory();
+                }, 2500);
+            }
 
             chatWindow.scrollTop = chatWindow.scrollHeight;
         } catch (err) {
