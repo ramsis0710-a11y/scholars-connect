@@ -1,0 +1,148 @@
+/* === CHAT LAYOUT FIX + TIMER COMPACT === */
+/* 1) Supprimer le grand vide entre la barre d'outils et les messages */
+.top-bar, .header, .toolbar, .actions-bar, .tabs, .chat-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  direction: ltr !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  margin-top: 0 !important;
+  margin-bottom: 4px !important;
+}
+
+/* Supprimer les conteneurs vides trop hauts (source du grand espace) */
+.chat-empty-gap, .empty-spacer, .spacer-empty {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 2) Chat window : pas de padding/margin géant en haut */
+#chat-window, .chat-window, #chatWindow, .messages, .chat-messages {
+  padding-top: 4px !important;
+  margin-top: 0 !important;
+}
+
+#chat-window > .question-block:first-child,
+.chat-window > .question-block:first-child,
+#chat-window > .msg:first-child,
+.chat-window > .msg:first-child {
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+}
+
+/* 3) Blocs de réponse arabes : pleine largeur, RTL propre, pas de colonne vide */
+.question-block, .msg, .msg-ai, .msg-user, .msg-text {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere !important;
+}
+.question-block[dir="rtl"], .msg[dir="rtl"], .msg-text[dir="rtl"],
+.question-block[lang="ar"], .msg[lang="ar"] {
+  direction: rtl !important;
+  text-align: right !important;
+  width: 100% !important;
+}
+
+/* 4) Lecteur audio flottant : compact, déplacé en bas à droite, sans timeline */
+.audio-player, .tts-player, .voice-player, .floating-player,
+[class*="player"][style*="fixed"], [id*="player"][style*="fixed"],
+.voice-bar, .tts-bar, .auto-read-player {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 86px !important;
+  right: 12px !important;
+  left: auto !important;
+  width: auto !important;
+  max-width: 200px !important;
+  min-width: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.35) !important;
+  z-index: 9990 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transform: scale(0.92) !important;
+  transform-origin: bottom right !important;
+}
+
+/* Cacher toute barre de progression / timeline / seek dans le lecteur */
+.audio-player input[type="range"],
+.tts-player input[type="range"],
+.voice-player input[type="range"],
+.floating-player input[type="range"],
+[class*="player"] input[type="range"],
+input[type="range"][class*="progress"],
+input[type="range"][class*="seek"],
+input[type="range"][class*="time"],
+.progress-bar, .timeline, .time-line, .seek-bar, .scrubber, .scrub-bar, .seek-slider {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Boutons du lecteur compacts */
+.audio-player button, .tts-player button, .voice-player button,
+.floating-player button, [class*="player"] button {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  border-radius: 50% !important;
+}
+
+/* Badge minuteur */
+.ar-timer-badge, .tts-minutes-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #fde68a !important;
+  background: rgba(0,0,0,.25) !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  direction: ltr !important;
+}
+
+/* Masquer les labels inutiles "Prêt" qui gonflent le lecteur */
+.audio-player .status-text, .tts-player .status-text, .voice-player .status-text {
+  font-size: 9px !important;
+  opacity: .75 !important;
+  padding: 0 3px !important;
+}
+
+/* 5) RTL : empêcher le RTL global de casser la barre d'outils */
+[dir="rtl"] .top-bar, [dir="rtl"] .header, [dir="rtl"] .toolbar,
+[dir="rtl"] .actions-bar, [dir="rtl"] .tabs {
+  direction: ltr !important;
+}
+
+/* 6) Input / boutons en bas */
+.chat-input-bar, .input-bar, .composer, .message-input-bar {
+  direction: ltr !important;
+}
+[dir="rtl"] .chat-input-bar textarea,
+[dir="rtl"] .chat-input-bar input,
+[dir="rtl"] .input-bar textarea,
+[dir="rtl"] .composer textarea {
+  direction: rtl !important;
+  text-align: right !important;
+}

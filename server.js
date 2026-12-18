@@ -668,3 +668,81 @@ try {
   } catch (__e) { console.error('[ARABIC RTL ROUTES]', __e && __e.message); }
 })();
 // === END ARABIC RTL ROUTES ===
+// === CHAT LAYOUT FIX HOOK v1 ===
+(function() {
+  try {
+    var __lfFs = require('fs');
+    var __lfPath = require('path');
+    var __lfApp = (typeof app !== 'undefined') ? app : (global.app || null);
+    if (!__lfApp) { console.warn('[LAYOUT-FIX] app introuvable'); return; }
+
+    var __lfCss = __lfPath.join(__dirname, 'public', 'chat-layout-fix.css');
+    var __lfJs  = __lfPath.join(__dirname, 'public', 'chat-layout-fix.js');
+
+    if (__lfFs.existsSync(__lfCss)) {
+      __lfApp.get('/chat-layout-fix.css', function(req, res) {
+        res.setHeader('Content-Type', 'text/css; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        __lfFs.createReadStream(__lfCss).pipe(res);
+      });
+    }
+    if (__lfFs.existsSync(__lfJs)) {
+      __lfApp.get('/chat-layout-fix.js', function(req, res) {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        __lfFs.createReadStream(__lfJs).pipe(res);
+      });
+    }
+
+    var __lfInject = '\n<link rel="stylesheet" href="/chat-layout-fix.css?v=1">\n<script src="/chat-layout-fix.js?v=1" defer><\/script>\n';
+
+    __lfApp.use(function(req, res, next) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      if (!res.__lfWrapped) {
+        res.__lfWrapped = true;
+        var __origSend = res.send.bind(res);
+        res.send = function(body) {
+          if (typeof body === 'string' && body.indexOf('chat-layout-fix.js') === -1 && /<\/body\s*>/i.test(body)) {
+            body = body.replace(/<\/body\s*>/i, __lfInject + '</body>');
+          }
+          return __origSend(body);
+        };
+        var __origSendFile = res.sendFile ? res.sendFile.bind(res) : null;
+        if (__origSendFile) {
+          res.sendFile = function(fp, opts, cb) {
+            if (typeof fp === 'string' && /\.html$/i.test(fp) && __lfFs.existsSync(fp)) {
+              try {
+                var data = __lfFs.readFileSync(fp, 'utf8');
+                if (data.indexOf('chat-layout-fix.js') === -1 && /<\/body\s*>/i.test(data)) {
+                  data = data.replace(/<\/body\s*>/i, __lfInject + '</body>');
+                }
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                return __origSend(data);
+              } catch (e) { return __origSendFile(fp, opts, cb); }
+            }
+            return __origSendFile(fp, opts, cb);
+          };
+        }
+      }
+      next();
+    });
+
+    var __lfRouter = __lfApp._router || __lfApp.router;
+    if (__lfRouter && Array.isArray(__lfRouter.stack)) {
+      var __lfStack = __lfRouter.stack;
+      var __lfPaths = ['/chat-layout-fix.css', '/chat-layout-fix.js'];
+      var __lfPromoted = [];
+      for (var i = __lfStack.length - 1; i >= 1; i--) {
+        var layer = __lfStack[i];
+        if (layer && layer.route && __lfPaths.indexOf(layer.route.path) !== -1) {
+          __lfPromoted.push(__lfStack.splice(i, 1)[0]);
+        }
+      }
+      for (var j = __lfPromoted.length - 1; j >= 0; j--) __lfStack.splice(1, 0, __lfPromoted[j]);
+    }
+    console.log('[LAYOUT-FIX] Hook actif');
+  } catch (e) {
+    console.error('[LAYOUT-FIX HOOK]', e && e.message);
+  }
+})();
+// === END CHAT LAYOUT FIX HOOK ===
