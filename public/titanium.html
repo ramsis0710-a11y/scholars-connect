@@ -843,6 +843,78 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 })();
 </script>
+<script id="history-boot-v1">
+(function() {
+  'use strict';
+  if (window.__HISTORY_BOOT_V1__) return;
+  window.__HISTORY_BOOT_V1__ = true;
+  function esc(s) {
+    if (typeof window.escapeHtml === 'function') { try { return window.escapeHtml(s); } catch(e) {} }
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function getHistoryRaw() {
+    var keys = ['titaniumHistory','titanium_history','sc_titanium_history','chatHistory','chat_history','conversationHistory'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = localStorage.getItem(keys[i]);
+        if (!raw) continue;
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      } catch(e) {}
+    }
+    return [];
+  }
+  function renderIntoChatWindow(arr, chatWindowId) {
+    var cw = document.getElementById(chatWindowId || 'chat-window');
+    if (!cw || !Array.isArray(arr)) return 0;
+    if (cw.querySelectorAll('.question-block').length > 0) return 0;
+    var rendered = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i]; if (!it) continue;
+      var q = it.question || it.text || it.user || it.q || '';
+      var a = it.answer || it.ai || it.response || it.a || '';
+      var ts = it.ts || it.timestamp || it.time || it.id || ('h-' + i);
+      if (!q && !a) continue;
+      if (document.querySelector('[data-hist-boot="' + esc(String(ts)) + '"]')) continue;
+      var html = '<div class="question-block" data-hist-boot="' + esc(String(ts)) + '">';
+      if (q) html += '<div class="msg msg-user"><strong>Vous :</strong> ' + esc(q) + '</div>';
+      if (a) html += '<div class="msg msg-ai"><strong>IA :</strong><div class="msg-text" style="margin-top:5px;">' + esc(a) + '</div></div>';
+      html += '</div>';
+      cw.insertAdjacentHTML('beforeend', html);
+      rendered++;
+    }
+    if (rendered > 0) { try { cw.scrollTop = cw.scrollHeight; } catch(e) {} }
+    return rendered;
+  }
+  function boot() {
+    try {
+      console.log('[HISTORY BOOT] demarrage');
+      var called = false;
+      if (typeof window.loadTitaniumHistory === 'function') {
+        try { window.loadTitaniumHistory(); called = true; console.log('[HISTORY BOOT] loadTitaniumHistory()'); } catch(e) {}
+      }
+      if (typeof window.loadHistory === 'function' && !called) {
+        try { window.loadHistory(); called = true; console.log('[HISTORY BOOT] loadHistory()'); } catch(e) {}
+      }
+      if (!called) {
+        var hist = getHistoryRaw();
+        if (hist.length > 0) {
+          var n = renderIntoChatWindow(hist, 'chat-window') + renderIntoChatWindow(hist, 'chatWindow');
+          console.log('[HISTORY BOOT] rendu manuel : ' + n + ' blocs');
+        } else {
+          console.log('[HISTORY BOOT] aucune donnee historique locale');
+        }
+      }
+      var histBtn = document.querySelector('[onclick*="openHistory"], [onclick*="Historique"], .history-btn, #history-btn, [data-action="history"]');
+      console.log('[HISTORY BOOT] bouton historique : ' + (histBtn ? 'present' : 'ABSENT'));
+      console.log('[HISTORY BOOT] termine');
+    } catch (e) { console.error('[HISTORY BOOT] erreur:', e); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(boot, 700); });
+  else setTimeout(boot, 700);
+  window.addEventListener('load', function() { setTimeout(boot, 1300); });
+})();
+</script>
 </body>
 </html>
 
