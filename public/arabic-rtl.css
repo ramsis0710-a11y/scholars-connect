@@ -1,0 +1,10 @@
+/* === ARABIC RTL v1.0 === */
+[dir="rtl"], html[lang="ar"], body[lang="ar"] { direction: rtl; text-align: right; }
+[dir="rtl"] .msg, [dir="rtl"] .question-block, [dir="rtl"] .msg-text, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] p, [dir="rtl"] li, [dir="rtl"] td, [dir="rtl"] th, [dir="rtl"] blockquote, [dir="rtl"] .pdf-content { direction: rtl; text-align: right; }
+[dir="rtl"] ul, [dir="rtl"] ol { padding-right: 1.5em; padding-left: 0; }
+[dir="rtl"] .block-tools, [dir="rtl"] .chat-controls, [dir="rtl"] .input-group, [dir="rtl"] .pdf-footer { direction: ltr; }
+[dir="rtl"] [data-latin] { direction: ltr; text-align: left; display: inline-block; unicode-bidi: isolate; }
+bdi, [dir="rtl"] .ltr-inline { unicode-bidi: isolate; direction: ltr; display: inline-block; }
+[dir="rtl"] input[type="text"], [dir="rtl"] textarea { text-align: right; }
+[dir="rtl"] code, [dir="rtl"] pre { direction: ltr; text-align: left; }
+@media print { .no-print { display: none !important; } }

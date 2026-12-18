@@ -32,7 +32,7 @@
         '<head>' +
         '<meta charset="UTF-8">' +
         '<title>' + this.escapeHtml(title) + '</title>' +
-        '<link rel="stylesheet" href="/pdf-pro.css">' +
+        '<link rel="stylesheet" href="/pdf-pro.css"><link rel="stylesheet" href="/arabic-rtl.css">' +
         '<script>' +
         'window.MathJax = {' +
         '  tex: { inlineMath: [["$","$"],["\\\\(","\\\\)"]], displayMath: [["$$","$$"],["\\\\[","\\\\]"]] },' +
@@ -40,7 +40,7 @@
         '  startup: { ready: function() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(function() { window.__mathjaxReady = true; }); } }' +
         '};' +
         '<\/script>' +
-        '<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>' +
+        '<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script><script src="/arabic-rtl.js"><\/script>' +
         '</head>' +
         '<body><div class="pdf-content">' + contentHtml + '</div>' +
         '<div class="pdf-footer"><span>' + this.escapeHtml(brand) + '</span><span>' + this.escapeHtml(date) + '</span></div>' +

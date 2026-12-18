@@ -630,3 +630,41 @@ try {
   console.error('[TITANIUM SYNC HOOK]', __titaniumSyncErr && __titaniumSyncErr.message);
 }
 // === END TITANIUM SYNC ROUTER HOOK v1 ===
+// === ARABIC RTL ROUTES (ADDITIVE) ===
+(function() {
+  try {
+    var __arFs = require('fs');
+    var __arPath = require('path');
+    var __appRef = (typeof app !== 'undefined') ? app : (global.app || null);
+    if (!__appRef) { console.warn('[ARABIC RTL] app introuvable'); return; }
+    var __jsP = __arPath.join(__dirname, 'public', 'arabic-rtl.js');
+    var __cssP = __arPath.join(__dirname, 'public', 'arabic-rtl.css');
+    if (__arFs.existsSync(__jsP)) {
+      __appRef.get('/arabic-rtl.js', function(req, res) {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        __arFs.createReadStream(__jsP).pipe(res);
+      });
+    }
+    if (__arFs.existsSync(__cssP)) {
+      __appRef.get('/arabic-rtl.css', function(req, res) {
+        res.setHeader('Content-Type', 'text/css; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        __arFs.createReadStream(__cssP).pipe(res);
+      });
+    }
+    var __r = __appRef._router || __appRef.router;
+    if (__r && Array.isArray(__r.stack)) {
+      var __st = __r.stack;
+      var __pr = [];
+      var __ps = ['/arabic-rtl.js', '/arabic-rtl.css'];
+      for (var __j = __st.length - 1; __j >= 1; __j--) {
+        var __l = __st[__j];
+        if (__l && __l.route && __ps.indexOf(__l.route.path) !== -1) __pr.push(__st.splice(__j, 1)[0]);
+      }
+      for (var __k = __pr.length - 1; __k >= 0; __k--) __st.splice(1, 0, __pr[__k]);
+      console.log('[ARABIC RTL] Routes promues (' + __pr.length + ')');
+    }
+  } catch (__e) { console.error('[ARABIC RTL ROUTES]', __e && __e.message); }
+})();
+// === END ARABIC RTL ROUTES ===
