@@ -48,7 +48,7 @@
   function pushItem(list, role, text) {
     var t = cleanText(text);
     if (!t) return;
-    role = (role === 'user' || role === 'Vous' || role === 'أنت') ? 'user' : 'bot';
+    role = (role === 'user' || role === 'Vous' || role === 'Ø£Ù†Øª') ? 'user' : 'bot';
     list.push({ role: role, text: t });
   }
 
@@ -228,7 +228,7 @@
       '<div id="final-history-modal" role="dialog" aria-modal="true">' +
         '<div class="fh-header">' +
           '<span class="fh-title">Historique</span>' +
-          '<button type="button" class="fh-x" aria-label="Fermer">✕</button>' +
+          '<button type="button" class="fh-x" aria-label="Fermer">âœ•</button>' +
         '</div>' +
         '<div class="fh-body"></div>' +
         '<div class="fh-footer"><button type="button" class="fh-close">Fermer</button></div>' +
@@ -431,7 +431,7 @@
 
       var newLabel = label;
       if (badge.textContent !== newLabel) badge.textContent = newLabel;
-      badge.title = 'Durée de lecture estimée : ' + m + ' min';
+      badge.title = 'DurÃ©e de lecture estimÃ©e : ' + m + ' min';
       syncBadgeSize(badge, b);
     }
   }
