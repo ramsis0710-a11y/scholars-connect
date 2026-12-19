@@ -1,0 +1,28 @@
+/* === FINAL HISTORY + TIMER FIX v1 === */
+.pdf-timer-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  direction: ltr !important;
+  vertical-align: middle !important;
+  margin-left: 6px !important;
+  line-height: 1 !important;
+  cursor: default !important;
+}
+.final-hist-list {
+  max-height: 55vh;
+  overflow: auto;
+  text-align: left;
+  direction: ltr;
+  margin: 8px 0;
+}
+.final-hist-item {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, .08);
+  font-size: 13px;
+  line-height: 1.4;
+}
