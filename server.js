@@ -746,3 +746,7 @@ try {
   }
 })();
 // === END CHAT LAYOUT FIX HOOK ===
+
+// === HISTORY JSON FIX HOOK v1 ===
+try { require('./history-json-fix.js'); } catch (e) { console.error('[HISTORY-JSON-FIX HOOK]', e && e.message); }
+// === END HISTORY JSON FIX HOOK ===
