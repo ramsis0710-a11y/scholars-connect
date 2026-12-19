@@ -1,4 +1,4 @@
-/* === FINAL HISTORY + TIMER FIX v1 === */
+/* === FINAL HISTORY MODAL + PDF TIMER BADGE v2 === */
 .pdf-timer-badge {
   display: inline-flex !important;
   align-items: center !important;
@@ -10,19 +10,116 @@
   direction: ltr !important;
   vertical-align: middle !important;
   margin-left: 6px !important;
+  margin-right: 6px !important;
   line-height: 1 !important;
   cursor: default !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  overflow: hidden !important;
 }
-.final-hist-list {
-  max-height: 55vh;
-  overflow: auto;
-  text-align: left;
-  direction: ltr;
-  margin: 8px 0;
+
+#final-history-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  z-index: 2147483646 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
 }
-.final-hist-item {
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, .08);
-  font-size: 13px;
-  line-height: 1.4;
+
+#final-history-modal {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-radius: 12px !important;
+  max-width: 680px !important;
+  width: 100% !important;
+  max-height: 85vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35) !important;
+  overflow: hidden !important;
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+#final-history-modal .fh-header {
+  padding: 14px 18px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: #f8fafc !important;
+  direction: ltr !important;
+}
+
+#final-history-modal .fh-title {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+#final-history-modal .fh-x {
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-radius: 8px !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+
+#final-history-modal .fh-body {
+  padding: 12px 16px !important;
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+  background: #ffffff !important;
+}
+
+#final-history-modal .fh-item {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  direction: auto !important;
+}
+
+#final-history-modal .fh-item.user {
+  background: #f0fdf4 !important;
+}
+
+#final-history-modal .fh-item.bot {
+  background: #ffffff !important;
+}
+
+#final-history-modal .fh-empty {
+  padding: 18px !important;
+  text-align: center !important;
+  color: #64748b !important;
+  font-size: 14px !important;
+}
+
+#final-history-modal .fh-footer {
+  padding: 12px 16px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  text-align: center !important;
+  background: #f8fafc !important;
+}
+
+#final-history-modal .fh-close {
+  padding: 10px 24px !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
 }
