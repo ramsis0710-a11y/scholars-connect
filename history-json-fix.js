@@ -1,78 +1,109 @@
-/* === HISTORY JSON FIX v1 (middleware serveur) === */
+/* === HISTORY JSON FIX v3 (fresh MongoDB query, bypass corrupt body) === */
 'use strict';
 (function() {
   try {
     var express = require('express');
     var proto = express.response;
-    if (!proto || proto.__historyFixV1) {
-      console.log('[HISTORY-JSON-FIX] deja patche ou express introuvable');
+    if (!proto || proto.__historyFixV3) {
+      console.log('[HISTORY-JSON-FIX v3] deja patche ou express introuvable');
       return;
     }
 
-    function repairJson(str) {
-      // Etape 1 : escape des controles UNIQUEMENT dans les chaines JSON
-      var escaped = '';
-      var inString = false;
-      var esc = false;
-      for (var i = 0; i < str.length; i++) {
-        var ch = str.charAt(i);
-        var code = str.charCodeAt(i);
-        if (esc) { escaped += ch; esc = false; continue; }
-        if (ch === '\\') { escaped += ch; esc = true; continue; }
-        if (ch === '"') { inString = !inString; escaped += ch; continue; }
-        if (inString) {
-          if (code < 0x20) {
-            escaped += '\\u' + code.toString(16).padStart(4, '0');
-          } else {
-            escaped += ch;
-          }
+    var mongoose = null, jwt = null;
+    try { mongoose = require('mongoose'); } catch (e) {}
+    try { jwt = require('jsonwebtoken'); } catch (e) {}
+
+    function cleanItem(item) {
+      if (!item || typeof item !== 'object') return item;
+      var out = {};
+      for (var k in item) {
+        var v = item[k];
+        if (typeof v === 'string') {
+          out[k] = v.replace(/[\u0000-\u001F\u007F]/g, ' ');
+        } else if (v instanceof Date) {
+          out[k] = v;
+        } else if (v && typeof v === 'object') {
+          try { out[k] = JSON.parse(JSON.stringify(v)); } catch (e) { out[k] = null; }
         } else {
-          if (code < 0x20 && code !== 0x09 && code !== 0x0A && code !== 0x0D) {
-            escaped += ' ';
-          } else {
-            escaped += ch;
-          }
+          out[k] = v;
         }
       }
-      try { JSON.parse(escaped); return escaped; } catch (e) {}
-      // Etape 2 : remplacer C0 + C1 + DEL par espace
-      var replaced = str.replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ');
-      try { JSON.parse(replaced); return replaced; } catch (e) {}
-      // Etape 3 : agressif (U+2028/U+2029/BOM)
-      var aggressive = replaced.replace(/[\u2028\u2029\uFEFF]/g, ' ');
-      try { JSON.parse(aggressive); return aggressive; } catch (e) {}
+      return out;
+    }
+
+    function getUserId(req) {
+      try {
+        if (req.user && (req.user.id || req.user._id || req.user.userId)) {
+          return req.user.id || req.user._id || req.user.userId;
+        }
+        var token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+        if (!token || !jwt) return null;
+        try {
+          var v = jwt.verify(token, process.env.JWT_SECRET || '');
+          if (v && (v.id || v._id || v.userId)) return v.id || v._id || v.userId;
+        } catch (e) {}
+        try {
+          var d = jwt.decode(token);
+          if (d && (d.id || d._id || d.userId)) return d.id || d._id || d.userId;
+        } catch (e) {}
+      } catch (e) {}
       return null;
+    }
+
+    function freshQuery(req) {
+      return new Promise(function(resolve) {
+        try {
+          var userId = getUserId(req);
+          if (!userId || !mongoose) return resolve([]);
+          var QA;
+          try { QA = mongoose.model('QA'); } catch (e) { return resolve([]); }
+          if (!QA) return resolve([]);
+          QA.find({ userId: userId }).sort({ createdAt: -1 }).limit(200).lean()
+            .then(function(items) {
+              resolve((items || []).map(cleanItem));
+            })
+            .catch(function(err) {
+              console.error('[HISTORY-JSON-FIX v3] query err:', err.message);
+              resolve([]);
+            });
+        } catch (e) { resolve([]); }
+      });
     }
 
     var origSend = proto.send;
     proto.send = function(body) {
+      var self = this;
       try {
-        if (this.req && this.req.path === '/api/history' && typeof body === 'string') {
-          var trimmed = body.trim();
-          if (trimmed && (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[')) {
+        if (self.req && self.req.path === '/api/history') {
+          if (typeof body === 'string') {
             try {
               JSON.parse(body);
+              // valid JSON — pass through
+              return origSend.call(self, body);
             } catch (e) {
-              var repaired = repairJson(body);
-              if (repaired) {
-                body = repaired;
-                console.log('[HISTORY-JSON-FIX] JSON repare pour /api/history');
-              } else {
-                console.error('[HISTORY-JSON-FIX] reparation impossible:', e.message);
-              }
+              console.log('[HISTORY-JSON-FIX v3] invalid body, fresh query fallback');
             }
           }
+          freshQuery(self.req).then(function(items) {
+            try { self.setHeader('Content-Type', 'application/json; charset=utf-8'); } catch (e) {}
+            origSend.call(self, JSON.stringify({ items: items }));
+          }).catch(function(err) {
+            console.error('[HISTORY-JSON-FIX v3] fresh err:', err && err.message);
+            try { self.setHeader('Content-Type', 'application/json; charset=utf-8'); } catch (e) {}
+            origSend.call(self, '{"items":[]}');
+          });
+          return;
         }
       } catch (e) {
-        console.error('[HISTORY-JSON-FIX] err:', e.message);
+        console.error('[HISTORY-JSON-FIX v3] err:', e.message);
       }
-      return origSend.call(this, body);
+      return origSend.call(self, body);
     };
 
-    proto.__historyFixV1 = true;
-    console.log('[HISTORY-JSON-FIX] express.response.send patched pour /api/history');
+    proto.__historyFixV3 = true;
+    console.log('[HISTORY-JSON-FIX v3] express.response.send patched (fresh query fallback)');
   } catch (e) {
-    console.error('[HISTORY-JSON-FIX] load error:', e.message);
+    console.error('[HISTORY-JSON-FIX v3] load err:', e.message);
   }
 })();
 
