@@ -750,3 +750,77 @@ try {
 // === HISTORY JSON FIX HOOK v1 ===
 try { require('./history-json-fix.js'); } catch (e) { console.error('[HISTORY-JSON-FIX HOOK]', e && e.message); }
 // === END HISTORY JSON FIX HOOK ===
+
+// === UNIFIED NAV HOOK v1 ===
+(function() {
+  try {
+    var fs = require('fs');
+    var path = require('path');
+    var navFile = path.join(__dirname, 'public', 'unified-nav.js');
+    if (!fs.existsSync(navFile)) { console.log('[UNIFIED-NAV] fichier absent'); return; }
+    var SCRIPT_TAG = '\n<script src="/unified-nav.js" defer><\/script>\n';
+
+    function inject(html) {
+      if (typeof html !== 'string') return html;
+      if (html.indexOf('unified-nav.js') !== -1) return html;
+      if (!/<\/body\s*>/i.test(html)) return html;
+      return html.replace(/<\/body\s*>/i, SCRIPT_TAG + '</body>');
+    }
+
+    app.get('/unified-nav.js', function(req, res) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      fs.createReadStream(navFile).pipe(res);
+    });
+
+    var injectMiddleware = function(req, res, next) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      if (!res.__navWrapped) {
+        res.__navWrapped = true;
+        var origSend = res.send.bind(res);
+        res.send = function(body) {
+          if (typeof body === 'string') return origSend(inject(body));
+          return origSend(body);
+        };
+        var origSendFile = res.sendFile ? res.sendFile.bind(res) : null;
+        if (origSendFile) {
+          res.sendFile = function(fp) {
+            if (typeof fp === 'string' && /\.html$/i.test(fp) && fs.existsSync(fp)) {
+              try {
+                var data = fs.readFileSync(fp, 'utf8');
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                return origSend(inject(data));
+              } catch (e) { return origSendFile.apply(this, arguments); }
+            }
+            return origSendFile.apply(this, arguments);
+          };
+        }
+      }
+      next();
+    };
+    injectMiddleware.__unifiedNav = true;
+
+    app.use(injectMiddleware);
+
+    var router = app._router || app.router;
+    if (router && Array.isArray(router.stack)) {
+      var stack = router.stack;
+      for (var i = stack.length - 1; i >= 0; i--) {
+        if (stack[i] && stack[i].handle && stack[i].handle.__unifiedNav) {
+          var layer = stack.splice(i, 1)[0];
+          stack.unshift(layer);
+          break;
+        }
+      }
+      for (var j = stack.length - 1; j >= 1; j--) {
+        if (stack[j] && stack[j].route && stack[j].route.path === '/unified-nav.js') {
+          var r = stack.splice(j, 1)[0];
+          stack.splice(1, 0, r);
+          break;
+        }
+      }
+    }
+    console.log('[UNIFIED-NAV] Hook actif');
+  } catch (e) { console.error('[UNIFIED-NAV HOOK]', e && e.message); }
+})();
+// === END UNIFIED NAV HOOK ===
